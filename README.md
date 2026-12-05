@@ -68,7 +68,7 @@
 using YuuSaku.Text;
 
 // Convert from string
-Utf8StringMemory memory = Utf8StringMemory.Convert("Hello, World!");
+Utf8StringMemory memory =  Utf8String.Convert("Hello, World!");
 
 // Create from byte array
 byte[] utf8Bytes = Encoding.UTF8.GetBytes("日本語");
@@ -189,24 +189,24 @@ bool AreEqual(Utf8StringMemory a, Utf8StringMemory b)
 #### Search Operations / 検索操作
 
 ```csharp
-Utf8StringMemory text = Utf8StringMemory.Convert("Hello, World!");
+Utf8StringMemory text =  Utf8String.Convert("Hello, World!");
 
 // Find position
 int index = text.IndexOf((byte)'W');  // Returns 7
 int lastIndex = text.LastIndexOf((byte)'l');  // Returns 10
 
 // Check prefixes/suffixes
-bool startsWithHello = text.StartsWith(Utf8StringMemory.Convert("Hello"));
-bool endsWithWorld = text.EndsWith(Utf8StringMemory.Convert("World!"));
+bool startsWithHello = text.StartsWith( Utf8String.Convert("Hello"));
+bool endsWithWorld = text.EndsWith( Utf8String.Convert("World!"));
 
 // Contains check
-bool contains = text.Contains(Utf8StringMemory.Convert("World"));
+bool contains = text.Contains( Utf8String.Convert("World"));
 ```
 
 #### Manipulation Operations / 操作
 
 ```csharp
-Utf8StringMemory text = Utf8StringMemory.Convert("  Hello, World!  ");
+Utf8StringMemory text =  Utf8String.Convert("  Hello, World!  ");
 
 // Trim operations
 Utf8StringMemory trimmed = text.Trim();  // "Hello, World!"
@@ -215,19 +215,19 @@ Utf8StringMemory trimmedEnd = text.TrimEnd();  // "  Hello, World!"
 
 // Replace
 Utf8StringMemory replaced = text.Replace(
-    Utf8StringMemory.Convert("World"),
-    Utf8StringMemory.Convert("C#")
+     Utf8String.Convert("World"),
+     Utf8String.Convert("C#")
 );  // "  Hello, C#!  "
 
 // Split
-Utf8StringMemory[] parts = text.Split(Utf8StringMemory.Convert(", "));
+Utf8StringMemory[] parts = text.Split( Utf8String.Convert(", "));
 // ["Hello", "World!"]
 ```
 
 #### Case Conversion / 大文字小文字変換
 
 ```csharp
-Utf8StringMemory text = Utf8StringMemory.Convert("Hello, WORLD!");
+Utf8StringMemory text =  Utf8String.Convert("Hello, WORLD!");
 
 // ASCII case conversion (only affects ASCII characters)
 Utf8StringMemory upper = text.ToUpperAscii();  // "HELLO, WORLD!"
