@@ -1,0 +1,245 @@
+﻿// Copyright (c) 2026 Yuuya Sakurai
+// SPDX-License-Identifier: MIT
+// See LICENSE file in the project root for full license information.
+// このソースコードは、プロジェクトのルートディレクトリにある
+// LICENSE ファイルの条件の下で公開されています。
+
+using System;
+using System.Buffers;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text;
+
+namespace YuuSaku.Text
+{
+    public static partial class Utf8StringSpanExpansions
+    {
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified byte values in the Utf8StringSpan.<br/>
+        /// Utf8StringSpan 内で、指定されたバイト値のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="anyOf">The byte values to search for. / 検索するバイト値。</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
+        /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        public static int IndexOfAny(in this Utf8StringSpan self, SearchValues<byte> anyOf)
+        {
+            return self._source.IndexOfAny(anyOf);
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified byte values in the Utf8StringSpan.<br/>
+        /// Utf8StringSpan 内で、指定されたバイト値のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="anyOf">The byte values to search for. / 検索するバイト値。</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
+        /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int IndexOfAny(in this Utf8StringSpan self, params ReadOnlySpan<byte> anyOf)
+        {
+            return self._source.IndexOfAny(anyOf);
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified character values in the Utf8StringSpan.<br/>
+        /// Utf8StringSpan 内で、指定された文字値のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="anyOf">The character values to search for. / 検索する文字値。</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified character values, or -1 if not found.<br/>
+        /// 指定された文字値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
+        /// </returns>
+        /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
+        /// 無効な文字に遭遇した場合にスローされます。</exception>
+        public static int IndexOfAny(in this Utf8StringSpan self, params ReadOnlySpan<char> anyOf)
+        {
+            var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
+            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
+            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.BytesStackAllocLength]);
+            var bytesArray = buffer1.Span;
+            var lengthOfBytesArray = buffer2.Span;
+            Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
+            return self.IndexOfAny(bytesArray, lengthOfBytesArray, out _);
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified Unicode code points (Runes) in the Utf8StringSpan.<br/>
+        /// Utf8StringSpan 内で、指定された Unicode コードポイント（Rune）のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="anyOf">A span of Unicode code points (Runes) to search for. / 検索する Unicode コードポイント（Rune）のスパン。</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified Runes, if found; otherwise, -1.<br/>
+        /// 指定された Rune のいずれかが見つかった場合は、その最初の出現位置のゼロベースのインデックス。見つからない場合は -1。
+        /// </returns>
+        public static int IndexOfAny(in this Utf8StringSpan self, params ReadOnlySpan<Rune> anyOf)
+        {
+            var maxByteCount = checked(anyOf.Length * 4);
+            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
+            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.BytesStackAllocLength]);
+            var bytesArray = buffer1.Span;
+            var lengthOfBytesArray = buffer2.Span;
+            Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
+            return self.IndexOfAny(bytesArray, lengthOfBytesArray, out _);
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified Utf8StringMemory in the Utf8StringSpan.<br/>
+        /// Utf8StringSpan 内で、指定された Utf8StringMemory のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="anyOf">A span of Utf8StringMemory to search for. / 検索する Utf8StringMemory のスパン。</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified Runes, if found; otherwise, -1.<br/>
+        /// 指定された Rune のいずれかが見つかった場合は、その最初の出現位置のゼロベースのインデックス。見つからない場合は -1。
+        /// </returns>
+        public static int IndexOfAny(in this Utf8StringSpan self, params ReadOnlySpan<Utf8StringMemory> anyOf)
+        {
+            long maxByteCountLong = 0;
+            for (int i = 0; i < anyOf.Length; i++)
+            {
+                maxByteCountLong += anyOf[i].Length;
+            }
+            var maxByteCount = checked((int)maxByteCountLong);
+            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
+            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.BytesStackAllocLength]);
+            var bytesArray = buffer1.Span;
+            var lengthOfBytesArray = buffer2.Span;
+            Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);
+            return self.IndexOfAny(bytesArray, lengthOfBytesArray, out _);
+        }
+
+        internal static int IndexOfAny(in this Utf8StringSpan self, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
+        {
+            if (bytesArrayLength.Length <= 0)
+            {
+                hitIndex = -1;
+                return -1;
+            }
+
+            using var buffer = new AllocBytes(bytesArrayLength.Length, stackalloc byte[128]);
+            var startBytes = buffer.Span;
+            var startBytesLen = 0;
+            var trimBytesPos = 0;
+            var index = 0;
+            var position = 0;
+            var sliced = self._source;
+
+            foreach (var length in bytesArrayLength)
+            {
+                if (length <= 0)
+                {
+                    hitIndex = startBytesLen;
+                    return 0;
+                }
+
+                startBytes[startBytesLen] = anyBytesArray[trimBytesPos];
+                trimBytesPos += length;
+                startBytesLen++;
+            }
+
+            startBytes = startBytes.Slice(0, startBytesLen);
+
+            while ((index = sliced.IndexOfAny(startBytes)) >= 0)
+            {
+                position += index;
+                sliced = sliced.Slice(index);
+                trimBytesPos = 0;
+                hitIndex = -1;
+
+                foreach (var length in bytesArrayLength)
+                {
+                    hitIndex++;
+                    if (sliced.Length >= length)
+                    {
+                        var charcter = anyBytesArray.Slice(trimBytesPos, length);
+                        trimBytesPos += length;
+
+                        if (sliced.Slice(0, length).SequenceEqual(charcter))
+                        {
+                            return position;
+                        }
+                    }
+                }
+                sliced = sliced.Slice(1);
+                position++;
+            }
+            hitIndex = -1;
+            return -1;
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any value in the specified search values within the UTF-8 string span.<br/>
+        /// 指定された検索値内の任意の値の最初の出現を UTF-8 文字列スパン内で検索します。
+        /// </summary>
+        /// <param name="self">The UTF-8 string span to search.<br/>
+        /// 検索対象の UTF-8 文字列スパン。</param>
+        /// <param name="searchValues">The values to search for.<br/>
+        /// 検索対象の値。</param>
+        /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
+        /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        public static int IndexOfAny(in this Utf8StringSpan self, Utf8SearchValues searchValues)
+        {
+            return self.IndexOfAny(searchValues, out _);
+        }
+
+        internal static int IndexOfAny(in this Utf8StringSpan self, Utf8SearchValues searchValues, out int hitIndex)
+        {
+            var searchBytes = searchValues.SearchBytes;
+            var bytesArray = searchValues.BytesArray;
+            var lengthOfBytesArray = searchValues.LengthOfBytesArray;
+            var trimBytesPos = 0;
+            var index = 0;
+            var position = 0;
+            var sliced = self._source;
+
+            while ((index = sliced.IndexOfAny(searchBytes)) >= 0)
+            {
+                position += index;
+                sliced = sliced.Slice(index);
+                trimBytesPos = 0;
+                hitIndex = -1;
+
+                foreach (var length in lengthOfBytesArray)
+                {
+                    hitIndex++;
+                    if (sliced.Length >= length)
+                    {
+                        var charcter = bytesArray.Slice(trimBytesPos, length);
+                        trimBytesPos += length;
+
+                        if (sliced.Slice(0, length).SequenceEqual(charcter))
+                        {
+                            return position;
+                        }
+                    }
+                }
+                sliced = sliced.Slice(1);
+                position++;
+            }
+            hitIndex = -1;
+            return -1;
+        }
+
+        /// <summary>
+        /// Do not use this overload.
+        /// </summary>
+        /// <exception cref="NotSupportedException"></exception>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [Obsolete("Do not use this overload. Use IndexOfAny(ReadOnlySpan<char> anyOf) instead.", true)]
+        public static int IndexOfAny(this Utf8StringSpan self, string anyOf)
+        {
+            throw new NotSupportedException();
+        }
+
+    }
+}

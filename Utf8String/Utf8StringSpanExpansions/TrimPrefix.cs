@@ -1,0 +1,77 @@
+﻿// Copyright (c) 2026 Yuuya Sakurai
+// SPDX-License-Identifier: MIT
+// See LICENSE file in the project root for full license information.
+// このソースコードは、プロジェクトのルートディレクトリにある
+// LICENSE ファイルの条件の下で公開されています。
+
+using System;
+using System.Buffers;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using System.Text;
+
+namespace YuuSaku.Text
+{
+    public static partial class Utf8StringSpanExpansions
+    {
+        /// <summary>
+        /// Removes the specified prefix strings from the beginning of the Utf8StringSpan.<br/>
+        /// Checks prefixes in descending order of length and removes the first matching one.<br/>
+        /// 指定されたプレフィックス文字列を Utf8StringSpan の先頭から削除します。<br/>
+        /// 長さの降順でプレフィックをチェックし、最初に一致するものを削除します。
+        /// </summary>
+        /// <param name="self">The Utf8StringSpan instance to trim. / 対象となる Utf8StringSpan インスタンス。</param>
+        /// <param name="trimStrings">The prefix strings to remove from the beginning. / 先頭から削除するプレフィックス文字列。</param>
+        /// <returns>The Utf8StringSpan with the specified prefixes removed. / 指定されたプレフィックスが削除された Utf8StringSpan。</returns>
+        public static Utf8StringSpan TrimPrefix(in this Utf8StringSpan self, params ReadOnlySpan<Utf8StringMemory> trimStrings)
+        {
+            int max = int.MinValue;
+            int next = int.MinValue;
+
+            for (int i = 0; i < trimStrings.Length; i++)
+            {
+                max = Math.Max(max, trimStrings[i].Length);
+            }
+
+            do
+            {
+                next = int.MinValue;
+
+                for (int i = 0; i < trimStrings.Length; i++)
+                {
+                    if (max == trimStrings[i].Length)
+                    {
+                        if (self.Length >= trimStrings[i].Length)
+                        {
+                            if (self.Slice(0, trimStrings[i].Length).Equals(trimStrings[i]))
+                            {
+                                return self.Slice(trimStrings[i].Length);
+                            }
+                        }
+                    }
+                    else if (max > trimStrings[i].Length)
+                    {
+                        next = Math.Max(next, trimStrings[i].Length);
+                    }
+                }
+
+                max = next;
+            }
+            while (next != int.MinValue);
+
+            return self;
+        }
+
+        /// <summary>
+        /// Do not use this overload.
+        /// </summary>
+        /// <returns></returns>
+        /// <exception cref="NotSupportedException"></exception>
+        [Obsolete("Do not use this overload. Use TrimPrefix(ReadOnlySpan<Utf8StringMemory> trimStrings) instead.", true)]
+        public static Utf8StringSpan TrimPrefix(this Utf8StringSpan self, params ReadOnlySpan<string> unicodeStrings)
+        {
+            throw new NotSupportedException();
+        }
+
+    }
+}

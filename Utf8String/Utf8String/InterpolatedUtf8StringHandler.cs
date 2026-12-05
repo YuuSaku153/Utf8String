@@ -1,0 +1,291 @@
+﻿// Copyright (c) 2026 Yuuya Sakurai
+// SPDX-License-Identifier: MIT
+// See LICENSE file in the project root for full license information.
+// このソースコードは、プロジェクトのルートディレクトリにある
+// LICENSE ファイルの条件の下で公開されています。
+
+using System;
+using System.Buffers;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using System.Text;
+
+namespace YuuSaku.Text
+{
+    /// <summary>
+    /// Represents an interpolated string handler that converts interpolated strings to UTF-8 encoded byte arrays.<br/>
+    /// 補間文字列を UTF-8 エンコードされたバイト配列に変換する補間文字列ハンドラーを表します。
+    /// </summary>
+    [InterpolatedStringHandler]
+    public ref struct InterpolatedUtf8StringHandler
+    {
+        private Span<byte> _buffer;
+        private byte[]? _rented;
+        private int _pos;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="InterpolatedUtf8StringHandler" /> structure with a pooled buffer.<br/>
+        /// プールされたバッファーを使用して <see cref="InterpolatedUtf8StringHandler" /> 構造体を初期化します。
+        /// </summary>
+        /// <param name="literalLength">The length of the literal portion of the interpolated string.<br/>
+        /// 補間文字列のリテラル部分の長さ。</param>
+        /// <param name="formattedCount">The number of formatted values in the interpolated string.<br/>
+        /// 補間文字列の書式設定された値の数。</param>
+        /// <param name="shouldAppend">Indicates whether formatting should be appended.<br/>
+        /// 書式設定を追加するかどうかを示します。</param>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public InterpolatedUtf8StringHandler(int literalLength, int formattedCount, out bool shouldAppend)
+        {
+            _rented = ArrayPool<byte>.Shared.Rent(256);
+            _buffer = _rented;
+            _pos = 0;
+            shouldAppend = true;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="InterpolatedUtf8StringHandler" /> structure with a provided buffer.<br/>
+        /// 提供されたバッファーを使用して <see cref="InterpolatedUtf8StringHandler" /> 構造体を初期化します。
+        /// </summary>
+        /// <param name="literalLength">The length of the literal portion of the interpolated string.<br/>
+        /// 補間文字列のリテラル部分の長さ。</param>
+        /// <param name="formattedCount">The number of formatted values in the interpolated string.<br/>
+        /// 補間文字列の書式設定された値の数。</param>
+        /// <param name="buffer">The buffer to use for storing UTF-8 encoded data.<br/>
+        /// UTF-8 エンコードされたデータを格納するために使用するバッファー。</param>
+        /// <param name="shouldAppend">Indicates whether formatting should be appended.<br/>
+        /// 書式設定を追加するかどうかを示します。</param>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public InterpolatedUtf8StringHandler(int literalLength, int formattedCount, Span<byte> buffer, out bool shouldAppend)
+        {
+            _rented = null;
+            _buffer = buffer;
+            _pos = 0;
+            shouldAppend = true;
+        }
+
+        /// <summary>
+        /// Gets the total number of bytes written to the buffer.<br/>
+        /// バッファーに書き込まれた総バイト数を取得します。
+        /// </summary>
+        internal int BytesWritten => _pos;
+
+        /// <summary>
+        /// Creates a copy of the written bytes as a new byte array and returns the rented buffer to the pool.<br/>
+        /// 書き込まれたバイトのコピーを新しいバイト配列として作成し、プールに貸し出されたバッファーを返します。
+        /// </summary>
+        /// <returns>A byte array containing the UTF-8 encoded data.<br/>
+        /// UTF-8 エンコードされたデータを含むバイト配列。</returns>
+        internal byte[] ToArray()
+        {
+            if (_rented == null)
+                return Array.Empty<byte>();
+
+            try
+            {
+                var array = new byte[_pos];
+                _buffer.Slice(0, _pos).CopyTo(array);
+                return array;
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(_rented);
+                _rented = null;
+            }
+        }
+
+        private bool Push(scoped ReadOnlySpan<byte> value)
+        {
+            try
+            {
+                if (value.Length <= 0)
+                {
+                    return true;
+                }
+
+                if (value.TryCopyTo(_buffer.Slice(_pos)))
+                {
+                    _pos += value.Length;
+                    return true;
+                }
+
+                if (_rented != null)
+                {
+                    while (true)
+                    {
+                        var rented = ArrayPool<byte>.Shared.Rent(_rented.Length * 2);
+                        try
+                        {
+                            _rented.AsSpan(0, _pos).CopyTo(rented);
+                            ArrayPool<byte>.Shared.Return(_rented);
+                            _rented = null;
+                        }
+                        catch
+                        {
+                            ArrayPool<byte>.Shared.Return(rented);
+                            throw;
+                        }
+
+                        _rented = rented;
+                        _buffer = _rented;
+
+                        if (value.TryCopyTo(_buffer.Slice(_pos)))
+                        {
+                            _pos += value.Length;
+                            return true;
+                        }
+                    }
+                }
+
+                throw new IndexOutOfRangeException();
+            }
+            catch
+            {
+                ArrayPool<byte>.Shared.Return(_rented!);
+                _rented = null;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Appends a literal string value as UTF-8 encoded bytes to the buffer.<br/>
+        /// リテラル文字列値を UTF-8 エンコードされたバイトとしてバッファーに追加します。
+        /// </summary>
+        /// <param name="value">The string literal to append.<br/>
+        /// 追加する文字列リテラル。</param>
+        /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false" />.<br/>
+        /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public bool AppendLiteral(string value)
+        {
+            try
+            {
+                var stackBuffer = (stackalloc byte[512]);
+                if (Encoding.UTF8.TryGetBytes(value, stackBuffer, out int bytesWritten))
+                {
+                    return Push(stackBuffer.Slice(0, bytesWritten));
+                }
+
+                var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(value.Length));
+                try
+                {
+                    if (Encoding.UTF8.TryGetBytes(value, rented, out bytesWritten))
+                    {
+                        return Push(rented.AsSpan(0, bytesWritten));
+                    }
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(rented);
+                }
+
+                throw new FormatException($"string のフォーマットに失敗しました。");
+            }
+            catch
+            {
+                ArrayPool<byte>.Shared.Return(_rented!);
+                _rented = null;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Appends a formatted value that implements <see cref="IUtf8SpanFormattable" /> to the buffer.<br/>
+        /// <see cref="IUtf8SpanFormattable" /> を実装する書式設定された値をバッファーに追加します。
+        /// </summary>
+        /// <param name="value">The value to format and append.<br/>
+        /// 書式設定して追加する値。</param>
+        /// <param name="format">The format string to use for formatting the value.<br/>
+        /// 値の書式設定に使用する書式文字列。</param>
+        /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false" />.<br/>
+        /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
+        /// <typeparam name="T">The type of the value to format, which must implement <see cref="IUtf8SpanFormattable" />.<br/>
+        /// 書式設定する値の型で、<see cref="IUtf8SpanFormattable" /> を実装している必要があります。</typeparam>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public bool AppendFormatted<T>(T value, ReadOnlySpan<char> format = default) where T : IUtf8SpanFormattable
+        {
+            try
+            {
+                var stackBuffer = (stackalloc byte[512]);
+                if (value.TryFormat(stackBuffer, out int bytesWritten, format, provider: null))
+                {
+                    return Push(stackBuffer.Slice(0, bytesWritten));
+                }
+
+                const int MaxBufferSize = 1024 * 1024;
+                int size = 1024;
+                while (size <= MaxBufferSize)
+                {
+                    var rented = ArrayPool<byte>.Shared.Rent(size);
+                    try
+                    {
+                        if (value.TryFormat(rented, out bytesWritten, format, null))
+                        {
+                            return Push(rented.AsSpan(0, bytesWritten));
+                        }
+                    }
+                    finally
+                    {
+                        size = rented.Length * 2;
+                        ArrayPool<byte>.Shared.Return(rented);
+                    }
+                }
+
+                throw new FormatException($"型 '{typeof(T).Name}' のフォーマットに失敗しました。");
+            }
+            catch
+            {
+                ArrayPool<byte>.Shared.Return(_rented!);
+                _rented = null;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Appends a string value as UTF-8 encoded bytes to the buffer, or skips if null.<br/>
+        /// 文字列値を UTF-8 エンコードされたバイトとしてバッファーに追加するか、null の場合はスキップします。
+        /// </summary>
+        /// <param name="value">The string value to append, or <see langword="null" /> to skip.<br/>
+        /// 追加する文字列値、またはスキップするには <see langword="null" />。</param>
+        /// <returns><see langword="true" /> if the value was successfully appended or skipped; otherwise, <see langword="false" />.<br/>
+        /// 値が正常に追加されたかスキップされた場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool AppendFormatted(string? value)
+        {
+            if (value is null) return true;
+            return AppendLiteral(value);
+        }
+
+        /// <summary>
+        /// Appends a <see cref="Utf8StringSpan" /> value to the buffer.<br/>
+        /// <see cref="Utf8StringSpan" /> 値をバッファーに追加します。
+        /// </summary>
+        /// <param name="value">The UTF-8 string span to append.<br/>
+        /// 追加する UTF-8 文字列スパン。</param>
+        /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false" />.<br/>
+        /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool AppendFormatted(Utf8StringSpan value)
+        {
+            return Push(value);
+        }
+
+        /// <summary>
+        /// Appends a <see cref="Utf8StringMemory" /> value to the buffer.<br/>
+        /// <see cref="Utf8StringMemory" /> 値をバッファーに追加します。
+        /// </summary>
+        /// <param name="value">The UTF-8 string memory to append.<br/>
+        /// 追加する UTF-8 文字列メモリ。</param>
+        /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false" />.<br/>
+        /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool AppendFormatted(Utf8StringMemory value)
+        {
+            return Push(value.Span);
+        }
+
+    }
+}

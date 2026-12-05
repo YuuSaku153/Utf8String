@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Utf8String.Tests/Utf8String.Tests.csproj" Id="d4846194-e140-49a6-9bd0-b8aaf0447f2e" />
+  <Project Path="Utf8String/Utf8String.csproj" />
+</Solution>
