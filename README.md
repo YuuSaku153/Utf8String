@@ -233,20 +233,3 @@ Utf8StringMemory text =  Utf8String.Convert("Hello, WORLD!");
 Utf8StringMemory upper = text.ToUpperAscii();  // "HELLO, WORLD!"
 Utf8StringMemory lower = text.ToLowerAscii();  // "hello, world!"
 ```
-
----
-
-## Project Structure / プロジェクト構造
-
-```
-Utf8String/
-├── Utf8String/              # Core factory and utility classes
-├── Utf8StringMemory/        # Immutable heap-allocated UTF-8 memory type
-├── Utf8StringMemoryExpansions/  # Extension methods for Utf8StringMemory
-├── Utf8StringSpan/          # Immutable stack-allocated UTF-8 span type
-├── Utf8StringSpanExpansions/    # Extension methods for Utf8StringSpan
-├── Utf8StringSequence/      # Immutable multi-segment UTF-8 sequence type
-├── Utf8StringSequenceExpansions/# Extension methods for Utf8StringSequence
-├── Utf8StringExpansions/    # Additional expansion methods
-└── Utf8String.Tests/        # Comprehensive test project
-```

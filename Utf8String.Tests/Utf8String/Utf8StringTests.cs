@@ -236,6 +236,304 @@ namespace Utf8String.Tests
 
         #endregion
 
+        #region Utf8StringMemory Format - 右詰めテスト
+
+        /// <summary>
+        /// Format - 整数値を右詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_RightAlignedWidth10_ReturnsFormattedWithLeadingSpaces()
+        {
+            // Arrange
+            int value = 42;
+            var expected = Encoding.UTF8.GetBytes("        42"); // 8 個のスペース + "42"
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,10}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 文字列値を右詰め（幅 15）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_StringValue_RightAlignedWidth15_ReturnsFormattedWithLeadingSpaces()
+        {
+            // Arrange
+            string name = "Alice";
+            var expected = Encoding.UTF8.GetBytes("          Alice"); // 10 個のスペース + "Alice"
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{name,15}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 日本語文字列を右詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_JapaneseString_RightAlignedWidth10_ReturnsFormattedWithLeadingSpaces()
+        {
+            // Arrange
+            string value = "こんにちは";
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,10}");
+
+            // Assert
+            Assert.Equal(20, result.Length);
+            Assert.Equal("     こんにちは", result.ToString());
+        }
+
+        /// <summary>
+        /// Format - 負の整数値を右詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_NegativeIntValue_RightAlignedWidth10_ReturnsFormattedWithLeadingSpaces()
+        {
+            // Arrange
+            int value = -123;
+            var expected = Encoding.UTF8.GetBytes("      -123"); // 6 個のスペース + "-123"
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,10}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 値が幅より大きい場合、右詰め（幅 3）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_RightAlignedWidth3_ValueLongerThanWidth_ReturnsUnpaddedValue()
+        {
+            // Arrange
+            int value = 12345; // 5 桁で幅 3 より大きい
+            var expected = Encoding.UTF8.GetBytes("12345");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,3}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        #endregion
+
+        #region Utf8StringMemory Format - 左詰めテスト
+
+        /// <summary>
+        /// Format - 整数値を左詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_LeftAlignedWidth10_ReturnsFormattedWithTrailingSpaces()
+        {
+            // Arrange
+            int value = 42;
+            var expected = Encoding.UTF8.GetBytes("42        "); // "42" + 8 個のスペース
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,-10}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 文字列値を左詰め（幅 15）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_StringValue_LeftAlignedWidth15_ReturnsFormattedWithTrailingSpaces()
+        {
+            // Arrange
+            string name = "Alice";
+            var expected = Encoding.UTF8.GetBytes("Alice          "); // "Alice" + 10 個のスペース
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{name,-15}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 日本語文字列を左詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_JapaneseString_LeftAlignedWidth10_ReturnsFormattedWithTrailingSpaces()
+        {
+            // Arrange
+            string value = "こんにちは";
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,-10}");
+
+            // Assert
+            Assert.Equal(20, result.Length);
+            Assert.Equal("こんにちは     ", result.ToString());
+        }
+
+        /// <summary>
+        /// Format - 負の整数値を左詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_NegativeIntValue_LeftAlignedWidth10_ReturnsFormattedWithTrailingSpaces()
+        {
+            // Arrange
+            int value = -123;
+            var expected = Encoding.UTF8.GetBytes("-123      "); // "-123" + 6 個のスペース
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,-10}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 値が幅より大きい場合、左詰め（幅 3）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_LeftAlignedWidth3_ValueLongerThanWidth_ReturnsUnpaddedValue()
+        {
+            // Arrange
+            int value = 12345; // 5 桁で幅 3 より大きい
+            var expected = Encoding.UTF8.GetBytes("12345");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,-3}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        #endregion
+
+        #region Utf8StringMemory Format - 書式設定テスト
+
+        /// <summary>
+        /// Format - 整数値を 16 進数大文字で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_HexFormatUpper_ReturnsFormattedHex()
+        {
+            // Arrange
+            int value = 255;
+            var expected = Encoding.UTF8.GetBytes("FF");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value:X}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 整数値を 16 進数小文字で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_HexFormatLower_ReturnsFormattedHex()
+        {
+            // Arrange
+            int value = 255;
+            var expected = Encoding.UTF8.GetBytes("ff");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value:x}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 整数値を 3 桁区切りで書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_CommaFormat_ReturnsFormattedWithCommas()
+        {
+            // Arrange
+            int value = 1234567;
+            var expected = Encoding.UTF8.GetBytes("1,234,567");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value:N0}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 浮動小数点数を小数点 2 桁で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_DoubleValue_FixedFormat2Decimals_ReturnsFormattedWith2Decimals()
+        {
+            // Arrange
+            double value = 123.456;
+            var expected = Encoding.UTF8.GetBytes("123.46");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value:F2}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 整数値を右詰めかつ 16 進数で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_RightAlignedAndHexFormat_ReturnsFormattedWithLeadingSpacesAndHex()
+        {
+            // Arrange
+            int value = 255;
+            var expected = Encoding.UTF8.GetBytes("         FF"); // 9 個のスペース + "FF"
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,11:X}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 整数値を左詰めかつ 16 進数で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_LeftAlignedAndHexFormat_ReturnsFormattedWithTrailingSpacesAndHex()
+        {
+            // Arrange
+            int value = 255;
+            var expected = Encoding.UTF8.GetBytes("FF         "); // "FF" + 9 個のスペース
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format($"{value,-11:X}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        #endregion
+
         #region Utf8StringSpan Format(Span<byte> buffer, ref InterpolatedUtf8StringHandler handler)
 
         /// <summary>
@@ -370,6 +668,320 @@ namespace Utf8String.Tests
             // Assert
             Assert.True(result.IsEmpty);
             Assert.Equal(0, result.Length);
+        }
+
+        #endregion
+
+        #region Utf8StringSpan Format - 右詰めテスト
+
+        /// <summary>
+        /// Format - 整数値を右詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_RightAlignedWidth10_ReturnsFormattedWithLeadingSpaces()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 42;
+            var expected = Encoding.UTF8.GetBytes("        42"); // 8 個のスペース + "42"
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,10}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 文字列値を右詰め（幅 15）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_StringValue_RightAlignedWidth15_ReturnsFormattedWithLeadingSpaces()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            string name = "Alice";
+            var expected = Encoding.UTF8.GetBytes("          Alice"); // 10 個のスペース + "Alice"
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{name,15}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 日本語文字列を右詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_JapaneseString_RightAlignedWidth10_ReturnsFormattedWithLeadingSpaces()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            string value = "こんにちは";
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,10}");
+
+            // Assert
+            Assert.Equal(20, result.Length);
+            Assert.Equal("     こんにちは", result.ToString());
+        }
+
+        /// <summary>
+        /// Format - 負の整数値を右詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_NegativeIntValue_RightAlignedWidth10_ReturnsFormattedWithLeadingSpaces()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = -123;
+            var expected = Encoding.UTF8.GetBytes("      -123"); // 6 個のスペース + "-123"
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,10}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 値が幅より大きい場合、右詰め（幅 3）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_RightAlignedWidth3_ValueLongerThanWidth_ReturnsUnpaddedValue()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 12345; // 5 桁で幅 3 より大きい
+            var expected = Encoding.UTF8.GetBytes("12345");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,3}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        #endregion
+
+        #region Utf8StringSpan Format - 左詰めテスト
+
+        /// <summary>
+        /// Format - 整数値を左詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_LeftAlignedWidth10_ReturnsFormattedWithTrailingSpaces()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 42;
+            var expected = Encoding.UTF8.GetBytes("42        "); // "42" + 8 個のスペース
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,-10}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 文字列値を左詰め（幅 15）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_StringValue_LeftAlignedWidth15_ReturnsFormattedWithTrailingSpaces()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            string name = "Alice";
+            var expected = Encoding.UTF8.GetBytes("Alice          "); // "Alice" + 10 個のスペース
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{name,-15}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 日本語文字列を左詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_JapaneseString_LeftAlignedWidth10_ReturnsFormattedWithTrailingSpaces()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            string value = "こんにちは";
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,-10}");
+
+            // Assert
+            Assert.Equal(20, result.Length);
+            Assert.Equal("こんにちは     ", result.ToString());
+        }
+
+        /// <summary>
+        /// Format - 負の整数値を左詰め（幅 10）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_NegativeIntValue_LeftAlignedWidth10_ReturnsFormattedWithTrailingSpaces()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = -123;
+            var expected = Encoding.UTF8.GetBytes("-123      "); // "-123" + 6 個のスペース
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,-10}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 値が幅より大きい場合、左詰め（幅 3）で補間した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_LeftAlignedWidth3_ValueLongerThanWidth_ReturnsUnpaddedValue()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 12345; // 5 桁で幅 3 より大きい
+            var expected = Encoding.UTF8.GetBytes("12345");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,-3}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        #endregion
+
+        #region Utf8StringSpan Format - 書式設定テスト
+
+        /// <summary>
+        /// Format - 整数値を 16 進数大文字で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_HexFormatUpper_ReturnsFormattedHex()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 255;
+            var expected = Encoding.UTF8.GetBytes("FF");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value:X}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 整数値を 16 進数小文字で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_HexFormatLower_ReturnsFormattedHex()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 255;
+            var expected = Encoding.UTF8.GetBytes("ff");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value:x}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 整数値を 3 桁区切りで書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_CommaFormat_ReturnsFormattedWithCommas()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 1234567;
+            var expected = Encoding.UTF8.GetBytes("1,234,567");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value:N0}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 浮動小数点数を小数点 2 桁で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_DoubleValue_FixedFormat2Decimals_ReturnsFormattedWith2Decimals()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            double value = 123.456;
+            var expected = Encoding.UTF8.GetBytes("123.46");
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value:F2}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 整数値を右詰めかつ 16 進数で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_RightAlignedAndHexFormat_ReturnsFormattedWithLeadingSpacesAndHex()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 255;
+            var expected = Encoding.UTF8.GetBytes("         FF"); // 9 個のスペース + "FF"
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,11:X}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
+        }
+
+        /// <summary>
+        /// Format - 整数値を左詰めかつ 16 進数で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_Buffer_InterpolatedString_IntValue_LeftAlignedAndHexFormat_ReturnsFormattedWithTrailingSpacesAndHex()
+        {
+            // Arrange
+            var buffer = new byte[100];
+            int value = 255;
+            var expected = Encoding.UTF8.GetBytes("FF         "); // "FF" + 9 個のスペース
+
+            // Act
+            var result = YuuSaku.Text.Utf8String.Format(buffer, $"{value,-11:X}");
+
+            // Assert
+            Assert.Equal(expected.Length, result.Length);
+            Assert.True(result.Equals(expected));
         }
 
         #endregion

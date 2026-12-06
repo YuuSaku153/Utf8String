@@ -37,7 +37,7 @@ namespace YuuSaku.Text
         [EditorBrowsable(EditorBrowsableState.Never)]
         public InterpolatedUtf8StringHandler(int literalLength, int formattedCount, out bool shouldAppend)
         {
-            _rented = ArrayPool<byte>.Shared.Rent(256);
+            _rented = ArrayPool<byte>.Shared.Rent(literalLength + (formattedCount * 16) + 16);
             _buffer = _rented;
             _pos = 0;
             shouldAppend = true;
@@ -55,6 +55,9 @@ namespace YuuSaku.Text
         /// UTF-8 エンコードされたデータを格納するために使用するバッファー。</param>
         /// <param name="shouldAppend">Indicates whether formatting should be appended.<br/>
         /// 書式設定を追加するかどうかを示します。</param>
+        /// <exception cref="InternalBufferOverflowException">
+        /// The buffer is too small.
+        /// </exception>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public InterpolatedUtf8StringHandler(int literalLength, int formattedCount, Span<byte> buffer, out bool shouldAppend)
         {
@@ -94,19 +97,19 @@ namespace YuuSaku.Text
             }
         }
 
-        private bool Push(scoped ReadOnlySpan<byte> value)
+        private void Push(scoped ReadOnlySpan<byte> value)
         {
             try
             {
                 if (value.Length <= 0)
                 {
-                    return true;
+                    return;
                 }
 
                 if (value.TryCopyTo(_buffer.Slice(_pos)))
                 {
                     _pos += value.Length;
-                    return true;
+                    return;
                 }
 
                 if (_rented != null)
@@ -132,12 +135,12 @@ namespace YuuSaku.Text
                         if (value.TryCopyTo(_buffer.Slice(_pos)))
                         {
                             _pos += value.Length;
-                            return true;
+                            return;
                         }
                     }
                 }
 
-                throw new IndexOutOfRangeException();
+                throw new InternalBufferOverflowException();
             }
             catch
             {
@@ -147,31 +150,73 @@ namespace YuuSaku.Text
             }
         }
 
+        private void SpacePush(int length)
+        {
+            if (length <= 0)
+            {
+                return;
+            }
+
+            var rented = ArrayPool<byte>.Shared.Rent(length);
+            try
+            {
+                var buffer = rented.AsSpan(0, length);
+                buffer.Fill((byte)' ');
+                Push(buffer);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(rented);
+            }
+        }
+
         /// <summary>
         /// Appends a literal string value as UTF-8 encoded bytes to the buffer.<br/>
         /// リテラル文字列値を UTF-8 エンコードされたバイトとしてバッファーに追加します。
         /// </summary>
         /// <param name="value">The string literal to append.<br/>
         /// 追加する文字列リテラル。</param>
+        /// <param name="alignment"><br/>
+        /// この値に対して書き込む必要がある最小文字数。 値が負の場合は左揃えを示し、必要な最小値は絶対値です。</param>
+        /// <param name="format">The format string to use for formatting the value.<br/>
+        /// 値の書式設定に使用する書式文字列。</param>
         /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false" />.<br/>
         /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
+        /// <exception cref="InternalBufferOverflowException">
+        /// The buffer is too small.
+        /// </exception>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public bool AppendLiteral(string value)
+        public bool AppendLiteral(string value, int alignment = 0, ReadOnlySpan<char> format = default)
         {
             try
             {
-                var stackBuffer = (stackalloc byte[512]);
-                if (Encoding.UTF8.TryGetBytes(value, stackBuffer, out int bytesWritten))
-                {
-                    return Push(stackBuffer.Slice(0, bytesWritten));
-                }
-
+                var charLen = value.Length;
                 var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(value.Length));
                 try
                 {
-                    if (Encoding.UTF8.TryGetBytes(value, rented, out bytesWritten))
+                    if (Encoding.UTF8.TryGetBytes(value, rented, out int bytesWritten))
                     {
-                        return Push(rented.AsSpan(0, bytesWritten));
+                        ReadOnlySpan<byte> utf8text = new ReadOnlySpan<byte>(rented, 0, bytesWritten);
+
+                        // 右詰め
+                        if (alignment > 0)
+                        {
+                            var spaceLen = alignment - charLen;
+                            SpacePush(spaceLen);
+                            Push(utf8text);
+                        }
+                        // 左詰め
+                        else if (alignment < 0)
+                        {
+                            var spaceLen = (0 - alignment) - charLen;
+                            Push(utf8text);
+                            SpacePush(spaceLen);
+                        }
+                        else
+                        {
+                            Push(utf8text);
+                        }
+                        return true;
                     }
                 }
                 finally
@@ -179,7 +224,7 @@ namespace YuuSaku.Text
                     ArrayPool<byte>.Shared.Return(rented);
                 }
 
-                throw new FormatException($"string のフォーマットに失敗しました。");
+                throw new InvalidOperationException($"string のフォーマットに失敗しました。");
             }
             catch
             {
@@ -195,23 +240,22 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="value">The value to format and append.<br/>
         /// 書式設定して追加する値。</param>
+        /// <param name="alignment"><br/>
+        /// この値に対して書き込む必要がある最小文字数。 値が負の場合は左揃えを示し、必要な最小値は絶対値です。</param>
         /// <param name="format">The format string to use for formatting the value.<br/>
         /// 値の書式設定に使用する書式文字列。</param>
         /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false" />.<br/>
         /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
         /// <typeparam name="T">The type of the value to format, which must implement <see cref="IUtf8SpanFormattable" />.<br/>
         /// 書式設定する値の型で、<see cref="IUtf8SpanFormattable" /> を実装している必要があります。</typeparam>
+        /// <exception cref="InternalBufferOverflowException">
+        /// The buffer is too small.
+        /// </exception>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public bool AppendFormatted<T>(T value, ReadOnlySpan<char> format = default) where T : IUtf8SpanFormattable
+        public bool AppendFormatted<T>(T value, int alignment = 0, ReadOnlySpan<char> format = default) where T : IUtf8SpanFormattable, allows ref struct
         {
             try
             {
-                var stackBuffer = (stackalloc byte[512]);
-                if (value.TryFormat(stackBuffer, out int bytesWritten, format, provider: null))
-                {
-                    return Push(stackBuffer.Slice(0, bytesWritten));
-                }
-
                 const int MaxBufferSize = 1024 * 1024;
                 int size = 1024;
                 while (size <= MaxBufferSize)
@@ -219,9 +263,31 @@ namespace YuuSaku.Text
                     var rented = ArrayPool<byte>.Shared.Rent(size);
                     try
                     {
-                        if (value.TryFormat(rented, out bytesWritten, format, null))
+                        if (value.TryFormat(rented, out int bytesWritten, format, null))
                         {
-                            return Push(rented.AsSpan(0, bytesWritten));
+                            ReadOnlySpan<byte> utf8text = new ReadOnlySpan<byte>(rented, 0, bytesWritten);
+
+                            // 右詰め
+                            if (alignment > 0)
+                            {
+                                var charLen = Encoding.UTF8.GetCharCount(utf8text);
+                                var spaceLen = alignment - charLen;
+                                SpacePush(spaceLen);
+                                Push(utf8text);
+                            }
+                            // 左詰め
+                            else if (alignment < 0)
+                            {
+                                var charLen = Encoding.UTF8.GetCharCount(utf8text);
+                                var spaceLen = (0 - alignment) - charLen;
+                                Push(utf8text);
+                                SpacePush(spaceLen);
+                            }
+                            else
+                            {
+                                Push(utf8text);
+                            }
+                            return true;
                         }
                     }
                     finally
@@ -231,7 +297,7 @@ namespace YuuSaku.Text
                     }
                 }
 
-                throw new FormatException($"型 '{typeof(T).Name}' のフォーマットに失敗しました。");
+                throw new InternalBufferOverflowException($"型 '{typeof(T).Name}' のフォーマットに失敗しました。");
             }
             catch
             {
@@ -247,44 +313,21 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="value">The string value to append, or <see langword="null" /> to skip.<br/>
         /// 追加する文字列値、またはスキップするには <see langword="null" />。</param>
+        /// <param name="alignment"><br/>
+        /// この値に対して書き込む必要がある最小文字数。 値が負の場合は左揃えを示し、必要な最小値は絶対値です。</param>
+        /// <param name="format">The format string to use for formatting the value.<br/>
+        /// 値の書式設定に使用する書式文字列。</param>
         /// <returns><see langword="true" /> if the value was successfully appended or skipped; otherwise, <see langword="false" />.<br/>
         /// 値が正常に追加されたかスキップされた場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
+        /// <exception cref="InternalBufferOverflowException">
+        /// The buffer is too small.
+        /// </exception>
         [EditorBrowsable(EditorBrowsableState.Never)]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormatted(string? value)
+        public bool AppendFormatted(string? value, int alignment = 0, ReadOnlySpan<char> format = default)
         {
             if (value is null) return true;
-            return AppendLiteral(value);
-        }
-
-        /// <summary>
-        /// Appends a <see cref="Utf8StringSpan" /> value to the buffer.<br/>
-        /// <see cref="Utf8StringSpan" /> 値をバッファーに追加します。
-        /// </summary>
-        /// <param name="value">The UTF-8 string span to append.<br/>
-        /// 追加する UTF-8 文字列スパン。</param>
-        /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false" />.<br/>
-        /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormatted(Utf8StringSpan value)
-        {
-            return Push(value);
-        }
-
-        /// <summary>
-        /// Appends a <see cref="Utf8StringMemory" /> value to the buffer.<br/>
-        /// <see cref="Utf8StringMemory" /> 値をバッファーに追加します。
-        /// </summary>
-        /// <param name="value">The UTF-8 string memory to append.<br/>
-        /// 追加する UTF-8 文字列メモリ。</param>
-        /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false" />.<br/>
-        /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false" />。</returns>
-        [EditorBrowsable(EditorBrowsableState.Never)]
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public bool AppendFormatted(Utf8StringMemory value)
-        {
-            return Push(value.Span);
+            return AppendLiteral(value, alignment, format);
         }
 
     }

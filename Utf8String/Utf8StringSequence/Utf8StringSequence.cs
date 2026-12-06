@@ -150,6 +150,8 @@ namespace YuuSaku.Text
         /// シーケンス全体を宛先スパンにコピーします。
         /// </summary>
         /// <param name="destination">The destination span to copy to.<br/>コピー先のスパン。</param>
+        /// <exception cref="ArgumentOutOfRangeException">The destination is too small.</exception>
+        /// <exception cref="ArgumentException">The destination is too small.</exception>
         public void CopyTo(Span<byte> destination) => _source.CopyTo(destination);
 
         /// <summary>
