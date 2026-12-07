@@ -43,23 +43,16 @@ namespace YuuSaku.Text
         /// Thrown when the source length or destination length exceeds 0x20000000.<br/>
         /// ソースの長さまたは宛先の長さが 0x20000000 を超えた場合にスローされます。
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
-            bytesWritten = 0;
             if (_source.Length > 0x20000000 || utf8Destination.Length > 0x20000000)
             {
                 throw new InternalBufferOverflowException();
             }
-            if (_source.Length <= utf8Destination.Length)
-            {
-                var reader = new SequenceReader<byte>(_source);
-                if (reader.TryCopyTo(utf8Destination.Slice(0, (int)_source.Length)))
-                {
-                    bytesWritten = (int)_source.Length;
-                    return true;
-                }
-            }
-            return false;
+
+            return Utf8String.TryFormat(_source, utf8Destination, out bytesWritten, format, provider);
         }
 
         /// <summary>
@@ -90,73 +83,16 @@ namespace YuuSaku.Text
         /// Thrown when the source length or destination length exceeds 0x20000000.<br/>
         /// ソースの長さまたは宛先の長さが 0x20000000 を超えた場合にスローされます。
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         public bool TryFormat(Span<char> utf16Destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
-            charsWritten = 0;
             if (_source.Length > 0x20000000 || utf16Destination.Length > 0x20000000)
             {
                 throw new InternalBufferOverflowException();
             }
 
-            var remaining = 0;
-            var reader = new SequenceReader<byte>(_source);
-            var output = utf16Destination;
-            var buffer = (stackalloc byte[256]);
-
-            while (!reader.End)
-            {
-                var requireLen = (int)Math.Min(reader.Remaining, buffer.Length - remaining);
-                var readBbuffer = buffer.Slice(remaining, requireLen);
-
-                if (remaining != 0)
-                {
-                    buffer.Slice(buffer.Length - remaining).CopyTo(buffer);
-                }
-
-                if (reader.TryCopyTo(readBbuffer))
-                {
-                    reader.Advance(requireLen);
-                    readBbuffer = buffer.Slice(0, requireLen + remaining);
-
-                    while ((readBbuffer.Length >= 4 && !reader.End) || (!readBbuffer.IsEmpty && reader.End))
-                    {
-                        if (output.IsEmpty)
-                        {
-                            return false;
-                        }
-
-                        var status = Rune.DecodeFromUtf8(readBbuffer, out var rune, out int bytesConsumed);
-
-                        if (status == System.Buffers.OperationStatus.Done)
-                        {
-                            if (rune.TryEncodeToUtf16(output, out var written))
-                            {
-                                charsWritten += written;
-                                output = output.Slice(written);
-                                readBbuffer = readBbuffer.Slice(bytesConsumed);
-                            }
-                            else
-                            {
-                                return false;
-                            }
-                        }
-                        else
-                        {
-                            output[0] = (char)Rune.ReplacementChar.Value;
-                            charsWritten += 1;
-                            output = output.Slice(1);
-                            readBbuffer = readBbuffer.Slice(1);
-                        }
-                    }
-
-                    remaining = readBbuffer.Length;
-                }
-                else
-                {
-                    throw new InvalidOperationException();
-                }
-            }
-            return true;
+            return Utf8String.TryFormat(_source, utf16Destination, out charsWritten, format, provider);
         }
 
     }

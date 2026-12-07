@@ -3,10 +3,11 @@
 using System;
 using System.Text;
 using Xunit;
-using YuuSaku.Text;
 
 namespace Utf8String.Tests
 {
+    using YuuSaku.Text;
+
     /// <summary>
     /// Utf8String 静的クラスの単体テスト
     /// </summary>
@@ -533,6 +534,65 @@ namespace Utf8String.Tests
         }
 
         #endregion
+
+        /// <summary>
+        /// Format - 整数値を左詰めかつ 16 進数で書式設定した場合
+        /// </summary>
+        [Fact]
+        public void Format_InterpolatedString_IntValue_ParseAndTryFormat()
+        {
+            var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
+            var targetCulture = new System.Globalization.CultureInfo("en-US");
+            try
+            {
+                System.Globalization.CultureInfo.CurrentCulture = targetCulture;
+
+                // Arrange
+                var value0 = new Utf8StringSequence(" 254                        "u8.ToArray());
+                var value1 = new Utf8StringMemory("   BC                         "u8.ToArray());
+
+                var value2 = new Utf8StringSpan("     2026-12-08 14:30:00        "u8);
+                var value3 = new Utf8StringSpan("     2026-12-08T05:25:00.0001+01:00  "u8);
+
+                var value4 = new Utf8StringSequence(" 123.456                    "u8.ToArray());
+                var value5 = new Utf8StringMemory("   456.123                     "u8.ToArray());
+
+                // Act
+                var result0 = Utf8String.Format($" |{value0,-5:int:X}|{value0,5:uint:D4}| ");
+                var result1 = Utf8String.Format($" |{value1,-5:hex:X}|{value1,5:uhex:D4}| ");
+
+                var result2   = Utf8String.Format($" |{value2:DateTime:yyyy-MM-dd HH:mm:ss zzz}| ");
+                var result2_L = Utf8String.Format($" |{value2:DateTimeL:r}| ");
+                var result2_U = Utf8String.Format($" |{value2:DateTimeU:o}| ");
+
+                var result3   = Utf8String.Format($" |{value3:DateTimeOffset:ddd, MMM d, yyyy h:mm tt (zzz)}| ");
+                var result3_L = Utf8String.Format($" |{value3:DateTimeOffsetL:yyyy / MM / dd}| ");
+                var result3_U = Utf8String.Format($" |{value3:DateTimeOffsetU:HH / mm / ss.ffff}| ");
+
+                var result4 = Utf8String.Format($" |{value4:double:F2}|{value4:double:E}| ");
+                var result5 = Utf8String.Format($" |{value5:decimal:F2}|{value5:decimal:E}| ");
+
+                // Assert
+                Assert.Equal(" |FE   | 0254| ", result0.ToString());
+                Assert.Equal(" |BC   | 0188| ", result1.ToString());
+
+                Assert.Equal(" |2026-12-08 14:30:00 +09:00| ", result2.ToString());
+                Assert.Equal(" |Tue, 08 Dec 2026 14:30:00 GMT| ", result2_L.ToString());
+                Assert.Equal(" |2026-12-08T14:30:00.0000000Z| ", result2_U.ToString());
+
+                Assert.Equal(" |Tue, Dec 8, 2026 5:25 AM (+01:00)| ", result3.ToString());
+                Assert.Equal(" |2026 / 12 / 08| ", result3_L.ToString());
+                Assert.Equal(" |04 / 25 / 00.0001| ", result3_U.ToString());
+
+                Assert.Equal(" |123.46|1.234560E+002| ", result4.ToString());
+                Assert.Equal(" |456.12|4.561230E+002| ", result5.ToString());
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentCulture = originalCulture;
+            }
+        }
+
 
         #region Utf8StringSpan Format(Span<byte> buffer, ref InterpolatedUtf8StringHandler handler)
 

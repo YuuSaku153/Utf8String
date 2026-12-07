@@ -214,7 +214,13 @@ namespace YuuSaku.Text
         /// <param name="destination">The destination span to copy the data to. <br/>
         /// データをコピーする宛先スパン。</param>
         public void CopyTo(Span<byte> destination) => _source.CopyTo(destination);
-
+        /// <summary>
+        /// Copies the UTF-8 data to the specified destination span.<br/>
+        /// UTF-8 データを指定した宛先スパンにコピーします。
+        /// </summary>
+        /// <param name="destination">The destination span to copy the data to. <br/>
+        /// データをコピーする宛先スパン。</param>
+        public bool TryCopyTo(Span<byte> destination) => _source.TryCopyTo(destination);
         /// <summary>
         /// Converts a <see cref="ReadOnlySpan{T}" /> of bytes to a <see cref="Utf8StringSpan" />.
         /// バイトの <see cref="ReadOnlySpan{T}" /> を <see cref="Utf8StringSpan" /> に変換します。

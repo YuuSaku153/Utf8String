@@ -43,6 +43,8 @@ namespace YuuSaku.Text
         /// Thrown when the source length or destination length exceeds 0x20000000.<br/>
         /// ソースの長さまたは宛先の長さが 0x20000000 を超えた場合にスローされます。
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
             return Span.TryFormat(utf8Destination, out bytesWritten, format, provider);
@@ -76,6 +78,8 @@ namespace YuuSaku.Text
         /// Thrown when the source length or destination length exceeds 0x20000000.<br/>
         /// ソースの長さまたは宛先の長さが 0x20000000 を超えた場合にスローされます。
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         public bool TryFormat(Span<char> utf16Destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
             return Span.TryFormat(utf16Destination, out charsWritten, format, provider);

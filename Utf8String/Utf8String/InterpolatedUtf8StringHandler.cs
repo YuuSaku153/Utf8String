@@ -185,6 +185,8 @@ namespace YuuSaku.Text
         /// <exception cref="InternalBufferOverflowException">
         /// The buffer is too small.
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public bool AppendLiteral(string value, int alignment = 0, ReadOnlySpan<char> format = default)
         {
@@ -228,7 +230,8 @@ namespace YuuSaku.Text
             }
             catch
             {
-                ArrayPool<byte>.Shared.Return(_rented!);
+                if (_rented != null)
+                    ArrayPool<byte>.Shared.Return(_rented!);
                 _rented = null;
                 throw;
             }
@@ -251,13 +254,15 @@ namespace YuuSaku.Text
         /// <exception cref="InternalBufferOverflowException">
         /// The buffer is too small.
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         [EditorBrowsable(EditorBrowsableState.Never)]
         public bool AppendFormatted<T>(T value, int alignment = 0, ReadOnlySpan<char> format = default) where T : IUtf8SpanFormattable, allows ref struct
         {
             try
             {
                 const int MaxBufferSize = 1024 * 1024;
-                int size = 1024;
+                int size = 128;
                 while (size <= MaxBufferSize)
                 {
                     var rented = ArrayPool<byte>.Shared.Rent(size);
@@ -301,7 +306,8 @@ namespace YuuSaku.Text
             }
             catch
             {
-                ArrayPool<byte>.Shared.Return(_rented!);
+                if(_rented != null)
+                    ArrayPool<byte>.Shared.Return(_rented!);
                 _rented = null;
                 throw;
             }
@@ -322,6 +328,8 @@ namespace YuuSaku.Text
         /// <exception cref="InternalBufferOverflowException">
         /// The buffer is too small.
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         [EditorBrowsable(EditorBrowsableState.Never)]
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool AppendFormatted(string? value, int alignment = 0, ReadOnlySpan<char> format = default)

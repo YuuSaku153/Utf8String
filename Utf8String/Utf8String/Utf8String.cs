@@ -7,6 +7,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -62,8 +63,6 @@ namespace YuuSaku.Text
         {
             return buffer.Slice(0, handler.BytesWritten);
         }
-
-        
 
     }
 }

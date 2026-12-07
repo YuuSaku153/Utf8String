@@ -78,8 +78,65 @@ Utf8StringMemory japanese = new Utf8StringMemory(utf8Bytes);
 #### Interpolated Strings / 補間文字列
 
 ```csharp
-// Using interpolated strings
+// Basic interpolated strings
 Utf8StringMemory formatted = Utf8String.Format($"Hello, {name}!");
+
+// With format specifiers (parsing + formatting)
+// Parse integers with thousands separator, format as hex
+var value = Utf8String.Format($" |{number,-5:int:X}| ");
+
+// Parse hex numbers
+var hexValue = Utf8String.Format($" |{hexData,5:hex:X}| ");
+
+// Parse and format DateTime/DateTimeOffset with custom formats
+var dateStr = Utf8String.Format($" |{dateTime:DateTime:yyyy-MM-dd HH:mm:ss}| ");
+var offsetStr = Utf8String.Format($" |{offset:DateTimeOffset:ddd, MMM d, yyyy h:mm tt}| ");
+```
+
+#### Format Specifiers / 書式指定子
+
+`Utf8String.Format()` provides the ability to parse a string, convert it, and then apply formatting. The following prefixes can be used to parse different types with different styles:
+
+**Number Formats**:
+- `int:` - Parse as `Int128` (`NumberStyles.Integer | NumberStyles.AllowThousands`)
+- `uint:` - Parse as `UInt128` (`NumberStyles.Integer | NumberStyles.AllowThousands`)
+- `hex:` - Parse as `Int128` in hexadecimal (`NumberStyles.HexNumber`)
+- `uhex:` - Parse as `UInt128` in hexadecimal (`NumberStyles.HexNumber`)
+
+**Floating-Point Formats**:
+- `double:` - Parse as `double` (`NumberStyles.Float | NumberStyles.AllowThousands`)
+- `decimal:` - Parse as `decimal` (`NumberStyles.Float | NumberStyles.AllowThousands`)
+
+**Date/Time Formats**:
+- `DateTime:` - Parse as `DateTime` (`DateTimeStyles.AllowWhiteSpaces`)
+- `DateTimeOffset:` - Parse as `DateTimeOffset` (`DateTimeStyles.AllowWhiteSpaces`)
+- `DateTimeL:` - Parse as `DateTime` assuming local time (`DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal`)
+- `DateTimeOffsetL:` - Parse as `DateTimeOffset` assuming local time (`DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal`)
+- `DateTimeU:` - Parse as `DateTime` assuming UTC (`DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal`)
+- `DateTimeOffsetU:` - Parse as `DateTimeOffset` assuming UTC (`DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal`)
+
+**Examples**:
+
+```csharp
+// Number parsing and formatting
+var value0 = new Utf8StringSequence(" 254 "u8.ToArray());
+var result = Utf8String.Format($" |{value0,-5:int:X}| ");  // " |FE   |" (decimal 254 as hex)
+
+var value1 = new Utf8StringMemory("   BC "u8.ToArray());
+result = Utf8String.Format($" |{value1,5:hex:D4}| ");  // " | 0188|" (hex BC as decimal)
+
+// Date/time parsing and formatting
+var dateValue = new Utf8StringSpan(" 2026-12-08 14:30:00 "u8);
+result = Utf8String.Format($" |{dateValue:DateTime:yyyy-MM-dd HH:mm:ss}| ");
+// " |2026-12-08 14:30:00|"
+
+var offsetValue = new Utf8StringSpan(" 2026-12-08T05:25:00.0001+01:00 "u8);
+result = Utf8String.Format($" |{offsetValue:DateTimeOffset:ddd, MMM d, yyyy h:mm tt (zzz)}| ");
+// " |Tue, Dec 8, 2026 5:25 AM (+01:00)|"
+
+// Local/UTC conversion
+result = Utf8String.Format($" |{dateValue:DateTimeL:r}| ");  // RFC1123 format (local)
+result = Utf8String.Format($" |{dateValue:DateTimeU:o}| ");  // ISO 8601 format (UTC)
 ```
 
 #### Stack-Allocated UTF-8 / スタック割り当て UTF-8

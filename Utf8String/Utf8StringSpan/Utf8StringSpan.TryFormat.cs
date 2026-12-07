@@ -43,19 +43,16 @@ namespace YuuSaku.Text
         /// Thrown when the source length or destination length exceeds 0x20000000.<br/>
         /// ソースの長さまたは宛先の長さが 0x20000000 を超えた場合にスローされます。
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
             if (_source.Length > 0x20000000 || utf8Destination.Length > 0x20000000)
             {
                 throw new InternalBufferOverflowException();
             }
-            if (_source.TryCopyTo(utf8Destination))
-            {
-                bytesWritten = _source.Length;
-                return true;
-            }
-            bytesWritten = 0;
-            return false;
+
+            return Utf8String.TryFormat(_source, utf8Destination, out bytesWritten, format, provider);
         }
 
         /// <summary>
@@ -86,6 +83,8 @@ namespace YuuSaku.Text
         /// Thrown when the source length or destination length exceeds 0x20000000.<br/>
         /// ソースの長さまたは宛先の長さが 0x20000000 を超えた場合にスローされます。
         /// </exception>
+        /// <exception cref="FormatException"/>
+        /// <exception cref="OverflowException"/>
         public bool TryFormat(Span<char> utf16Destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
             if (_source.Length > 0x20000000 || utf16Destination.Length > 0x20000000)
@@ -93,41 +92,7 @@ namespace YuuSaku.Text
                 throw new InternalBufferOverflowException();
             }
 
-            var remaining_in = _source;
-            var remaining_out = utf16Destination;
-
-            charsWritten = 0;
-            while (!remaining_in.IsEmpty)
-            {
-                if (remaining_out.IsEmpty)
-                {
-                    return false;
-                }
-
-                var status = Rune.DecodeFromUtf8(remaining_in, out var rune, out int bytesConsumed);
-
-                if (status == System.Buffers.OperationStatus.Done)
-                {
-                    if (rune.TryEncodeToUtf16(remaining_out, out var written))
-                    {
-                        charsWritten += written;
-                        remaining_out = remaining_out.Slice(written);
-                        remaining_in = remaining_in.Slice(bytesConsumed);
-                    }
-                    else
-                    {
-                        return false;
-                    }
-                }
-                else
-                {
-                    remaining_out[0] = (char)Rune.ReplacementChar.Value;
-                    charsWritten += 1;
-                    remaining_out = remaining_out.Slice(1);
-                    remaining_in = remaining_in.Slice(1);
-                }
-            }
-            return true;
+            return Utf8String.TryFormat(_source, utf16Destination, out charsWritten, format, provider);
         }
 
     }
