@@ -7,6 +7,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -15,6 +16,7 @@ namespace YuuSaku.Text
     /// <summary>
     /// 拡張メソッドを提供するクラスです。
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static partial class Utf8StringExpansions
     {
         /// <summary>
@@ -87,6 +89,7 @@ namespace YuuSaku.Text
     /// <summary>
     /// 拡張メソッドを提供するクラスです。
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static partial class Utf8StringMemoryExpansions
     {
 
@@ -95,6 +98,7 @@ namespace YuuSaku.Text
     /// <summary>
     /// 拡張メソッドを提供するクラスです。
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static partial class Utf8StringSequenceExpansions
     {
 
@@ -103,6 +107,7 @@ namespace YuuSaku.Text
     /// <summary>
     /// 拡張メソッドを提供するクラスです。
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public static partial class Utf8StringSpanExpansions
     {
 

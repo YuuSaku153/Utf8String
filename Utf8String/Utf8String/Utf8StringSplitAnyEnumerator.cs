@@ -23,6 +23,7 @@ namespace YuuSaku.Text
     /// This enumerator supports both <see cref="StringSplitOptions.RemoveEmptyEntries"/> to exclude empty entries, and <see cref="StringSplitOptions.TrimEntries"/> to trim whitespace from each substring.<br/>
     /// 空のエントリを除外する <see cref="StringSplitOptions.RemoveEmptyEntries"/> と、各サブ文字列から空白を削除する <see cref="StringSplitOptions.TrimEntries"/> の両方をサポートします。
     /// </remarks>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public struct Utf8StringBytesSplitAnyEnumerator : IEnumerable<Utf8StringSequence>, IEnumerator<Utf8StringSequence>, IEnumerator, IDisposable
     {
         private readonly Utf8StringSequence _source;

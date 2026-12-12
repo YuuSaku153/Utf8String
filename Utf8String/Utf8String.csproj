@@ -8,7 +8,7 @@
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
     <Title>YuuSaku.Text.Utf8String</Title>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Description>Utf8String is a high-performance .NET library (targeting .NET 10.0) that provides efficient UTF-8 string handling through a comprehensive set of immutable and mutable types. The library is designed for scenarios where UTF-8 encoding efficiency and memory performance are critical.
 Utf8String は、効率的な UTF-8 文字列処理を提供する高性能な .NET ライブラリ（.NET 10.0 ターゲット）です。このライブラリは、UTF-8 エンコードの効率性とメモリパフォーマンスが重要なシナリオ向けに設計されています。
 </Description>
@@ -20,6 +20,7 @@ Utf8String は、効率的な UTF-8 文字列処理を提供する高性能な .
     <PackageRequireLicenseAcceptance>False</PackageRequireLicenseAcceptance>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <PackageId>YuuSaku.Text.Utf8String</PackageId>
+    <PackageTags>Utf8String</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>

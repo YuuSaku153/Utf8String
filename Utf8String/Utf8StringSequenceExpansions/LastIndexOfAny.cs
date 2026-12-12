@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2026 Yuuya Sakurai
+// Copyright (c) 2026 Yuuya Sakurai
 // SPDX-License-Identifier: MIT
 // See LICENSE file in the project root for full license information.
 // このソースコードは、プロジェクトのルートディレクトリにある
@@ -91,7 +91,7 @@ namespace YuuSaku.Text
         {
             var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
             using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.BytesStackAllocLength]);
+            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -112,7 +112,7 @@ namespace YuuSaku.Text
         {
             var maxByteCount = checked(anyOf.Length * 4);
             using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.BytesStackAllocLength]);
+            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -138,7 +138,7 @@ namespace YuuSaku.Text
             }
             var maxByteCount = checked((int)maxByteCountLong);
             using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.BytesStackAllocLength]);
+            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);

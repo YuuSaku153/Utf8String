@@ -17,6 +17,7 @@ namespace YuuSaku.Text
     /// Represents an interpolated string handler that converts interpolated strings to UTF-8 encoded byte arrays.<br/>
     /// 補間文字列を UTF-8 エンコードされたバイト配列に変換する補間文字列ハンドラーを表します。
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     [InterpolatedStringHandler]
     public ref struct InterpolatedUtf8StringHandler
     {

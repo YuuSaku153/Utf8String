@@ -7,6 +7,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -16,6 +17,7 @@ namespace YuuSaku.Text
     /// Represents a segment in a sequence of UTF-8 string memory segments.<br/>
     /// UTF-8 文字列メモリのシーケンスにおけるセグメントを表します。
     /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
     public sealed class Utf8StringSequenceSegment : ReadOnlySequenceSegment<byte>
     {
         /// <summary>
