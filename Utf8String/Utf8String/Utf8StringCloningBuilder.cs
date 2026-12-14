@@ -16,8 +16,7 @@ namespace YuuSaku.Text
     /// A builder for efficiently constructing UTF-8 strings by cloning and accumulating byte data.<br/>
     /// バイトデータをクローンして蓄積することで、効率的に UTF-8 文字列を構築するためのビルダー。
     /// </summary>
-    /// <remarks>Copying this struct is prohibited.</remarks>
-    public ref struct Utf8StringCloningBuilder
+    public class Utf8StringCloningBuilder : IDisposable
     {
         private const int StackLength = 13;
 
@@ -38,9 +37,8 @@ namespace YuuSaku.Text
         private byte[] _largeBuffer;
         private int _largePosition;
 
-        private uint _thisPointer;
-        private bool _disposed;
         private Utf8StringBuilder _builder;
+        private bool disposedValue;
 
         /// <summary>
         /// Length.
@@ -53,8 +51,7 @@ namespace YuuSaku.Text
         /// </summary>
         public Utf8StringCloningBuilder()
         {
-            _disposed = false;
-            _thisPointer = 0;
+            disposedValue = false;
             _builder = new();
             Length = 0;
             _largeFlag = false;
@@ -120,21 +117,9 @@ namespace YuuSaku.Text
         /// ビルダーが既に破棄されている場合にスローされます。</exception>
         public void Append(scoped Utf8StringSpan span)
         {
-            if (_disposed)
+            if (disposedValue)
             {
                 throw new ObjectDisposedException(nameof(Utf8StringCloningBuilder));
-            }
-            unsafe
-            {
-                var ptr = (uint)Unsafe.AsPointer(ref this);
-                if (_thisPointer == 0)
-                {
-                    _thisPointer = ptr;
-                }
-                else if (_thisPointer != ptr)
-                {
-                    throw new InvalidOperationException("Copying this struct is prohibited.");
-                }
             }
 
             var inSpan = span.AsSpan();
@@ -262,20 +247,12 @@ namespace YuuSaku.Text
         /// ビルダーが既に破棄されている場合にスローされます。</exception>
         public Utf8StringSequence ToStringSequence()
         {
-            if (_disposed)
+            if (disposedValue)
             {
                 throw new ObjectDisposedException(nameof(Utf8StringCloningBuilder));
             }
-            unsafe
-            {
-                var ptr = (uint)Unsafe.AsPointer(ref this);
-                if (_thisPointer != 0 && _thisPointer != ptr)
-                {
-                    throw new InvalidOperationException("Copying this struct is prohibited.");
-                }
-            }
 
-            _disposed = true;
+            disposedValue = true;
 
             if (!_largeFlag)
             {
@@ -326,5 +303,43 @@ namespace YuuSaku.Text
             return _builder.AsStringSequence();
         }
 
+        /// <summary>
+        /// Dispose
+        /// </summary>
+        /// <param name="disposing"></param>
+        protected virtual void Dispose(bool disposing)
+        {
+            if (!disposedValue)
+            {
+                disposedValue = true;
+
+                if (disposing)
+                {
+                    for (int i = 0; i <= _stackIndex; i++)
+                    {
+                        var buf = _stackBuffer[i];
+                        if (buf != null)
+                        {
+                            ArrayPool<byte>.Shared.Return(buf);
+                        }
+                    }
+
+                    if (_largeBuffer != null)
+                    {
+                        ArrayPool<byte>.Shared.Return(_largeBuffer);
+                        _largeBuffer = null!;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Dispose
+        /// </summary>
+        public void Dispose()
+        {
+            Dispose(disposing: true);
+            GC.SuppressFinalize(this);
+        }
     }
 }
