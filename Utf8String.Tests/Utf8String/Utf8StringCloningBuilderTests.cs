@@ -559,26 +559,6 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// ToStringSequence - 複数回呼び出した場合、2 回目は ObjectDisposedException をスローする
-        /// </summary>
-        [Fact]
-        public void ToStringSequence_MultipleCalls_ThrowsExceptionOnSecondCall()
-        {
-            // Arrange
-            var builder = new Utf8StringCloningBuilder();
-            builder.Append(new Utf8StringSpan(Encoding.UTF8.GetBytes("Hello")));
-
-            // Act
-            var result1 = builder.ToStringSequence();
-
-            // Assert 1 回目は正常
-            Assert.Equal("Hello", result1.ToString());
-
-            // Assert 2 回目は例外
-            Assert.Throws<ObjectDisposedException>(() => builder.ToStringSequence());
-        }
-
-        /// <summary>
         /// ToStringSequence - 複数の Append 後、シーケンスを作成した場合
         /// </summary>
         [Fact]

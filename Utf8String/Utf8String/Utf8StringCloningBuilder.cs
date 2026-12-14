@@ -17,7 +17,7 @@ namespace YuuSaku.Text
     /// バイトデータをクローンして蓄積することで、効率的に UTF-8 文字列を構築するためのビルダー。
     /// </summary>
     /// <remarks>Copying this struct is prohibited.</remarks>
-    public struct Utf8StringCloningBuilder
+    public ref struct Utf8StringCloningBuilder
     {
         private const int StackLength = 13;
 
@@ -118,7 +118,7 @@ namespace YuuSaku.Text
         /// 付加する UTF-8 データを含む Utf8StringSpan。</param>
         /// <exception cref="ObjectDisposedException">Thrown when the builder has already been disposed.<br/>
         /// ビルダーが既に破棄されている場合にスローされます。</exception>
-        public void Append(Utf8StringSpan span)
+        public void Append(scoped Utf8StringSpan span)
         {
             if (_disposed)
             {
