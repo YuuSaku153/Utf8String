@@ -726,18 +726,21 @@ namespace Utf8String.Tests
         {
             // Arrange
             var builder = new Utf8StringCloningBuilder();
-            var size3GB = 1024L * 1024 * 1024 * 3; // 3GB
+            var size3GB = 1024L * 1024 * 1024 * 6; // 3GB
             var size16_5MB = 1024 * 1024 * 16  + 1000 * 500; // 16.5MB
             var stream = new LazyMemoryStream(size3GB + size16_5MB);
             var data1 = new byte[size16_5MB];
 
-            for (long len = 0; len < size3GB; len+= size16_5MB)
+            for (long len = 0; len < size3GB; )
             {
-                Random.Shared.NextBytes(data1);
-                stream.Write(data1);
+                var span = new Span<byte>(data1);
+                span = span.Slice(0, Random.Shared.Next(data1.Length + 1));
+                Random.Shared.NextBytes(span);
+                stream.Write(span);
 
                 // Act
-                builder.Append(new Utf8StringSpan(data1));
+                builder.Append(span);
+                len += span.Length;
             }
 
             // Act
