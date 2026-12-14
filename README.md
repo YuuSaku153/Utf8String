@@ -12,6 +12,7 @@
 - **`Utf8StringMemory`**: Immutable struct wrapping `ReadOnlyMemory<byte>` for heap-allocated UTF-8 data
 - **`Utf8StringSequence`**: Immutable struct wrapping `ReadOnlySequence<byte>` for multi-segment UTF-8 sequences
 - **`Utf8StringBuilder`**: Mutable builder for constructing UTF-8 sequences from multiple memory segments
+- **`Utf8StringCloningBuilder`**: Efficient builder for constructing UTF-8 strings by cloning and accumulating byte data with automatic memory management
 
 #### Key Capabilities
 - **String Conversion**: Convert regular strings to UTF-8 encoded representations
@@ -41,6 +42,7 @@
 - **`Utf8StringMemory`**: `ReadOnlyMemory<byte>` をラップする不変構造体（ヒープ割り当て UTF-8 データ用）
 - **`Utf8StringSequence`**: `ReadOnlySequence<byte>` をラップする不変構造体（マルチセグメント UTF-8 シーケンス用）
 - **`Utf8StringBuilder`**: 複数のメモリセグメントから UTF-8 シーケンスを構築するためのミュータブルビルダー
+- **`Utf8StringCloningBuilder`**: バイトデータをクローンして蓄積することで効率的に UTF-8 文字列を構築するビルダー（自動メモリ管理付き）
 
 #### 主要機能
 - **文字列変換**: 通常の文字列を UTF-8 エンコードされた表現に変換

@@ -13,8 +13,8 @@ using System.Text;
 namespace YuuSaku.Text
 {
     /// <summary>
-    /// Represents a mutable builder for constructing UTF-8 encoded string sequences from multiple memory segments.<br/>
-    /// 複数のメモリセグメントから UTF-8 エンコードされた文字列シーケンスを構築するためのミュータブルなビルダーを表します。
+    /// Represents a builder for constructing string sequences by concatenating <see cref="Utf8StringMemory"/> instances.<br/>
+    /// <see cref="Utf8StringMemory"/> を連結して文字列シーケンスを構築するためのビルダーを表します。<br/>
     /// </summary>
     public struct Utf8StringBuilder
     {
