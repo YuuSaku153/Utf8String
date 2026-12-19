@@ -18,20 +18,24 @@ namespace YuuSaku.Text
         /// Converts all ASCII uppercase characters in the Utf8StringSequence to lowercase.<br/>
         /// Utf8StringSequence 内のすべての ASCII 大文字を小文字に変換します。
         /// </summary>
-        /// <param name="self">The Utf8StringSequence instance to convert. / 変換する Utf8StringSequence インスタンス。</param>
+        /// <param name="source">The Utf8StringSequence instance to convert. / 変換する Utf8StringSequence インスタンス。</param>
         /// <returns>A new Utf8StringSequence with all ASCII uppercase characters converted to lowercase. / ASCII 大文字がすべて小文字に変換された新しい Utf8StringSequence。</returns>
-        public static Utf8StringSequence AsciiToLower(scoped in this Utf8StringSequence self)
+        public static Utf8StringSequence AsciiToLower(in this Utf8StringSequence source)
         {
             var segmentHelper = new Utf8StringBuilder();
-            var reader = new SequenceReader<byte>(self);
 
-            while (!reader.End)
+            var sequencesl = source.Slice(0);
+
+            if (sequencesl.IsSingleSegment)
             {
-                Utf8StringSpan span = reader.UnreadSpan;
-
-                segmentHelper.Append(span.AsciiToLower());
-
-                reader.Advance(span.Length);
+                segmentHelper.Append(sequencesl.First.AsciiToLower());
+            }
+            else
+            {
+                foreach (Utf8StringMemory segment in sequencesl.AsSequence())
+                {
+                    segmentHelper.Append(segment.AsciiToLower());
+                }
             }
 
             return segmentHelper.AsStringSequence();

@@ -18,11 +18,18 @@ namespace YuuSaku.Text
         /// Converts all ASCII uppercase characters in the Utf8StringMemory to lowercase.<br/>
         /// Utf8StringMemory 内のすべての ASCII 大文字を小文字に変換します。
         /// </summary>
-        /// <param name="self">The Utf8StringMemory instance to convert. / 変換する Utf8StringMemory インスタンス。</param>
+        /// <param name="source">The Utf8StringMemory instance to convert. / 変換する Utf8StringMemory インスタンス。</param>
         /// <returns>A new Utf8StringMemory with all ASCII uppercase characters converted to lowercase. / ASCII 大文字がすべて小文字に変換された新しい Utf8StringMemory。</returns>
-        public static Utf8StringMemory AsciiToLower(scoped in this Utf8StringMemory self)
+        public static Utf8StringMemory AsciiToLower(in this Utf8StringMemory source)
         {
-            return self.Span.AsciiToLower();
+            if (source.Span.ContainsAsciiUpper())
+            {
+                return source.Span.AsciiToLower();
+            }
+            else
+            {
+                return source;
+            }
         }
     }
 }

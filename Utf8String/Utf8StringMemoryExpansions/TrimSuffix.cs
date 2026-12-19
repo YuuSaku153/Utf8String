@@ -21,11 +21,11 @@ namespace YuuSaku.Text
         /// 指定されたサフィックス文字列を Utf8StringMemory の末尾から削除します。<br/>
         /// 長さの降順でサフィックスをチェックし、最初に一致するものを削除します。
         /// </summary>
-        /// <param name="self">The Utf8StringMemory instance to trim. / 対象の Utf8StringMemory インスタンス。</param>
+        /// <param name="source">The Utf8StringMemory instance to trim. / 対象の Utf8StringMemory インスタンス。</param>
         /// <param name="trimStrings">The suffix strings to remove from the end. / 末尾から削除するサフィックス文字列。</param>
         /// <returns>The Utf8StringMemory with the suffix removed, or the original if no match. <br/>
         /// サフィックスが削除された Utf8StringMemory、または一致しない場合は元の値。</returns>
-        public static Utf8StringMemory TrimSuffix(in this Utf8StringMemory self, params scoped ReadOnlySpan<Utf8StringMemory> trimStrings)
+        public static Utf8StringMemory TrimSuffix(in this Utf8StringMemory source, params scoped ReadOnlySpan<Utf8StringMemory> trimStrings)
         {
             int max = int.MinValue;
             int next = int.MinValue;
@@ -43,11 +43,11 @@ namespace YuuSaku.Text
                 {
                     if (max == trimStrings[i].Length)
                     {
-                        if (self.Length >= trimStrings[i].Length)
+                        if (source.Length >= trimStrings[i].Length)
                         {
-                            if (self.Slice(self.Length - trimStrings[i].Length, trimStrings[i].Length).Equals(trimStrings[i]))
+                            if (source.Slice(source.Length - trimStrings[i].Length, trimStrings[i].Length).Equals(trimStrings[i]))
                             {
-                                return self.Slice(0, (self.Length - trimStrings[i].Length));
+                                return source.Slice(0, (source.Length - trimStrings[i].Length));
                             }
                         }
                     }
@@ -61,7 +61,7 @@ namespace YuuSaku.Text
             }
             while (next != int.MinValue);
 
-            return self;
+            return source;
         }
 
         /// <summary>
@@ -71,7 +71,7 @@ namespace YuuSaku.Text
         /// <exception cref="NotSupportedException"></exception>
         [EditorBrowsable(EditorBrowsableState.Never)]
         [Obsolete("Do not use this overload. Use TrimSuffix(ReadOnlySpan<Utf8StringMemory> trimStrings) instead.", true)]
-        public static Utf8StringMemory TrimSuffix(this Utf8StringMemory self, params scoped ReadOnlySpan<string> unicodeStrings)
+        public static Utf8StringMemory TrimSuffix(this Utf8StringMemory source, params scoped ReadOnlySpan<string> unicodeStrings)
         {
             throw new NotSupportedException();
         }

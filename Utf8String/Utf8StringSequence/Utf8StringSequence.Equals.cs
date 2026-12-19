@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
 namespace YuuSaku.Text
 {
@@ -49,6 +50,7 @@ namespace YuuSaku.Text
         /// <param name="other">The sequence to compare.<br/>比較対象のシーケンス。</param>
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the comparison.<br/>
         /// 比較の規則を指定する列挙体の値の 1 つ。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>true if the sequences are equal; otherwise, false.<br/>
         /// シーケンスが等しい場合は true。それ以外は false。</returns>
         public bool Equals(Utf8StringSequence other, StringComparison comparisonType) => Utf8StringExpansions.SequenceEqual(this, other, comparisonType);
@@ -60,6 +62,7 @@ namespace YuuSaku.Text
         /// <param name="other">The memory to compare.<br/>比較対象のメモリ。</param>
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the comparison.<br/>
         /// 比較の規則を指定する列挙体の値の 1 つ。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>true if the sequences are equal; otherwise, false.<br/>
         /// シーケンスが等しい場合は true。それ以外は false。</returns>
         public bool Equals(Utf8StringMemory other, StringComparison comparisonType) => Utf8StringExpansions.SequenceEqual(this, other.Span, comparisonType);
@@ -71,9 +74,46 @@ namespace YuuSaku.Text
         /// <param name="other">The span to compare.<br/>比較対象のスパン。</param>
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the comparison.<br/>
         /// 比較の規則を指定する列挙体の値の 1 つ。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>true if the sequences are equal; otherwise, false.<br/>
         /// シーケンスが等しい場合は true。それ以外は false。</returns>
         public bool Equals(Utf8StringSpan other, StringComparison comparisonType) => Utf8StringExpansions.SequenceEqual(this, other, comparisonType);
+
+        /// <summary>
+        /// Determines whether this sequence is equal to another <see cref="Utf8StringSequence"/> using the specified comparison type.<br/>
+        /// 指定された比較タイプを使用してこのシーケンスが別の <see cref="Utf8StringSequence"/> と等しいかどうかを決定します。
+        /// </summary>
+        /// <param name="other">The sequence to compare.<br/>比較対象のシーケンス。</param>
+        /// <param name="compareInfo">Culture-sensitive string comparisons. / カルチャーに依存する文字列比較。</param>
+        /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
+        /// <returns>true if the sequences are equal; otherwise, false.<br/>
+        /// シーケンスが等しい場合は true。それ以外は false。</returns>
+        public bool Equals(Utf8StringSequence other, CompareInfo compareInfo, CompareOptions options) => Utf8StringExpansions.SequenceEqual(this, other, compareInfo, options);
+
+        /// <summary>
+        /// Determines whether this sequence is equal to a <see cref="Utf8StringMemory"/> using the specified comparison type.<br/>
+        /// 指定された比較タイプを使用してこのシーケンスが <see cref="Utf8StringMemory"/> と等しいかどうかを決定します。
+        /// </summary>
+        /// <param name="other">The memory to compare.<br/>比較対象のメモリ。</param>
+        /// <param name="compareInfo">Culture-sensitive string comparisons. / カルチャーに依存する文字列比較。</param>
+        /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
+        /// <returns>true if the sequences are equal; otherwise, false.<br/>
+        /// シーケンスが等しい場合は true。それ以外は false。</returns>
+        public bool Equals(Utf8StringMemory other, CompareInfo compareInfo, CompareOptions options) => Utf8StringExpansions.SequenceEqual(this, other.Span, compareInfo, options);
+
+        /// <summary>
+        /// Determines whether this sequence is equal to a <see cref="Utf8StringSpan"/> using the specified comparison type.<br/>
+        /// 指定された比較タイプを使用してこのシーケンスが <see cref="Utf8StringSpan"/> と等しいかどうかを決定します。
+        /// </summary>
+        /// <param name="other">The span to compare.<br/>比較対象のスパン。</param>
+        /// <param name="compareInfo">Culture-sensitive string comparisons. / カルチャーに依存する文字列比較。</param>
+        /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
+        /// <returns>true if the sequences are equal; otherwise, false.<br/>
+        /// シーケンスが等しい場合は true。それ以外は false。</returns>
+        public bool Equals(Utf8StringSpan other, CompareInfo compareInfo, CompareOptions options) => Utf8StringExpansions.SequenceEqual(this, other, compareInfo, options);
 
         /// <summary>
         /// Determines whether the current object is equal to another object.<br/>

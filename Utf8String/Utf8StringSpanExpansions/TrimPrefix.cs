@@ -20,10 +20,10 @@ namespace YuuSaku.Text
         /// 指定されたプレフィックス文字列を Utf8StringSpan の先頭から削除します。<br/>
         /// 長さの降順でプレフィックをチェックし、最初に一致するものを削除します。
         /// </summary>
-        /// <param name="self">The Utf8StringSpan instance to trim. / 対象となる Utf8StringSpan インスタンス。</param>
+        /// <param name="source">The Utf8StringSpan instance to trim. / 対象となる Utf8StringSpan インスタンス。</param>
         /// <param name="trimStrings">The prefix strings to remove from the beginning. / 先頭から削除するプレフィックス文字列。</param>
         /// <returns>The Utf8StringSpan with the specified prefixes removed. / 指定されたプレフィックスが削除された Utf8StringSpan。</returns>
-        public static Utf8StringSpan TrimPrefix(in this Utf8StringSpan self, params ReadOnlySpan<Utf8StringMemory> trimStrings)
+        public static Utf8StringSpan TrimPrefix(in this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> trimStrings)
         {
             int max = int.MinValue;
             int next = int.MinValue;
@@ -41,11 +41,11 @@ namespace YuuSaku.Text
                 {
                     if (max == trimStrings[i].Length)
                     {
-                        if (self.Length >= trimStrings[i].Length)
+                        if (source.Length >= trimStrings[i].Length)
                         {
-                            if (self.Slice(0, trimStrings[i].Length).Equals(trimStrings[i]))
+                            if (source.Slice(0, trimStrings[i].Length).Equals(trimStrings[i]))
                             {
-                                return self.Slice(trimStrings[i].Length);
+                                return source.Slice(trimStrings[i].Length);
                             }
                         }
                     }
@@ -59,7 +59,7 @@ namespace YuuSaku.Text
             }
             while (next != int.MinValue);
 
-            return self;
+            return source;
         }
 
         /// <summary>
@@ -68,7 +68,7 @@ namespace YuuSaku.Text
         /// <returns></returns>
         /// <exception cref="NotSupportedException"></exception>
         [Obsolete("Do not use this overload. Use TrimPrefix(ReadOnlySpan<Utf8StringMemory> trimStrings) instead.", true)]
-        public static Utf8StringSpan TrimPrefix(this Utf8StringSpan self, params ReadOnlySpan<string> unicodeStrings)
+        public static Utf8StringSpan TrimPrefix(this Utf8StringSpan source, params ReadOnlySpan<string> unicodeStrings)
         {
             throw new NotSupportedException();
         }

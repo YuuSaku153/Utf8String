@@ -28,18 +28,17 @@ namespace YuuSaku.Text
                 return default;
             }
 
-            var separatormemory = separator.ToMemory();
-            var segmentHelper = new Utf8StringBuilder();
+            var segmentHelper = new Utf8StringValuegBuilder();
 
             segmentHelper.Append(values[0]);
 
             for (int i = 1; i < values.Length; i++)
             {
-                segmentHelper.Append(separatormemory);
+                segmentHelper.Append(separator);
                 segmentHelper.Append(values[i]);
             }
 
-            return segmentHelper.AsStringSequence();
+            return segmentHelper.ToStringSequence();
         }
 
         /// <summary>
@@ -56,22 +55,17 @@ namespace YuuSaku.Text
                 return default;
             }
 
-            var separatormemory = separator.ToMemory();
-            var segmentHelper = new Utf8StringBuilder();
+            var segmentHelper = new Utf8StringValuegBuilder();
 
             segmentHelper.Append(values[0]);
 
             for (int i = 1; i < values.Length; i++)
             {
-                segmentHelper.Append(separatormemory);
-
-                if (values[i].Length > 0)
-                {
-                    segmentHelper.Append(values[i]);
-                }
+                segmentHelper.Append(separator);
+                segmentHelper.Append(values[i]);
             }
 
-            return segmentHelper.AsStringSequence();
+            return segmentHelper.ToStringSequence();
         }
 
         /// <summary>
@@ -92,18 +86,17 @@ namespace YuuSaku.Text
                 return default;
             }
 
-            var separatormemory = separator.ToMemory();
-            var segmentHelper = new Utf8StringBuilder();
+            var segmentHelper = new Utf8StringValuegBuilder();
 
             segmentHelper.Append(enumerator.Current);
 
             while (enumerator.MoveNext())
             {
-                segmentHelper.Append(separatormemory);
+                segmentHelper.Append(separator);
                 segmentHelper.Append(enumerator.Current);
             }
 
-            return segmentHelper.AsStringSequence();
+            return segmentHelper.ToStringSequence();
         }
 
         /// <summary>
@@ -159,18 +152,17 @@ namespace YuuSaku.Text
                 }
             }
 
-            var separatormemory = separator.ToMemory();
-            var segmentHelper = new Utf8StringBuilder();
+            var segmentHelper = new Utf8StringValuegBuilder();
 
             segmentHelper.Append(Convert(values[0]));
 
             for (int i = 1; i < values.Length; i++)
             {
-                segmentHelper.Append(separatormemory);
+                segmentHelper.Append(separator);
                 segmentHelper.Append(Convert(values[i]));
             }
 
-            return segmentHelper.AsStringSequence();
+            return segmentHelper.ToStringSequence();
         }
 
         /// <summary>
@@ -204,18 +196,17 @@ namespace YuuSaku.Text
                 }
             }
 
-            var separatormemory = separator.ToMemory();
-            var segmentHelper = new Utf8StringBuilder();
+            var segmentHelper = new Utf8StringValuegBuilder();
 
             segmentHelper.Append(Convert(enumerator.Current));
 
             while (enumerator.MoveNext())
             {
-                segmentHelper.Append(separatormemory);
+                segmentHelper.Append(separator);
                 segmentHelper.Append(Convert(enumerator.Current));
             }
 
-            return segmentHelper.AsStringSequence();
+            return segmentHelper.ToStringSequence();
         }
 
     }

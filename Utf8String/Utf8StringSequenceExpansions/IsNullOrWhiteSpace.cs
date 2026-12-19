@@ -18,14 +18,14 @@ namespace YuuSaku.Text
         /// Determines whether the specified IsNullOrWhiteSpace is null, empty, or consists only of white-space characters.<br/>
         /// 指定された IsNullOrWhiteSpace が null、空、または空白文字のみで構成されているかどうかを判定します。
         /// </summary>
-        /// <param name="self">The IsNullOrWhiteSpace to examine. / 調べる対象の IsNullOrWhiteSpace。</param>
+        /// <param name="source">The IsNullOrWhiteSpace to examine. / 調べる対象の IsNullOrWhiteSpace。</param>
         /// <returns>
         /// true if value is null or contains only white-space characters; otherwise, false.<br/>
         /// value が null または空白文字のみを含む場合は true、それ以外は false。
         /// </returns>
-        public static bool IsNullOrWhiteSpace(in this Utf8StringSequence self)
+        public static bool IsNullOrWhiteSpace(in this Utf8StringSequence source)
         {
-            foreach (var c in self.EnumerateChars())
+            foreach (var c in source.EnumerateChars())
             {
                 if (!char.IsWhiteSpace(c))
                 {
@@ -39,17 +39,17 @@ namespace YuuSaku.Text
         /// Determines whether the specified Utf8StringSequence is null, empty, or consists only of white-space characters.<br/>
         /// 指定された Utf8StringSequence が null、空、または空白文字のみで構成されているかどうかを判定します。
         /// </summary>
-        /// <param name="self">The Utf8StringSequence to examine. / 調べる対象の Utf8StringSequence。</param>
+        /// <param name="source">The Utf8StringSequence to examine. / 調べる対象の Utf8StringSequence。</param>
         /// <returns>
         /// true if value is null or contains only white-space characters; otherwise, false.<br/>
         /// value が null または空白文字のみを含む場合は true、それ以外は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsNullOrWhiteSpace(in this Utf8StringSequence? self)
+        public static bool IsNullOrWhiteSpace(in this Utf8StringSequence? source)
         {
-            if (self.HasValue)
+            if (source.HasValue)
             {
-                return self.Value.IsNullOrWhiteSpace();
+                return source.Value.IsNullOrWhiteSpace();
             }
             else
             {

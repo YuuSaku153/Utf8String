@@ -18,23 +18,23 @@ namespace YuuSaku.Text
         /// Determines whether the specified byte value exists in the Utf8StringSpan.<br/>
         /// Utf8StringSpan 内に指定されたバイト値が存在するかを確認します。
         /// </summary>
-        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="source">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
         /// <param name="value">The byte value to locate. / 検索するバイト値。</param>
         /// <returns>
         /// true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-        public static bool Contains(in this Utf8StringSpan self, byte value)
+        public static bool Contains(in this Utf8StringSpan source, byte value)
         {
-            return self.IndexOf(value) >= 0;
+            return source.IndexOf(value) >= 0;
         }
 
         /// <summary>
         /// Determines whether the specified character exists in the Utf8StringSpan.<br/>
         /// Utf8StringSpan 内に指定された文字が存在するかを確認します。
         /// </summary>
-        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="source">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
         /// <param name="value">The character to locate. / 検索する文字。</param>
         /// <returns>
         /// true if the character is found; otherwise, false.<br/>
@@ -43,73 +43,73 @@ namespace YuuSaku.Text
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-        public static bool Contains(in this Utf8StringSpan self, char value)
+        public static bool Contains(in this Utf8StringSpan source, char value)
         {
-            return self.IndexOf(value) >= 0;
+            return source.IndexOf(value) >= 0;
         }
 
         /// <summary>
         /// Determines whether the specified Unicode code point (Rune) exists in the Utf8StringSpan.<br/>
         /// Utf8StringSpan 内に指定された Unicode コードポイント (Rune) が存在するかを確認します。
         /// </summary>
-        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="source">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
         /// <param name="value">The Unicode code point to locate. / 検索する Unicode コードポイント。</param>
         /// <returns>
         /// true if the Rune is found; otherwise, false.<br/>
         /// Runeが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-        public static bool Contains(in this Utf8StringSpan self, Rune value)
+        public static bool Contains(in this Utf8StringSpan source, Rune value)
         {
-            return self.IndexOf(value) >= 0;
+            return source.IndexOf(value) >= 0;
         }
 
         /// <summary>
         /// Determines whether the specified Utf8StringMemory exists in the Utf8StringSpan.<br/>
         /// Utf8StringSpan 内に指定された Utf8StringMemory が存在するかを確認します。
         /// </summary>
-        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="source">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
         /// <param name="value">The Utf8StringMemory to locate. / 検索する Utf8StringMemory。</param>
         /// <returns>
         /// true if the Utf8StringMemory is found; otherwise, false.<br/>
         /// Utf8StringMemoryが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-        public static bool Contains(in this Utf8StringSpan self, in Utf8StringMemory value)
+        public static bool Contains(in this Utf8StringSpan source, in Utf8StringMemory value)
         {
-            return self.IndexOf(value, StringComparison.Ordinal) >= 0;
+            return source.IndexOf(value, StringComparison.Ordinal) >= 0;
         }
 
         /// <summary>
         /// Determines whether the specified Utf8StringSequence is contained within the Utf8StringSpan.<br/>
         /// Utf8StringSpan 内に指定された Utf8StringSequence が存在するかを確認します。
         /// </summary>
-        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="source">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
         /// <param name="value">The Utf8StringSequence to locate. / 検索する Utf8StringSequence。</param>
         /// <returns>
         /// true if the Utf8StringSequence is found; otherwise, false.<br/>
         /// Utf8StringSequenceが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-        public static bool Contains(in this Utf8StringSpan self, in Utf8StringSequence value)
+        public static bool Contains(in this Utf8StringSpan source, in Utf8StringSequence value)
         {
-            return self.IndexOf(value) >= 0;
+            return source.IndexOf(value) >= 0;
         }
 
         /// <summary>
         /// Determines whether the specified Utf8StringSpan is contained within the Utf8StringSpan.<br/>
         /// Utf8StringSpan 内に指定された Utf8StringSequence が存在するかを確認します。
         /// </summary>
-        /// <param name="self">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
+        /// <param name="source">The Utf8StringSpan to search. / 検索対象の Utf8StringSpan。</param>
         /// <param name="value">The Utf8StringSpan to locate. / 検索する Utf8StringSpan。</param>
         /// <returns>
         /// true if the Utf8StringSpan is found; otherwise, false.<br/>
         /// Utf8StringSpanが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-        public static bool Contains(in this Utf8StringSpan self, in Utf8StringSpan value)
+        public static bool Contains(in this Utf8StringSpan source, in Utf8StringSpan value)
         {
-            return self.IndexOf(value) >= 0;
+            return source.IndexOf(value) >= 0;
         }
 
     }

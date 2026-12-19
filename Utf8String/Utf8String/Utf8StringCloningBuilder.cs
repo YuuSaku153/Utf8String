@@ -85,6 +85,7 @@ namespace YuuSaku.Text
         /// <param name="value">The byte value to append.<br/>付加するバイト値。</param>
         /// <exception cref="ObjectDisposedException">Thrown when the builder has already been disposed.<br/>
         /// ビルダーが既に破棄されている場合にスローされます。</exception>
+        [SkipLocalsInit]
         public void Append(char value)
         {
             var buffer = (stackalloc byte[4]);
@@ -99,6 +100,7 @@ namespace YuuSaku.Text
         /// <param name="value">The byte value to append.<br/>付加するバイト値。</param>
         /// <exception cref="ObjectDisposedException">Thrown when the builder has already been disposed.<br/>
         /// ビルダーが既に破棄されている場合にスローされます。</exception>
+        [SkipLocalsInit]
         public void Append(Rune value)
         {
             var buffer = (stackalloc byte[4]);
@@ -321,6 +323,7 @@ namespace YuuSaku.Text
                         if (buf != null)
                         {
                             ArrayPool<byte>.Shared.Return(buf);
+                            _stackBuffer[i] = null;
                         }
                     }
 

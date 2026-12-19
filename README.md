@@ -243,6 +243,34 @@ bool AreEqual(Utf8StringMemory a, Utf8StringMemory b)
 }
 ```
 
+#### Dictionary Lookups with Utf8StringComparer / Utf8StringComparer を使った辞書検索
+
+Use `Utf8StringComparer` to efficiently store `Utf8StringMemory` keys in dictionaries and look them up with `Utf8StringSpan` to avoid allocations:
+
+`Utf8StringComparer` を使用して、`Utf8StringMemory` キーを辞書に効率的に格納し、`Utf8StringSpan` で検索することで割り当てを回避できます：
+
+```csharp
+// Store Utf8StringMemory keys, look up with Utf8StringSpan (zero-allocation lookup)
+// Utf8StringMemory キーを格納し、Utf8StringSpan で検索（ゼロ割り当て検索）
+var dict = new Dictionary<Utf8StringMemory, int>(Utf8StringComparer.Ordinal);
+dict.Add(Encoding.UTF8.GetBytes("hello"), 1);
+dict.Add(Encoding.UTF8.GetBytes("world"), 2);
+
+// Get alternate lookup for Utf8StringSpan - no need to allocate Utf8StringMemory for lookup
+// Utf8StringSpan の代替ルックアップを取得 - 検索用に Utf8StringMemory を割り当てる必要はありません
+var lookup = dict.GetAlternateLookup<Utf8StringSpan>();
+
+// Search without allocation - perfect for stack-allocated spans
+// 割り当てなしで検索 - スタック割り当てスパンに最適
+Span<byte> buffer = stackalloc byte[5];
+"hello"u8.CopyTo(buffer);
+int value = lookup[new Utf8StringSpan(buffer)];  // Returns 1
+```
+
+This pattern is ideal for high-performance scenarios where you store UTF-8 data in a dictionary but need to query it frequently using stack-allocated spans without incurring heap allocations.
+
+このパターンは、辞書に UTF-8 データを格納しつつ、ヒープ割り当てを発生させずにスタック割り当てスパンで頻繁にクエリを実行する高性能シナリオに最適です。
+
 ### String Operations / 文字列操作
 
 #### Search Operations / 検索操作

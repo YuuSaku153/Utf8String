@@ -70,6 +70,16 @@ namespace YuuSaku.Text
         }
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="Utf8StringSequence"/> struct from a byte array.<br/>
+        /// バイト配列から新しい <see cref="Utf8StringSequence"/> インスタンスを初期化します。
+        /// </summary>
+        /// <param name="array">The source a byte array to wrap.<br/>ラップするソースバイト配列。</param>
+        public Utf8StringSequence(byte[] array)
+        {
+            _source = new ReadOnlySequence<byte>(new ReadOnlyMemory<byte>(array));
+        }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="Utf8StringSequence"/> struct from a byte array with specified start and length.<br/>
         /// 指定された開始位置と長さを持つバイト配列から新しい <see cref="Utf8StringSequence"/> インスタンスを初期化します。
         /// </summary>
@@ -354,6 +364,16 @@ namespace YuuSaku.Text
         /// <returns>A <see cref="Utf8StringSequence"/> wrapping the specified memory.<br/>
         /// 指定されたメモリをラップする <see cref="Utf8StringSequence"/>。</returns>
         public static implicit operator Utf8StringSequence(Memory<byte> memory) => new Utf8StringSequence(memory);
+
+        /// <summary>
+        /// Performs an implicit conversion from a byte array to <see cref="Utf8StringSequence"/>.<br/>
+        /// <see cref="Memory{T}"/> から <see cref="Utf8StringSequence"/> への暗黙の型変換を実行します。
+        /// </summary>
+        /// <param name="array">The byte array to convert.<br/>
+        /// 変換するバイト配列。</param>
+        /// <returns>A <see cref="Utf8StringSequence"/> wrapping the specified the byte array.<br/>
+        /// 指定されたバイト配列をラップする <see cref="Utf8StringSequence"/>。</returns>
+        public static implicit operator Utf8StringSequence(byte[] array) => new Utf8StringSequence(array);
 
         /// <summary>
         /// Performs an implicit conversion from <see cref="Utf8StringMemory"/> to <see cref="Utf8StringSequence"/>.<br/>

@@ -8,6 +8,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -19,6 +20,19 @@ namespace YuuSaku.Text
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static partial class Utf8StringExpansions
     {
+        private static readonly SearchValues<byte> AsciiUpperSearcher = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZ"u8);
+        private static readonly SearchValues<byte> AsciiLowerSearcher = SearchValues.Create("abcdefghijklmnopqrstuvwxyz"u8);
+
+        internal static bool ContainsAsciiUpper(this scoped in Utf8StringSpan utf8Bytes)
+        {
+            return MemoryExtensions.ContainsAny(utf8Bytes, AsciiUpperSearcher);
+        }
+
+        internal static bool ContainsAsciiLower(this scoped in Utf8StringSpan utf8Bytes)
+        {
+            return MemoryExtensions.ContainsAny(utf8Bytes, AsciiLowerSearcher);
+        }
+
         /// <summary>
         ///  Searches for any of a number of specified delimiters and optionally advances past the first one to be found.
         /// </summary>
@@ -82,6 +96,38 @@ namespace YuuSaku.Text
             }
             sequence = default;
             return false;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="comparison"></param>
+        /// <returns></returns>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        internal static (CompareInfo Info, CompareOptions Options) ToCompareInfoAndOptions(this StringComparison comparison)
+        {
+            return comparison switch
+            {
+                StringComparison.CurrentCulture =>
+                    (CultureInfo.CurrentCulture.CompareInfo, CompareOptions.None),
+
+                StringComparison.CurrentCultureIgnoreCase =>
+                    (CultureInfo.CurrentCulture.CompareInfo, CompareOptions.IgnoreCase),
+
+                StringComparison.InvariantCulture =>
+                    (CultureInfo.InvariantCulture.CompareInfo, CompareOptions.None),
+
+                StringComparison.InvariantCultureIgnoreCase =>
+                    (CultureInfo.InvariantCulture.CompareInfo, CompareOptions.IgnoreCase),
+
+                StringComparison.Ordinal =>
+                    (CultureInfo.InvariantCulture.CompareInfo, CompareOptions.Ordinal),
+
+                StringComparison.OrdinalIgnoreCase =>
+                    (CultureInfo.InvariantCulture.CompareInfo, CompareOptions.OrdinalIgnoreCase),
+
+                _ => throw new ArgumentOutOfRangeException(nameof(comparison), comparison, null)
+            };
         }
 
     }

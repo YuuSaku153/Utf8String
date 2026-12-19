@@ -34,7 +34,7 @@ namespace YuuSaku.Text
             }
             else
             {
-                return new Utf8StringSequence();
+                return Utf8StringSequence.Empty;
             }
         }
 

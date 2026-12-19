@@ -18,7 +18,7 @@ namespace YuuSaku.Text
     /// </summary>
     internal ref struct AllocChars : IDisposable
     {
-        /// <summary>Stack allocation threshold: 1024 chars (4KB)</summary>
+        /// <summary>Stack allocation threshold: 1024 chars </summary>
         public const int CharsStackAllocLength = 1024 / sizeof(char);
 
         /// <summary>ArrayPool vs native memory threshold: 1MB worth of chars</summary>
@@ -133,7 +133,10 @@ namespace YuuSaku.Text
 
     internal ref struct AllocBytes : IDisposable
     {
+        /// <summary>Stack allocation threshold: 1024 bytes </summary>
         public const int BytesStackAllocLength = 1024 / sizeof(byte);
+
+        /// <summary>ArrayPool vs native memory threshold: 1MB worth of chars</summary>
         private const int BytesPoolSharedThreshold = 1024 * 1024 / sizeof(byte);
 
         public Span<byte> Span { get; private set; }
@@ -245,7 +248,7 @@ namespace YuuSaku.Text
     /// </summary>
     internal ref struct AllocInts : IDisposable
     {
-        /// <summary>Stack allocation threshold: 1024 ints (4KB)</summary>
+        /// <summary>Stack allocation threshold: 1024 ints </summary>
         public const int IntsStackAllocLength = 1024 / sizeof(int);
 
         /// <summary>ArrayPool vs native memory threshold: 1MB worth of ints</summary>

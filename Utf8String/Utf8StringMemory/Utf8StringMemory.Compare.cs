@@ -11,39 +11,12 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 
 namespace YuuSaku.Text
 {
     public readonly partial struct Utf8StringMemory
     {
-        /// <summary>
-        /// Compares this instance to a <see cref="Utf8StringSequence"/> using ordinal comparison.<br/>
-        /// このインスタンスを <see cref="Utf8StringSequence"/> と順序比較します。
-        /// </summary>
-        /// <param name="other">The <see cref="Utf8StringSequence"/> to compare.<br/>
-        /// 比較する <see cref="Utf8StringSequence"/>。</param>
-        /// <returns>A value indicating the relative order of the compared values.<br/>
-        /// 比較された値の相対的な順序を示す値。</returns>
-        public int SequenceCompareTo(Utf8StringSequence other) => Span.SequenceCompareTo(other);
-        /// <summary>
-        /// Compares this instance to another <see cref="Utf8StringMemory"/> using ordinal comparison.<br/>
-        /// このインスタンスを別の <see cref="Utf8StringMemory"/> と順序比較します。
-        /// </summary>
-        /// <param name="other">The <see cref="Utf8StringMemory"/> to compare.<br/>
-        /// 比較する <see cref="Utf8StringMemory"/>。</param>
-        /// <returns>A value indicating the relative order of the compared values.<br/>
-        /// 比較された値の相対的な順序を示す値。</returns>
-        public int SequenceCompareTo(Utf8StringMemory other) => _source.Span.SequenceCompareTo(other.Span);
-        /// <summary>
-        /// Compares this instance to a <see cref="Utf8StringSpan"/> using ordinal comparison.<br/>
-        /// このインスタンスを <see cref="Utf8StringSpan"/> と順序比較します。
-        /// </summary>
-        /// <param name="other">The <see cref="Utf8StringSpan"/> to compare.<br/>
-        /// 比較する <see cref="Utf8StringSpan"/>。</param>
-        /// <returns>A value indicating the relative order of the compared values.<br/>
-        /// 比較された値の相対的な順序を示す値。</returns>
-        public int SequenceCompareTo(Utf8StringSpan other) => _source.Span.SequenceCompareTo(other);
-
         /// <summary>
         /// Compares this instance to a <see cref="Utf8StringSequence"/> using ordinal comparison.<br/>
         /// このインスタンスを <see cref="Utf8StringSequence"/> と順序比較します。
@@ -78,6 +51,7 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="other">The <see cref="Utf8StringSequence"/> to compare.<br/>
         /// 比較する <see cref="Utf8StringSequence"/>。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>A value indicating the relative order of the compared values.<br/>
         /// 比較された値の相対的な順序を示す値。</returns>
         public int CompareTo(Utf8StringSequence other) => Span.SequenceCompareTo(other, StringComparison.CurrentCulture);
@@ -87,6 +61,7 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="other">The <see cref="Utf8StringMemory"/> to compare.<br/>
         /// 比較する <see cref="Utf8StringMemory"/>。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>A value indicating the relative order of the compared values.<br/>
         /// 比較された値の相対的な順序を示す値。</returns>
         public int CompareTo(Utf8StringMemory other) => this.Span.SequenceCompareTo(other.Span, StringComparison.CurrentCulture);
@@ -96,6 +71,7 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="other">The <see cref="Utf8StringSpan"/> to compare.<br/>
         /// 比較する <see cref="Utf8StringSpan"/>。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>A value indicating the relative order of the compared values.<br/>
         /// 比較された値の相対的な順序を示す値。</returns>
         public int CompareTo(Utf8StringSpan other) => this.Span.SequenceCompareTo(other, StringComparison.CurrentCulture);
@@ -108,9 +84,10 @@ namespace YuuSaku.Text
         /// 比較する <see cref="Utf8StringSequence"/>。</param>
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the comparison.<br/>
         /// 比較の規則を指定する列挙体の値の 1 つ。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>A value indicating the relative order of the compared values.<br/>
         /// 比較された値の相対的な順序を示す値。</returns>
-        public int Compare(Utf8StringSequence other, StringComparison comparisonType) => Span.SequenceCompareTo(other, comparisonType);
+        public int CompareTo(Utf8StringSequence other, StringComparison comparisonType) => Utf8StringExpansions.SequenceCompareTo(Span, other, comparisonType);
         /// <summary>
         /// Compares this instance to another <see cref="Utf8StringMemory"/> using the specified comparison type.<br/>
         /// このインスタンスを別の <see cref="Utf8StringMemory"/> と指定した比較タイプで比較します。
@@ -119,9 +96,10 @@ namespace YuuSaku.Text
         /// 比較する <see cref="Utf8StringMemory"/>。</param>
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the comparison.<br/>
         /// 比較の規則を指定する列挙体の値の 1 つ。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>A value indicating the relative order of the compared values.<br/>
         /// 比較された値の相対的な順序を示す値。</returns>
-        public int Compare(Utf8StringMemory other, StringComparison comparisonType) => this.Span.SequenceCompareTo(other.Span, comparisonType);
+        public int CompareTo(Utf8StringMemory other, StringComparison comparisonType) => Utf8StringExpansions.SequenceCompareTo(Span, other.Span, comparisonType);
         /// <summary>
         /// Compares this instance to a <see cref="Utf8StringSpan"/> using the specified comparison type.<br/>
         /// このインスタンスを <see cref="Utf8StringSpan"/> と指定した比較タイプで比較します。
@@ -130,9 +108,47 @@ namespace YuuSaku.Text
         /// 比較する <see cref="Utf8StringSpan"/>。</param>
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the comparison.<br/>
         /// 比較の規則を指定する列挙体の値の 1 つ。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
         /// <returns>A value indicating the relative order of the compared values.<br/>
         /// 比較された値の相対的な順序を示す値。</returns>
-        public int Compare(Utf8StringSpan other, StringComparison comparisonType) => this.Span.SequenceCompareTo(other, comparisonType);
+        public int CompareTo(Utf8StringSpan other, StringComparison comparisonType) => Utf8StringExpansions.SequenceCompareTo(Span, other, comparisonType);
+
+        /// <summary>
+        /// Compares this instance to a <see cref="Utf8StringSequence"/> using the specified comparison type.<br/>
+        /// このインスタンスを <see cref="Utf8StringSequence"/> と指定した比較タイプで比較します。
+        /// </summary>
+        /// <param name="other">The <see cref="Utf8StringSequence"/> to compare.<br/>
+        /// 比較する <see cref="Utf8StringSequence"/>。</param>
+        /// <param name="compareInfo">Culture-sensitive string comparisons. / カルチャーに依存する文字列比較。</param>
+        /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
+        /// <returns>A value indicating the relative order of the compared values.<br/>
+        /// 比較された値の相対的な順序を示す値。</returns>
+        public int CompareTo(Utf8StringSequence other, CompareInfo compareInfo, CompareOptions options) => Utf8StringExpansions.SequenceCompareTo(Span, other, compareInfo, options);
+        /// <summary>
+        /// Compares this instance to another <see cref="Utf8StringMemory"/> using the specified comparison type.<br/>
+        /// このインスタンスを別の <see cref="Utf8StringMemory"/> と指定した比較タイプで比較します。
+        /// </summary>
+        /// <param name="other">The <see cref="Utf8StringMemory"/> to compare.<br/>
+        /// 比較する <see cref="Utf8StringMemory"/>。</param>
+        /// <param name="compareInfo">Culture-sensitive string comparisons. / カルチャーに依存する文字列比較。</param>
+        /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
+        /// <returns>A value indicating the relative order of the compared values.<br/>
+        /// 比較された値の相対的な順序を示す値。</returns>
+        public int CompareTo(Utf8StringMemory other, CompareInfo compareInfo, CompareOptions options) => Utf8StringExpansions.SequenceCompareTo(Span, other.Span, compareInfo, options);
+        /// <summary>
+        /// Compares this instance to a <see cref="Utf8StringSpan"/> using the specified comparison type.<br/>
+        /// このインスタンスを <see cref="Utf8StringSpan"/> と指定した比較タイプで比較します。
+        /// </summary>
+        /// <param name="other">The <see cref="Utf8StringSpan"/> to compare.<br/>
+        /// 比較する <see cref="Utf8StringSpan"/>。</param>
+        /// <param name="compareInfo">Culture-sensitive string comparisons. / カルチャーに依存する文字列比較。</param>
+        /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
+        /// <exception cref="ArgumentOutOfRangeException">length exceeds int.MaxValue. / 長さが int.MaxValue を超えています。</exception>
+        /// <returns>A value indicating the relative order of the compared values.<br/>
+        /// 比較された値の相対的な順序を示す値。</returns>
+        public int CompareTo(Utf8StringSpan other, CompareInfo compareInfo, CompareOptions options) => Utf8StringExpansions.SequenceCompareTo(Span, other, compareInfo, options);
 
         /// <summary>
         /// Compares the current instance with another object of the same type and returns an integer that indicates whether the current instance precedes, follows, or appears in the same position in the sort order as the other object.<br/>

@@ -19,18 +19,22 @@ namespace YuuSaku.Text
         /// Utf8StringSequence 内のすべての ASCII 文字を大文字に変換します。
         /// </summary>
         /// <returns>The uppercase Utf8StringSequence. / 大文字に変換された Utf8StringSequence。</returns>
-        public static Utf8StringSequence AsciiToUpper(scoped in this Utf8StringSequence self)
+        public static Utf8StringSequence AsciiToUpper(in this Utf8StringSequence source)
         {
             var segmentHelper = new Utf8StringBuilder();
-            var reader = new SequenceReader<byte>(self);
 
-            while (!reader.End)
+            var sequencesl = source.Slice(0);
+
+            if (sequencesl.IsSingleSegment)
             {
-                Utf8StringSpan span = reader.UnreadSpan;
-
-                segmentHelper.Append(span.AsciiToUpper());
-
-                reader.Advance(span.Length);
+                segmentHelper.Append(sequencesl.First.AsciiToUpper());
+            }
+            else
+            {
+                foreach (Utf8StringMemory segment in sequencesl.AsSequence())
+                {
+                    segmentHelper.Append(segment.AsciiToUpper());
+                }
             }
 
             return segmentHelper.AsStringSequence();

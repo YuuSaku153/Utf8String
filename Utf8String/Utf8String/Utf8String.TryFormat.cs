@@ -86,6 +86,7 @@ namespace YuuSaku.Text
         /// </returns>
         /// <exception cref="FormatException"/>
         /// <exception cref="OverflowException"/>
+        [SkipLocalsInit]
         internal static bool TryFormat(Utf8StringSpan source, Span<byte> destination, out int bytesWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
             if (destination.Length < source.Length)
@@ -142,49 +143,49 @@ namespace YuuSaku.Text
             else if (format.StartsWith("DateTime:", StringComparison.OrdinalIgnoreCase))
             {
                 using var buffer = new AllocChars(source.Length, stackalloc char[128]);
-                for (int i = 0; i < buffer.Span.Length; i++) buffer.Span[i] = (char)source[i];
+                var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces;
-                var value = DateTime.Parse(buffer.Span.Slice(0, source.Length), provider, style);
+                var value = DateTime.Parse(buffer.Span.Slice(0, written), provider, style);
                 return value.TryFormat(destination, out bytesWritten, format.Slice("DateTime:".Length), provider);
             }
             else if (format.StartsWith("DateTimeOffset:", StringComparison.OrdinalIgnoreCase))
             {
                 using var buffer = new AllocChars(source.Length, stackalloc char[128]);
-                for (int i = 0; i < buffer.Span.Length; i++) buffer.Span[i] = (char)source[i];
+                var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces;
-                var value = DateTimeOffset.Parse(buffer.Span.Slice(0, source.Length), provider, style);
+                var value = DateTimeOffset.Parse(buffer.Span.Slice(0, written), provider, style);
                 return value.TryFormat(destination, out bytesWritten, format.Slice("DateTimeOffset:".Length), provider);
             }
             else if (format.StartsWith("DateTimeL:", StringComparison.OrdinalIgnoreCase))
             {
                 using var buffer = new AllocChars(source.Length, stackalloc char[128]);
-                for (int i = 0; i < buffer.Span.Length; i++) buffer.Span[i] = (char)source[i];
+                var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal;
-                var value = DateTime.Parse(buffer.Span.Slice(0, source.Length), provider, style);
+                var value = DateTime.Parse(buffer.Span.Slice(0, written), provider, style);
                 return value.TryFormat(destination, out bytesWritten, format.Slice("DateTimeL:".Length), provider);
             }
             else if (format.StartsWith("DateTimeOffsetL:", StringComparison.OrdinalIgnoreCase))
             {
                 using var buffer = new AllocChars(source.Length, stackalloc char[128]);
-                for (int i = 0; i < buffer.Span.Length; i++) buffer.Span[i] = (char)source[i];
+                var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal;
-                var value = DateTimeOffset.Parse(buffer.Span.Slice(0, source.Length), provider, style);
+                var value = DateTimeOffset.Parse(buffer.Span.Slice(0, written), provider, style);
                 return value.TryFormat(destination, out bytesWritten, format.Slice("DateTimeOffsetL:".Length), provider);
             }
             else if (format.StartsWith("DateTimeU:", StringComparison.OrdinalIgnoreCase))
             {
                 using var buffer = new AllocChars(source.Length, stackalloc char[128]);
-                for (int i = 0; i < buffer.Span.Length; i++) buffer.Span[i] = (char)source[i];
+                var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
-                var value = DateTime.Parse(buffer.Span.Slice(0, source.Length), provider, style);
+                var value = DateTime.Parse(buffer.Span.Slice(0, written), provider, style);
                 return value.TryFormat(destination, out bytesWritten, format.Slice("DateTimeU:".Length), provider);
             }
             else if (format.StartsWith("DateTimeOffsetU:", StringComparison.OrdinalIgnoreCase))
             {
                 using var buffer = new AllocChars(source.Length, stackalloc char[128]);
-                for (int i = 0; i < buffer.Span.Length; i++) buffer.Span[i] = (char)source[i];
+                var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
-                var value = DateTimeOffset.Parse(buffer.Span.Slice(0, source.Length), provider, style);
+                var value = DateTimeOffset.Parse(buffer.Span.Slice(0, written), provider, style);
                 return value.TryFormat(destination, out bytesWritten, format.Slice("DateTimeOffsetU:".Length), provider);
             }
             else
@@ -228,6 +229,7 @@ namespace YuuSaku.Text
         /// </returns>
         /// <exception cref="FormatException"/>
         /// <exception cref="OverflowException"/>
+        [SkipLocalsInit]
         internal static bool TryFormat(Utf8StringSequence source, Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
             using var buffer = new AllocBytes(destination.Length, stackalloc byte[512]);
@@ -268,6 +270,7 @@ namespace YuuSaku.Text
         /// </returns>
         /// <exception cref="FormatException"/>
         /// <exception cref="OverflowException"/>
+        [SkipLocalsInit]
         internal static bool TryFormat(Utf8StringSpan source, Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
             using var buffer = new AllocBytes(destination.Length, stackalloc byte[512]);

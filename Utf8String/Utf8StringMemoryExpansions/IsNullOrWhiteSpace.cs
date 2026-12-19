@@ -18,32 +18,32 @@ namespace YuuSaku.Text
         /// Determines whether the specified Utf8StringMemory is null, empty, or consists only of white-space characters.<br/>
         /// 指定された Utf8StringMemory が null、空、または空白文字のみで構成されているかどうかを判定します。
         /// </summary>
-        /// <param name="self">The Utf8StringMemory to examine. / 調べる対象の Utf8StringMemory。</param>
+        /// <param name="source">The Utf8StringMemory to examine. / 調べる対象の Utf8StringMemory。</param>
         /// <returns>
         /// true if value is null or contains only white-space characters; otherwise, false.<br/>
         /// value が null または空白文字のみを含む場合は true、それ以外は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsNullOrWhiteSpace(in this Utf8StringMemory self)
+        public static bool IsNullOrWhiteSpace(in this Utf8StringMemory source)
         {
-            return self.Span.IsNullOrWhiteSpace();
+            return source.Span.IsNullOrWhiteSpace();
         }
 
         /// <summary>
         /// Determines whether the specified Utf8StringMemory is null, empty, or consists only of white-space characters.<br/>
         /// 指定された Utf8StringMemory が null、空、または空白文字のみで構成されているかどうかを判定します。
         /// </summary>
-        /// <param name="self">The Utf8StringMemory to examine. / 調べる対象の Utf8StringMemory。</param>
+        /// <param name="source">The Utf8StringMemory to examine. / 調べる対象の Utf8StringMemory。</param>
         /// <returns>
         /// true if value is null or contains only white-space characters; otherwise, false.<br/>
         /// value が null または空白文字のみを含む場合は true、それ以外は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsNullOrWhiteSpace(in this Utf8StringMemory? self)
+        public static bool IsNullOrWhiteSpace(in this Utf8StringMemory? source)
         {
-            if (self.HasValue)
+            if (source.HasValue)
             {
-                return self.Value.IsNullOrWhiteSpace();
+                return source.Value.IsNullOrWhiteSpace();
             }
             else
             {

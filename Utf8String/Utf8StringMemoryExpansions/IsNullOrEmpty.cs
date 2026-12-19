@@ -18,26 +18,26 @@ namespace YuuSaku.Text
         /// Determines whether the specified Utf8StringMemory is null or empty.<br/>
         /// 指定された Utf8StringMemory が null または空かどうかを判定します。
         /// </summary>
-        /// <param name="self">The Utf8StringMemory to evaluate. / 評価する Utf8StringMemory。</param>
+        /// <param name="source">The Utf8StringMemory to evaluate. / 評価する Utf8StringMemory。</param>
         /// <returns>true if the value is null or empty; otherwise, false. <br/>
         /// 値が null または空の場合は true、それ以外の場合は false。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-        public static bool IsNullOrEmpty(in this Utf8StringMemory self)
+        public static bool IsNullOrEmpty(in this Utf8StringMemory source)
         {
-            return self.IsEmpty;
+            return source.IsEmpty;
         }
 
         /// <summary>
         /// Determines whether the specified Utf8StringMemory is null or empty.<br/>
         /// 指定された Utf8StringMemory が null または空かどうかを判定します。
         /// </summary>
-        /// <param name="self">The Utf8StringMemory to evaluate. / 評価する Utf8StringMemory。</param>
+        /// <param name="source">The Utf8StringMemory to evaluate. / 評価する Utf8StringMemory。</param>
         /// <returns>true if the value is null or empty; otherwise, false. <br/>
         /// 値が null または空の場合は true、それ以外の場合は false。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-        public static bool IsNullOrEmpty(in this Utf8StringMemory? self)
+        public static bool IsNullOrEmpty(in this Utf8StringMemory? source)
         {
-            return self?.IsEmpty ?? true;
+            return source?.IsEmpty ?? true;
         }
 
     }

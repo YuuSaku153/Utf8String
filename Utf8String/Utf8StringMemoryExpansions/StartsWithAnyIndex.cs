@@ -20,16 +20,16 @@ namespace YuuSaku.Text
         /// この UTF-8 文字列の先頭が指定された値のいずれかに一致するかを判定します。
         /// 最初の一致する値のインデックスを返します。一致しない場合は -1 を返します。
         /// </summary>
-        /// <param name="self">The UTF-8 string to check. / 確認する UTF-8 文字列。</param>
+        /// <param name="source">The UTF-8 string to check. / 確認する UTF-8 文字列。</param>
         /// <param name="values">The values to compare against. / 比較する値の配列。</param>
         /// <param name="comparisonType">The comparison rules to use. / 使用する比較ルール。</param>
         /// <returns>The index of the first matching value, or -1 if no match is found. <br/>
         /// 最初の一致する値のインデックス。一致しない場合は -1。</returns>
-        public static int StartsWithAnyIndex(in this Utf8StringMemory self, in ReadOnlySpan<Utf8StringMemory> values, StringComparison comparisonType)
+        public static int StartsWithAnyIndex(in this Utf8StringMemory source, in ReadOnlySpan<Utf8StringMemory> values, StringComparison comparisonType)
         {
             for (int i = 0; i < values.Length; i++)
             {
-                if (self.Span.StartsWith(values[i].Span, comparisonType))
+                if (source.Span.StartsWith(values[i].Span, comparisonType))
                 {
                     return i;
                 }

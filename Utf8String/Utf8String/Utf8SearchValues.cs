@@ -34,6 +34,7 @@ namespace YuuSaku.Text
         /// 検索対象の値のセット。</param>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when any value has a length of zero or less.<br/>
         /// 値の長さが 0 以下である場合、スローされます。</exception>
+        [SkipLocalsInit]
         public Utf8SearchValues(params scoped ReadOnlySpan<Utf8StringMemory> values)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Length, nameof(values));
@@ -81,6 +82,7 @@ namespace YuuSaku.Text
         /// 検索対象の値のセット。</param>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when any value has a length of zero or less.<br/>
         /// 値の長さが 0 以下である場合、スローされます。</exception>
+        [SkipLocalsInit]
         public Utf8SearchValues(params scoped ReadOnlySpan<char> values)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Length, nameof(values));
@@ -117,6 +119,7 @@ namespace YuuSaku.Text
         /// 検索対象の値のセット。</param>
         /// <exception cref="ArgumentOutOfRangeException">Thrown when any value has a length of zero or less.<br/>
         /// 値の長さが 0 以下である場合、スローされます。</exception>
+        [SkipLocalsInit]
         public Utf8SearchValues(params scoped ReadOnlySpan<Rune> values)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Length, nameof(values));
