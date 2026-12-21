@@ -145,8 +145,11 @@ namespace YuuSaku.Text
             }
             catch
             {
-                ArrayPool<byte>.Shared.Return(_rented!);
-                _rented = null;
+                if (_rented is not null)
+                {
+                    ArrayPool<byte>.Shared.Return(_rented);
+                    _rented = null;
+                }
                 throw;
             }
         }

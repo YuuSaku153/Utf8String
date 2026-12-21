@@ -19,7 +19,7 @@ namespace YuuSaku.Text
         /// 指定された範囲の <see cref="Utf8StringSpan"/>。</returns>
         /// <exception cref="ArgumentOutOfRangeException">The range is outside the bounds of this instance.<br/>
         /// 範囲がこのインスタンスの境界外の場合。</exception>
-        /// <exception cref="ArgumentException">The end of the range is before the start of the range.<br/>
+        /// <exception cref="ArgumentOutOfRangeException ">The end of the range is before the start of the range.<br/>
         /// 範囲の終了位置が開始位置より前の場合。</exception>
         public Utf8StringSpan this[Range range] => Slice(range);
 
@@ -32,7 +32,7 @@ namespace YuuSaku.Text
         /// スライスされたデータを含む新しい <see cref="Utf8StringSpan"/>。</returns>
         /// <exception cref="ArgumentOutOfRangeException">The range is outside the bounds of this instance.<br/>
         /// 範囲がこのインスタンスの境界外の場合。</exception>
-        /// <exception cref="ArgumentException">The end of the range is before the start of the range.<br/>
+        /// <exception cref="ArgumentOutOfRangeException ">The end of the range is before the start of the range.<br/>
         /// 範囲の終了位置が開始位置より前の場合。</exception>
         public Utf8StringSpan Slice(Range range)
         {

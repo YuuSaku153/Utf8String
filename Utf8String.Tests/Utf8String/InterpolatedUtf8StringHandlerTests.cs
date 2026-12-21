@@ -395,5 +395,449 @@ namespace Utf8String.Tests
         }
 
         #endregion
+
+        #region アライメント（alignment）
+
+        /// <summary>
+        /// AppendLiteral - 正のアライメントは前に空白を詰めて右揃えにする
+        /// </summary>
+        [Fact]
+        public void AppendLiteral_PositiveAlignment_PadsOnTheLeft()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendLiteral("abc", 6);
+
+            // Assert
+            Assert.Equal("   abc", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendLiteral - 負のアライメントは後に空白を詰めて左揃えにする
+        /// </summary>
+        [Fact]
+        public void AppendLiteral_NegativeAlignment_PadsOnTheRight()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendLiteral("abc", -6);
+
+            // Assert
+            Assert.Equal("abc   ", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendLiteral - アライメント幅が値以下の場合、空白は追加されない
+        /// </summary>
+        [Fact]
+        public void AppendLiteral_AlignmentNotWiderThanValue_AppendsWithoutPadding()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendLiteral("abcdef", 3);
+            handler.AppendLiteral("!", -3);
+
+            // Assert
+            Assert.Equal("abcdef!  ", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendLiteral - アライメントはバイト数ではなく UTF-16 の文字数で計算される
+        /// </summary>
+        [Fact]
+        public void AppendLiteral_AlignmentCountsCharsNotBytes()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendLiteral("あ", 3);
+
+            // Assert
+            Assert.Equal(5, handler.BytesWritten);
+            Assert.Equal("  あ", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted - 正のアライメントは前に空白を詰めて右揃えにする
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_PositiveAlignment_PadsOnTheLeft()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendFormatted(42, 5);
+
+            // Assert
+            Assert.Equal("   42", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted - 負のアライメントは後に空白を詰めて左揃えにする
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_NegativeAlignment_PadsOnTheRight()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendFormatted(42, -5);
+
+            // Assert
+            Assert.Equal("42   ", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        #endregion
+
+        #region フォーマット指定子（format）
+
+        /// <summary>
+        /// AppendFormatted - フォーマット指定子が値に適用される
+        /// </summary>
+        [Theory]
+        [InlineData("X", "FF")]
+        [InlineData("D5", "00255")]
+        public void AppendFormatted_FormatSpecifier_IsApplied(string format, string expected)
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendFormatted(255, 0, format);
+
+            // Assert
+            Assert.Equal(expected, Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted - フォーマット指定子がアライメントと併用できる
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_FormatSpecifierWithAlignment_AppliesBoth()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendFormatted(255, 6, "X");
+
+            // Assert
+            Assert.Equal("    FF", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        #endregion
+
+        #region AppendFormatted(ReadOnlySpan<char>)
+
+        /// <summary>
+        /// AppendFormatted(ReadOnlySpan&lt;char&gt;) - UTF-8 バイトとして追加される
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ReadOnlySpanChar_AppendsUtf8Bytes()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            var result = handler.AppendFormatted("Hello".AsSpan());
+
+            // Assert
+            Assert.True(result);
+            Assert.Equal("Hello", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted(ReadOnlySpan&lt;char&gt;) - 空のスパンは何も追加しない
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ReadOnlySpanChar_Empty_AppendsNothing()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            var result = handler.AppendFormatted(ReadOnlySpan<char>.Empty);
+
+            // Assert
+            Assert.True(result);
+            Assert.Equal(0, handler.BytesWritten);
+        }
+
+        /// <summary>
+        /// AppendFormatted(ReadOnlySpan&lt;char&gt;) - 正のアライメントで左に空白を詰める
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ReadOnlySpanChar_PositiveAlignment_PadsOnTheLeft()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendFormatted("ab".AsSpan(), 5);
+
+            // Assert
+            Assert.Equal("   ab", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted(ReadOnlySpan&lt;char&gt;) - 負のアライメントで右に空白を詰める
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ReadOnlySpanChar_NegativeAlignment_PadsOnTheRight()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendFormatted("ab".AsSpan(), -5);
+
+            // Assert
+            Assert.Equal("ab   ", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted(ReadOnlySpan&lt;char&gt;) - マルチバイト文字が正しくエンコードされる
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ReadOnlySpanChar_MultiByteText_EncodesAsUtf8()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+            var expected = Encoding.UTF8.GetBytes("あA\U0001F600");
+
+            // Act
+            handler.AppendFormatted("あA\U0001F600".AsSpan());
+
+            // Assert
+            Assert.Equal(expected.Length, handler.BytesWritten);
+            Assert.True(handler.ToArray().SequenceEqual(expected));
+        }
+
+        #endregion
+
+        #region AppendFormatted(bool)
+
+        /// <summary>
+        /// AppendFormatted(bool) - True と False が大文字始まりで出力される
+        /// </summary>
+        [Theory]
+        [InlineData(true, "True")]
+        [InlineData(false, "False")]
+        public void AppendFormatted_Bool_AppendsCapitalizedLiteral(bool value, string expected)
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            var result = handler.AppendFormatted(value);
+
+            // Assert
+            Assert.True(result);
+            Assert.Equal(expected, Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted(bool) - アライメントが適用される
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_BoolWithAlignment_Pads()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+
+            // Act
+            handler.AppendFormatted(true, 6);
+
+            // Assert
+            Assert.Equal("  True", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        #endregion
+
+        #region AppendFormatted(object?)
+
+        /// <summary>
+        /// AppendFormatted(object?) - null の場合はスキップして true を返す
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ObjectNull_SkipsAndReturnsTrue()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+            object? value = null;
+
+            // Act
+            var result = handler.AppendFormatted(value);
+
+            // Assert
+            Assert.True(result);
+            Assert.Equal(0, handler.BytesWritten);
+        }
+
+        /// <summary>
+        /// AppendFormatted(object?) - IFormattable はフォーマット指定子を使って出力される
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ObjectFormattable_AppliesFormat()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+            object value = 255;
+
+            // Act
+            handler.AppendFormatted(value, 0, "X");
+
+            // Assert
+            Assert.Equal("FF", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted(object?) - IFormattable でもフォーマット指定子がなければ既定の出力になる
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ObjectFormattableNoFormat_UsesDefaultToString()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+            object value = DayOfWeek.Tuesday;
+
+            // Act
+            handler.AppendFormatted(value);
+
+            // Assert
+            Assert.Equal("Tuesday", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted(object?) - IFormattable でない型は ToString() で出力される
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ObjectNotFormattable_UsesToString()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+            object value = new PlainValue();
+
+            // Act
+            handler.AppendFormatted(value);
+
+            // Assert
+            Assert.Equal("plain", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted(object?) - ToString() が null を返す型は何も追加されない
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ObjectToStringReturnsNull_AppendsNothing()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+            object value = new NullToStringValue();
+
+            // Act
+            var result = handler.AppendFormatted(value);
+
+            // Assert
+            Assert.True(result);
+            Assert.Equal(0, handler.BytesWritten);
+        }
+
+        /// <summary>
+        /// AppendFormatted(object?) - アライメントが適用される
+        /// </summary>
+        [Fact]
+        public void AppendFormatted_ObjectWithAlignment_Pads()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+            object value = new PlainValue();
+
+            // Act
+            handler.AppendFormatted(value, -7);
+
+            // Assert
+            Assert.Equal("plain  ", Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        private sealed class PlainValue
+        {
+            public override string ToString() => "plain";
+        }
+
+        private sealed class NullToStringValue
+        {
+            public override string? ToString() => null;
+        }
+
+        #endregion
+
+        #region バッファー拡張・固定バッファー
+
+        /// <summary>
+        /// AppendLiteral - 初期容量を超える内容でも倍増を繰り返して全て保持される
+        /// </summary>
+        [Fact]
+        public void AppendLiteral_ExceedsInitialCapacity_GrowsAndKeepsAllBytes()
+        {
+            // Arrange
+            var handler = new InterpolatedUtf8StringHandler(0, 0, out _);
+            var expected = string.Concat(Enumerable.Repeat("0123456789", 200));
+
+            // Act
+            handler.AppendLiteral(expected);
+
+            // Assert
+            Assert.Equal(expected.Length, handler.BytesWritten);
+            Assert.Equal(expected, Encoding.UTF8.GetString(handler.ToArray()));
+        }
+
+        /// <summary>
+        /// AppendFormatted - 固定バッファー使用時、ToArray は空配列を返し BytesWritten は進む
+        /// </summary>
+        [Fact]
+        public void ToArray_FixedBufferHandler_ReturnsEmptyArray()
+        {
+            // Arrange
+            var buffer = new byte[64];
+            var handler = new InterpolatedUtf8StringHandler(0, 0, buffer, out bool shouldAppend);
+
+            // Act
+            handler.AppendLiteral("Hello");
+
+            // Assert
+            Assert.True(shouldAppend);
+            Assert.Equal(5, handler.BytesWritten);
+            Assert.Empty(handler.ToArray());
+        }
+
+        /// <summary>
+        /// AppendLiteral - 固定バッファーに収まらない内容も正常に書き込める
+        /// </summary>
+        [Fact]
+        public void AppendLiteral_FixedBufferWithinCapacity_AppendsIntoProvidedBuffer()
+        {
+            // Arrange
+            var buffer = new byte[16];
+            var handler = new InterpolatedUtf8StringHandler(0, 0, buffer, out _);
+
+            // Act
+            handler.AppendLiteral("Hello");
+
+            // Assert
+            Assert.Equal(5, handler.BytesWritten);
+            Assert.True(buffer.AsSpan(0, 5).SequenceEqual(Encoding.UTF8.GetBytes("Hello")));
+        }
+
+        #endregion
     }
 }

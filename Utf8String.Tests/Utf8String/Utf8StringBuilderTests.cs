@@ -505,6 +505,204 @@ namespace Utf8String.Tests
             Assert.Equal(string.Empty, builder.ToString());
         }
 
+        /// <summary>
+        /// ToString - 不正な UTF-8 バイトは U+FFFD に置き換わる
+        /// </summary>
+        [Fact]
+        public void ToString_InvalidUtf8Bytes_ReturnsReplacementCharacter()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append(new Utf8StringMemory(new byte[] { (byte)'A', 0xC3, 0x28, (byte)'B' }));
+
+            // Assert
+            // 0xC3 は後続バイトが継続バイトではないため U+FFFD 1 文字に、0x28 は '(' として残る
+            Assert.Equal(4L, builder.Length);
+            Assert.Equal("A\uFFFD(B", builder.ToString());
+        }
+
+        #endregion
+
+        #region Append - 境界・複合パターン
+
+        /// <summary>
+        /// Append(Utf8StringSequence) - 複数セグメントのシーケンスを追加した場合、全セグメントが連結される
+        /// </summary>
+        [Fact]
+        public void Append_Utf8StringSequence_MultiSegment_AppendsAllSegments()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            var bytes1 = Encoding.UTF8.GetBytes("Hello");
+            var bytes2 = Encoding.UTF8.GetBytes(" ");
+            var bytes3 = Encoding.UTF8.GetBytes("World");
+            var segment1 = new Utf8StringSequenceSegment(new Utf8StringMemory(bytes1));
+            var segment2 = segment1.Append(new Utf8StringMemory(bytes2));
+            var segment3 = segment2.Append(new Utf8StringMemory(bytes3));
+            var sequence = new Utf8StringSequence(segment1, 0, segment3, bytes3.Length);
+
+            // Act
+            builder.Append(sequence);
+
+            // Assert
+            Assert.False(sequence.IsSingleSegment);
+            Assert.Equal(11L, builder.Length);
+            Assert.Equal("Hello World", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(Utf8StringSequence) - 複数セグメントのシーケンスを途中からスライスして追加した場合
+        /// </summary>
+        [Fact]
+        public void Append_Utf8StringSequence_SlicedMultiSegment_AppendsSlicedContentOnly()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            var bytes1 = Encoding.UTF8.GetBytes("XXXXXX");
+            var bytes2 = Encoding.UTF8.GetBytes("YYYYYY");
+            var segment1 = new Utf8StringSequenceSegment(new Utf8StringMemory(bytes1));
+            var segment2 = segment1.Append(new Utf8StringMemory(bytes2));
+            var sequence = new Utf8StringSequence(segment1, 0, segment2, bytes2.Length);
+
+            // Act
+            builder.Append(sequence.Slice(4, 6));
+
+            // Assert
+            Assert.Equal(6L, builder.Length);
+            Assert.Equal("XXYYYY", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(Utf8StringSequence) - 長さが 0 のスライスを追加した場合、何も追加されない
+        /// </summary>
+        [Fact]
+        public void Append_Utf8StringSequence_ZeroLengthSlice_DoesNotAppend()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("Hello"));
+
+            // Act
+            builder.Append(sequence.Slice(2, 0));
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+            Assert.True(builder.AsStringSequence().IsEmpty);
+        }
+
+        /// <summary>
+        /// Append(Utf8StringMemory) - スライスしたメモリを追加した場合、範囲のみが追加される
+        /// </summary>
+        [Fact]
+        public void Append_Utf8StringMemory_Slice_AppendsSlicedRangeOnly()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            var memory = new Utf8StringMemory(Encoding.UTF8.GetBytes("XXHelloXX"));
+
+            // Act
+            builder.Append(memory.Slice(2, 5));
+
+            // Assert
+            Assert.Equal(5L, builder.Length);
+            Assert.Equal("Hello", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append - 複数のオーバーロードを混在させた場合、追加順に連結される
+        /// </summary>
+        [Fact]
+        public void Append_MixedOverloads_ConcatenatesInAppendOrder()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("a")));
+            builder.Append("b");
+            builder.Append(new Utf8StringSequence(Encoding.UTF8.GetBytes("c")));
+
+            // Assert
+            Assert.Equal(3L, builder.Length);
+            Assert.Equal("abc", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - サロゲートペアは 4 バイトとして追加される
+        /// </summary>
+        [Fact]
+        public void Append_String_SurrogatePair_AppendsFourBytes()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append("\U0001F600");
+
+            // Assert
+            Assert.Equal(4L, builder.Length);
+            Assert.Equal("\U0001F600", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append - 多数のセグメントを追加した場合、長さ内容与物が一致する
+        /// </summary>
+        [Fact]
+        public void Append_ManySegments_TracksLengthAndContent()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            for (var i = 0; i < 100; i++)
+            {
+                builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("ab")));
+            }
+
+            // Assert
+            Assert.Equal(200L, builder.Length);
+            Assert.Equal(string.Concat(Enumerable.Repeat("ab", 100)), builder.ToString());
+        }
+
+        /// <summary>
+        /// AsStringSequence - Clear 後は空のシーケンスを返す
+        /// </summary>
+        [Fact]
+        public void AsStringSequence_AfterClear_ReturnsEmptySequence()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append("Hello");
+
+            // Act
+            builder.Clear();
+
+            // Assert
+            var result = builder.AsStringSequence();
+            Assert.True(result.IsEmpty);
+            Assert.Equal(0L, result.Length);
+        }
+
+        /// <summary>
+        /// AsStringSequence - 取得後に追加した場合、最新の内容が反映される
+        /// </summary>
+        [Fact]
+        public void AsStringSequence_AppendAfterCapture_ReflectsLatestContent()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append("Hello");
+
+            // Act
+            builder.Append(" World");
+
+            // Assert
+            Assert.Equal(11L, builder.AsStringSequence().Length);
+            Assert.Equal("Hello World", builder.AsStringSequence().ToString());
+        }
+
         #endregion
     }
 }

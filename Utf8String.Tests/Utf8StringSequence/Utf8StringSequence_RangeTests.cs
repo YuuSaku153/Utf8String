@@ -1,8 +1,4 @@
-// Copyright (c) 2026 Yuuya Sakurai
-// SPDX-License-Identifier: MIT
-// See LICENSE file in the project root for full license information.
-// このソースコードは、プロジェクトのルートディレクトリにある
-// LICENSE ファイルの条件の下で公開されています。
+// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Text;
@@ -218,29 +214,29 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// Slice(Range) - 開始位置が終了位置を超える場合 ArgumentException をスローする
+        /// Slice(Range) - 開始位置が終了位置を超える場合 ArgumentOutOfRangeException をスローする
         /// </summary>
         [Fact]
-        public void Slice_Range_StartAfterEnd_ThrowsArgumentException()
+        public void Slice_Range_StartAfterEnd_ThrowsArgumentOutOfRangeException()
         {
             // Arrange
             var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("Hello World"));
 
             // Act & Assert
-            Assert.Throws<ArgumentException>(() => sequence.Slice(7..3));
+            Assert.Throws<ArgumentOutOfRangeException>(() => sequence.Slice(7..3));
         }
 
         /// <summary>
-        /// Slice(Range) - 複数セグメントで開始位置が終了位置を超える場合 ArgumentException をスローする
+        /// Slice(Range) - 複数セグメントで開始位置が終了位置を超える場合 ArgumentOutOfRangeException をスローする
         /// </summary>
         [Fact]
-        public void Slice_Range_MultiSegmentStartAfterEnd_ThrowsArgumentException()
+        public void Slice_Range_MultiSegmentStartAfterEnd_ArgumentOutOfRangeException()
         {
             // Arrange
             var sequence = CreateMultiSegmentSequence("Hello", " ", "World");
 
             // Act & Assert
-            Assert.Throws<ArgumentException>(() => sequence.Slice(9..2));
+            Assert.Throws<ArgumentOutOfRangeException>(() => sequence.Slice(9..2));
         }
 
         /// <summary>

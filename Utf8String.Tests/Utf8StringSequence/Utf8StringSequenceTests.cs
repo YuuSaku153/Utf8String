@@ -1404,18 +1404,25 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// MoveNext - 無効な UTF-8 シーケンスで replaceInvalidSequences=true の場合、例外をスローする
+        /// MoveNext - 無効な UTF-8 シーケンスで replaceInvalidSequences=true の場合、置換文字を返す
         /// </summary>
         [Fact]
-        public void CharMoveNext_InvalidUtf8WithReplaceTrue_ThrowsDecoderFallbackException()
+        public void CharMoveNext_InvalidUtf8WithReplaceTrue_ReturnsReplacementChars()
         {
             // Arrange
             var bytes = new ReadOnlySequence<byte>(new byte[] { 0xFF, 0xFE }); // 無効な UTF-8
             var sequence = new Utf8StringSequence(bytes);
-            var enumerator = sequence.EnumerateChars(replaceInvalidSequences: false);
+            var enumerator = sequence.EnumerateChars(replaceInvalidSequences: true);
+            var results = new List<char>();
 
-            // Act & Assert
-            Assert.Throws<System.Text.EncoderFallbackException>(() => enumerator.MoveNext());
+            // Act
+            while (enumerator.MoveNext())
+            {
+                results.Add(enumerator.Current);
+            }
+
+            // Assert - 不正な先頭バイトは 1 バイトずつ置換文字になる
+            Assert.Equal(new[] { '\uFFFD', '\uFFFD' }, results);
         }
 
         /// <summary>
@@ -1440,7 +1447,8 @@ namespace Utf8String.Tests
         public void CharMoveNext_MaxCharValue_EnumeratesCorrectly()
         {
             // Arrange
-            var maxCharBytes = Encoding.UTF8.GetBytes(new string((char)ushort.MaxValue, 1));
+            var maxChar = (char)ushort.MaxValue;
+            var maxCharBytes = Encoding.UTF8.GetBytes(new string(maxChar, 1));
             var sequence = new Utf8StringSequence(maxCharBytes);
             var enumerator = sequence.EnumerateChars();
             var results = new List<char>();
@@ -1452,7 +1460,8 @@ namespace Utf8String.Tests
             }
 
             // Assert
-            Assert.NotEmpty(results);
+            Assert.Single(results);
+            Assert.Equal(maxChar, results[0]);
         }
 
         #endregion
@@ -1580,10 +1589,13 @@ namespace Utf8String.Tests
             var sequence = new Utf8StringSequence(bytes);
 
             // Act
-            var enumerator = ((System.Collections.IEnumerable)sequence).GetEnumerator();
+            var enumerator = ((System.Collections.IEnumerable)sequence.EnumerateChars()).GetEnumerator();
 
             // Assert
             Assert.NotNull(enumerator);
+            Assert.IsType<Utf8StringSequence.CharEnumerator>(enumerator);
+            Assert.True(enumerator.MoveNext());
+            Assert.Equal('D', enumerator.Current);
         }
 
         #endregion

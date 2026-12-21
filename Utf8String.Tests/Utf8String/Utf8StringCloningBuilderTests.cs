@@ -1252,6 +1252,328 @@ namespace Utf8String.Tests
 
         #endregion
 
+        #region ToStringSequence() - 消費と破棄
+
+        /// <summary>
+        /// ToStringSequence - 破棄後に呼び出した場合
+        /// </summary>
+        [Fact]
+        public void ToStringSequence_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+            builder.Dispose();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.ToStringSequence());
+        }
+
+        /// <summary>
+        /// ToStringSequence - 2 回呼び出すと 2 回目は ObjectDisposedException
+        /// </summary>
+        /// <remarks>
+        /// ToStringSequence はビルダーを消費する（内部で disposed フラグを立てる）ため、
+        /// 生成済みのシーケンスは有効だがビルダー自体は二度と使えない。
+        /// </remarks>
+        [Fact]
+        public void ToStringSequence_CalledTwice_SecondCallThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+            var first = builder.ToStringSequence();
+
+            // Act
+            var second = Assert.Throws<ObjectDisposedException>(() => builder.ToStringSequence());
+
+            // Assert: 最初に生成したシーケンスはそのまま有効
+            Assert.Equal("Hello", Encoding.UTF8.GetString(first.ToArray()));
+            Assert.Equal("Utf8StringCloningBuilder", second.ObjectName);
+        }
+
+        /// <summary>
+        /// ToStringSequence - 消費後は Clear / CopyTo / ToString も使用できない
+        /// </summary>
+        [Fact]
+        public void ToStringSequence_ConsumesBuilder_OtherMembersThrow()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+            builder.ToStringSequence();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.Clear());
+            Assert.Throws<ObjectDisposedException>(() => builder.CopyTo(new byte[16]));
+            Assert.Throws<ObjectDisposedException>(() => builder.ToString());
+        }
+
+        /// <summary>
+        /// ToStringSequence - Length は消費後も保持される
+        /// </summary>
+        [Fact]
+        public void ToStringSequence_AfterConsume_LengthIsPreserved()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+
+            // Act
+            var sequence = builder.ToStringSequence();
+
+            // Assert
+            Assert.Equal(5L, builder.Length);
+            Assert.Equal(5L, sequence.Length);
+        }
+
+        /// <summary>
+        /// ToStringSequence - キューバッファを複数またいだ内容が正確に返る
+        /// </summary>
+        [Fact]
+        public void ToStringSequence_AcrossMultipleQueueBuffers_ReturnsExactContent()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            var expected = new StringBuilder();
+            for (int i = 0; i < 5; i++)
+            {
+                var chunk = new string((char)('a' + i), 100);
+                builder.Append(chunk);
+                expected.Append(chunk);
+            }
+
+            // Act
+            var sequence = builder.ToStringSequence();
+
+            // Assert
+            Assert.Equal(500L, sequence.Length);
+            Assert.Equal(expected.ToString(), Encoding.UTF8.GetString(sequence.ToArray()));
+        }
+
+        /// <summary>
+        /// CopyTo - キューバッファを複数またいだ内容が正確にコピーされる
+        /// </summary>
+        [Fact]
+        public void CopyTo_AcrossMultipleQueueBuffers_CopiesExactContent()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            var expected = new StringBuilder();
+            for (int i = 0; i < 5; i++)
+            {
+                var chunk = new string((char)('a' + i), 100);
+                builder.Append(chunk);
+                expected.Append(chunk);
+            }
+            var destination = new byte[500];
+
+            // Act
+            var written = builder.CopyTo(destination);
+
+            // Assert
+            Assert.Equal(500, written);
+            Assert.Equal(expected.ToString(), Encoding.UTF8.GetString(destination));
+        }
+
+        #endregion
+
+        #region 破棄後の Append 各オーバーロード
+
+        /// <summary>
+        /// Append(byte) - 破棄後に付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_ByteValue_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.Append((byte)0x41));
+        }
+
+        /// <summary>
+        /// Append(char) - 破棄後に付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_CharValue_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.Append('A'));
+        }
+
+        /// <summary>
+        /// Append(Rune) - 破棄後に付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_RuneValue_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.Append(new Rune(0x1F600)));
+        }
+
+        /// <summary>
+        /// Append(Utf8StringSpan) - 破棄後に付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_Utf8StringSpan_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+            var bytes = Encoding.UTF8.GetBytes("Hello");
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.Append(new Utf8StringSpan(bytes)));
+        }
+
+        /// <summary>
+        /// Append(Utf8StringSequence) - 破棄後に付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_Utf8StringSequence_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+            Utf8StringSequence sequence = new Utf8StringMemory(Encoding.UTF8.GetBytes("Hello"));
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.Append(in sequence));
+        }
+
+        /// <summary>
+        /// Append(string) - 破棄後に null / 空文字列を付加すると早期 return で例外にならない
+        /// </summary>
+        /// <remarks>
+        /// null / 空文字列は内部の Append(Utf8StringSpan) まで到達しないため、
+        /// disposed チェックを通過して何も起きない。付加操作として無害なので許容される挙動。
+        /// </remarks>
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        public void Append_String_EmptyAfterDispose_IsNoOp(string? value)
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+
+            // Act & Assert
+            var exception = Record.Exception(() => builder.Append(value));
+            Assert.Null(exception);
+        }
+
+        /// <summary>
+        /// Append(Utf8StringSequence) - 破棄後に空シーケンスを付加すると早期 return で例外にならない
+        /// </summary>
+        [Fact]
+        public void Append_Utf8StringSequence_EmptyAfterDispose_IsNoOp()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+            Utf8StringSequence sequence = new Utf8StringMemory(Array.Empty<byte>());
+
+            // Act & Assert
+            var exception = Record.Exception(() => builder.Append(in sequence));
+            Assert.Null(exception);
+        }
+
+        #endregion
+
+        #region Dispose
+
+        /// <summary>
+        /// Dispose - 2 回呼び出しても例外にならない
+        /// </summary>
+        [Fact]
+        public void Dispose_CalledTwice_DoesNotThrow()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+
+            // Act & Assert
+            builder.Dispose();
+            var exception = Record.Exception(() => builder.Dispose());
+            Assert.Null(exception);
+        }
+
+        /// <summary>
+        /// Dispose - 何も付加していない状態でも例外にならない
+        /// </summary>
+        [Fact]
+        public void Dispose_WithoutAnyAppend_DoesNotThrow()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act & Assert
+            var exception = Record.Exception(() => builder.Dispose());
+            Assert.Null(exception);
+        }
+
+        /// <summary>
+        /// Dispose - 大容量バッファ使用後も例外にならない
+        /// </summary>
+        [Fact]
+        public void Dispose_AfterLargeAppend_DoesNotThrow()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append(new string('A', 2 * 1024 * 1024));
+
+            // Act & Assert
+            var exception = Record.Exception(() => builder.Dispose());
+            Assert.Null(exception);
+        }
+
+        /// <summary>
+        /// Dispose - ToStringSequence 消費後に呼び出しても例外にならない
+        /// </summary>
+        [Fact]
+        public void Dispose_AfterToStringSequence_DoesNotThrow()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+            builder.ToStringSequence();
+
+            // Act & Assert
+            var exception = Record.Exception(() => builder.Dispose());
+            Assert.Null(exception);
+        }
+
+        /// <summary>
+        /// Dispose - using でusing パターンが成立する場合
+        /// </summary>
+        [Fact]
+        public void Dispose_UsingDeclaration_ReleasesBuilder()
+        {
+            // Arrange & Act
+            Utf8StringSequence sequence;
+            using (var builder = new Utf8StringCloningBuilder())
+            {
+                builder.Append("Hello");
+                sequence = builder.ToStringSequence();
+            }
+
+            // Assert
+            Assert.Equal("Hello", Encoding.UTF8.GetString(sequence.ToArray()));
+        }
+
+        #endregion
+
 
     }
 }

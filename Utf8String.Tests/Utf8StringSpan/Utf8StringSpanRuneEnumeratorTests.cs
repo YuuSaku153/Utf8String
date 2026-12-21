@@ -257,9 +257,123 @@ namespace Utf8String.Tests
         [Fact]
         public void MoveNext_InvalidUtf8Sequence_ReplaceInvalidSequencesFalse_ThrowsException()
         {
-            // Note: ref struct の制限により、ラムダ式内で MoveNext を呼び出して例外を検証することはできない
-            // このテストはスキップされる
-            Assert.True(true); // プレースホルダー
+            // Arrange
+            var invalidBytes = new byte[] { 0xFF, 0x41 };
+            var enumerator = new Utf8StringSpan.RuneEnumerator(invalidBytes, replaceInvalidSequences: false);
+
+            // Act
+            EncoderFallbackException? exception = null;
+            try
+            {
+                enumerator.MoveNext();
+            }
+            catch (EncoderFallbackException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.Equal("character code is invalid.", exception.Message);
+        }
+
+        /// <summary>
+        /// MoveNext - バッファ末尾で切り詰められたシーケンスは、replaceInvalidSequences=true の場合 1 バイトずつ消費して置換文字を返す
+        /// </summary>
+        /// <remarks>
+        /// RuneEnumerator は NeedMoreBytes でも <c>Math.Max(1, bytesConsumed)</c> で進めるため、
+        /// CharEnumerator と異なり例外にはならない。DecodeFromUtf8 は有効な前置バイト分を
+        /// bytesConsumed に返すので、切り詰められたシーケンス全体で 1 つの置換文字になる。
+        /// </remarks>
+        [Fact]
+        public void MoveNext_TruncatedMultiByteSequenceAtEnd_ReplaceWithSingleReplacementChar()
+        {
+            // Arrange - '你' (E4 B8 80) の先頭 2 バイトのみ
+            var bytes = new byte[] { 0xE4, 0xB8 };
+            var enumerator = new Utf8StringSpan.RuneEnumerator(bytes, replaceInvalidSequences: true);
+            var runes = new List<Rune>();
+
+            // Act
+            while (enumerator.MoveNext())
+            {
+                runes.Add(enumerator.Current);
+            }
+
+            // Assert
+            Assert.Single(runes);
+            Assert.Equal(Rune.ReplacementChar, runes[0]);
+        }
+
+        /// <summary>
+        /// MoveNext - 切り詰められたシーケンスの後に有効な文字が続く場合、置換文字の後に正しく列挙を再開する
+        /// </summary>
+        [Fact]
+        public void MoveNext_TruncatedSequenceFollowedByValidCharacter_ResumesAfterReplacement()
+        {
+            // Arrange - 切り詰められた 3 バイトシーケンス + 'A'
+            var bytes = new byte[] { 0xE4, 0xB8, 0x41 };
+            var enumerator = new Utf8StringSpan.RuneEnumerator(bytes, replaceInvalidSequences: true);
+            var runes = new List<Rune>();
+
+            // Act
+            while (enumerator.MoveNext())
+            {
+                runes.Add(enumerator.Current);
+            }
+
+            // Assert
+            Assert.Equal(2, runes.Count);
+            Assert.Equal(Rune.ReplacementChar, runes[0]);
+            Assert.Equal('A', runes[1].Value);
+        }
+
+        /// <summary>
+        /// MoveNext - 切り詰められたシーケンスで replaceInvalidSequences=false の場合、例外をスローする
+        /// </summary>
+        [Fact]
+        public void MoveNext_TruncatedMultiByteSequenceAtEnd_ReplaceInvalidSequencesFalse_ThrowsException()
+        {
+            // Arrange
+            var bytes = new byte[] { 0xE4, 0xB8 };
+            var enumerator = new Utf8StringSpan.RuneEnumerator(bytes, replaceInvalidSequences: false);
+
+            // Act
+            EncoderFallbackException? exception = null;
+            try
+            {
+                enumerator.MoveNext();
+            }
+            catch (EncoderFallbackException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+        }
+
+        /// <summary>
+        /// MoveNext - 不正な後続バイトを持つ 2 バイトシーケンスは先頭バイトのみ消費する
+        /// </summary>
+        [Fact]
+        public void MoveNext_InvalidContinuationByte_ConsumesLeadByteOnly()
+        {
+            // Arrange - 0xC3 は 2 バイトシーケンスの先頭、0x28 '(' は不正な後続バイト
+            var bytes = new byte[] { 0xC3, 0x28, 0x41 };
+            var enumerator = new Utf8StringSpan.RuneEnumerator(bytes, replaceInvalidSequences: true);
+            var runes = new List<Rune>();
+
+            // Act
+            while (enumerator.MoveNext())
+            {
+                runes.Add(enumerator.Current);
+            }
+
+            // Assert
+            Assert.Equal(3, runes.Count);
+            Assert.Equal(Rune.ReplacementChar, runes[0]);
+            Assert.Equal('(', runes[1].Value);
+            Assert.Equal('A', runes[2].Value);
         }
 
         /// <summary>

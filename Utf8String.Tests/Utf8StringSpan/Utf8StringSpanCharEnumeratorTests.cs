@@ -231,9 +231,61 @@ namespace Utf8String.Tests
         [Fact]
         public void MoveNext_InvalidUtf8Sequence_ReplaceWithReplacementChar()
         {
-            // Note: ref struct の制限により、ラムダ式内で MoveNext を呼び出して例外を検証することはできない
-            // CharEnumerator は無効な UTF-8 シーケンスに対して常に例外をスローする実装
-            Assert.True(true); // プレースホルダー
+            // Arrange - 0xFF は不正な先頭バイト、0x41 は 'A'
+            var bytes = new byte[] { 0xFF, 0x41 };
+            var enumerator = new Utf8StringSpan.CharEnumerator(bytes, replaceInvalidSequences: true);
+            var chars = new List<char>();
+
+            // Act
+            while (enumerator.MoveNext())
+            {
+                chars.Add(enumerator.Current);
+            }
+
+            // Assert - 不正バイトは U+FFFD、後続の 'A' はそのまま列挙される
+            Assert.Equal(new[] { '\uFFFD', 'A' }, chars);
+        }
+
+        /// <summary>
+        /// MoveNext - 単独の後続バイト (0x80-0xBF) は replaceInvalidSequences=true の場合、置換文字になる
+        /// </summary>
+        [Fact]
+        public void MoveNext_LoneContinuationByte_ReplaceWithReplacementChar()
+        {
+            // Arrange
+            var bytes = new byte[] { 0x80, 0x41 }; // 単独の後続バイト + 'A'
+            var enumerator = new Utf8StringSpan.CharEnumerator(bytes, replaceInvalidSequences: true);
+            var chars = new List<char>();
+
+            // Act
+            while (enumerator.MoveNext())
+            {
+                chars.Add(enumerator.Current);
+            }
+
+            // Assert
+            Assert.Equal(new[] { '\uFFFD', 'A' }, chars);
+        }
+
+        /// <summary>
+        /// MoveNext - 不正な先頭バイトの直後に有効な文字が続く場合、各バイトが個別に処理される
+        /// </summary>
+        [Fact]
+        public void MoveNext_InvalidLeadByteFollowedByValidAscii_ReplacedThenEnumerated()
+        {
+            // Arrange - 0xC3 は 2 バイトシーケンスの先頭だが 0x28 '(' は不正な後続バイト
+            var bytes = new byte[] { 0xC3, 0x28, 0x41 };
+            var enumerator = new Utf8StringSpan.CharEnumerator(bytes, replaceInvalidSequences: true);
+            var chars = new List<char>();
+
+            // Act
+            while (enumerator.MoveNext())
+            {
+                chars.Add(enumerator.Current);
+            }
+
+            // Assert - 0xC3 のみ置換され、0x28 と 0x41 は ASCII として残る
+            Assert.Equal(new[] { '\uFFFD', '(', 'A' }, chars);
         }
 
         /// <summary>
@@ -242,9 +294,103 @@ namespace Utf8String.Tests
         [Fact]
         public void MoveNext_InvalidUtf8Sequence_ReplaceInvalidSequencesFalse_ThrowsException()
         {
-            // Note: ref struct の制限により、ラムダ式内で MoveNext を呼び出して例外を検証することはできない
-            // このテストはスキップされる
-            Assert.True(true); // プレースホルダー
+            // Arrange
+            var bytes = new byte[] { 0xFF, 0x41 };
+            var enumerator = new Utf8StringSpan.CharEnumerator(bytes, replaceInvalidSequences: false);
+
+            // Act
+            EncoderFallbackException? exception = null;
+            try
+            {
+                enumerator.MoveNext();
+            }
+            catch (EncoderFallbackException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.Equal("character code is invalid.", exception.Message);
+        }
+
+        /// <summary>
+        /// MoveNext - バッファ末尾で切り詰められたマルチバイトシーケンスは replaceInvalidSequences とは無関係に例外をスローする
+        /// </summary>
+        /// <remarks>
+        /// 実装は <c>isFinalBlock: false</c> で <see cref="System.Text.Unicode.Utf8.ToUtf16(ReadOnlySpan{byte}, Span{char}, out int, out int, bool, bool)"/> を
+        /// 呼び出すため、未完了のシーケンスは NeedMoreBytes となり 1 バイトも消費できない。
+        /// </remarks>
+        [Fact]
+        public void MoveNext_TruncatedMultiByteSequenceAtEnd_ThrowsException()
+        {
+            // Arrange - '你' (E4 B8 80) の先頭 2 バイトのみ
+            var bytes = new byte[] { 0xE4, 0xB8 };
+            var enumerator = new Utf8StringSpan.CharEnumerator(bytes, replaceInvalidSequences: true);
+
+            // Act
+            EncoderFallbackException? exception = null;
+            try
+            {
+                enumerator.MoveNext();
+            }
+            catch (EncoderFallbackException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+        }
+
+        /// <summary>
+        /// MoveNext - 有効な文字の後に切り詰められたシーケンスが続く場合、有効な文字まで列挙してから例外をスローする
+        /// </summary>
+        [Fact]
+        public void MoveNext_TruncatedSequenceAfterValidCharacter_EnumeratesThenThrows()
+        {
+            // Arrange - 'A' + 切り詰められた 3 バイトシーケンス
+            var bytes = new byte[] { 0x41, 0xE4, 0xB8 };
+            var enumerator = new Utf8StringSpan.CharEnumerator(bytes, replaceInvalidSequences: true);
+            var chars = new List<char>();
+            var threw = false;
+
+            // Act
+            try
+            {
+                while (enumerator.MoveNext())
+                {
+                    chars.Add(enumerator.Current);
+                }
+            }
+            catch (EncoderFallbackException)
+            {
+                threw = true;
+            }
+
+            // Assert
+            Assert.True(threw);
+            Assert.Equal(new[] { 'A' }, chars);
+        }
+
+        /// <summary>
+        /// Reset - サロゲートペアの途中まで列挙した後にリセットすると、上位サロゲートから再開する
+        /// </summary>
+        [Fact]
+        public void Reset_AfterSurrogatePairPartialAdvance_RestartsWithHighSurrogate()
+        {
+            // Arrange
+            var bytes = Encoding.UTF8.GetBytes("\U0001F600"); // 4 バイトの絵文字
+            var enumerator = new Utf8StringSpan.CharEnumerator(bytes, replaceInvalidSequences: true);
+
+            // Act - 上位サロゲートだけ取得してからリセット
+            Assert.True(enumerator.MoveNext());
+            Assert.True(char.IsHighSurrogate(enumerator.Current));
+            enumerator.Reset();
+            enumerator.MoveNext();
+
+            // Assert
+            Assert.True(char.IsHighSurrogate(enumerator.Current));
         }
 
         /// <summary>

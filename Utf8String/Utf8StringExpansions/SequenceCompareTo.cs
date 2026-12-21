@@ -257,6 +257,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int SequenceCompareTo(in this Utf8StringSequence left, in Utf8StringSequence right, CompareInfo compareInfo, CompareOptions options)
         {
+            ArgumentNullException.ThrowIfNull(compareInfo, nameof(left));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(left.Length, int.MaxValue, nameof(left));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(right.Length, int.MaxValue, nameof(right));
 
@@ -285,6 +286,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int SequenceCompareTo(in this Utf8StringSequence left, in Utf8StringSpan right, CompareInfo compareInfo, CompareOptions options)
         {
+            ArgumentNullException.ThrowIfNull(compareInfo, nameof(left));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(left.Length, int.MaxValue, nameof(left));
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)left.Length);
@@ -312,6 +314,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int SequenceCompareTo(in this Utf8StringSpan left, in Utf8StringSequence right, CompareInfo compareInfo, CompareOptions options)
         {
+            ArgumentNullException.ThrowIfNull(compareInfo, nameof(left));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(right.Length, int.MaxValue, nameof(right));
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount(left.Length);
@@ -338,6 +341,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int SequenceCompareTo(in this Utf8StringSpan left, in Utf8StringSpan right, CompareInfo compareInfo, CompareOptions options)
         {
+            ArgumentNullException.ThrowIfNull(compareInfo, nameof(left));
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount(left.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount(right.Length);
             using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);

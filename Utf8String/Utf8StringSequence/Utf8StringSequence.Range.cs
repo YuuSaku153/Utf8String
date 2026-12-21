@@ -19,7 +19,7 @@ namespace YuuSaku.Text
         /// 指定された範囲の <see cref="Utf8StringSequence"/>。</returns>
         /// <exception cref="ArgumentOutOfRangeException">The range is outside the bounds of this instance.<br/>
         /// 範囲がこのインスタンスの境界外の場合。</exception>
-        /// <exception cref="ArgumentException">The end of the range is before the start of the range.<br/>
+        /// <exception cref="ArgumentOutOfRangeException ">The end of the range is before the start of the range.<br/>
         /// 範囲の終了位置が開始位置より前の場合。</exception>
         public Utf8StringSequence this[Range range] => Slice(range);
 
@@ -39,7 +39,7 @@ namespace YuuSaku.Text
         /// </remarks>
         /// <exception cref="ArgumentOutOfRangeException">The range is outside the bounds of this instance.<br/>
         /// 範囲がこのインスタンスの境界外の場合。</exception>
-        /// <exception cref="ArgumentException">The end of the range is before the start of the range.<br/>
+        /// <exception cref="ArgumentOutOfRangeException ">The end of the range is before the start of the range.<br/>
         /// 範囲の終了位置が開始位置より前の場合。</exception>
         public Utf8StringSequence Slice(Range range)
         {
@@ -62,7 +62,7 @@ namespace YuuSaku.Text
 
             if (end < start)
             {
-                throw new ArgumentException("The end of the range must not be before the start of the range.", nameof(range));
+                throw new ArgumentOutOfRangeException("The end of the range must not be before the start of the range.", nameof(range));
             }
 
             return _source.Slice(start, end - start);

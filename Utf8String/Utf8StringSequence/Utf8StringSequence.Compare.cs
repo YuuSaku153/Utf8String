@@ -164,7 +164,7 @@ namespace YuuSaku.Text
             {
                 return CompareTo(obj);
             }
-            throw new ArgumentException($"Object must be of type {nameof(Utf8StringMemory)}.", nameof(other));
+            throw new ArgumentException($"Object must be of type {nameof(Utf8StringSequence)}.", nameof(other));
         }
 
     }
