@@ -26,9 +26,9 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that yields the substrings. / サブ文字列を生成する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringBytesSplitAnyEnumerator SplitAny(in this Utf8StringSequence source, ReadOnlyMemory<byte> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringBytesSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, ReadOnlyMemory<byte> separators, StringSplitOptions options = StringSplitOptions.None)
         {
-            return new Utf8StringBytesSplitAnyEnumerator(source, separators, options);
+            return new Utf8StringBytesSplitAnyEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -42,9 +42,9 @@ namespace YuuSaku.Text
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringCharsSplitAnyEnumerator SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringCharsSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
         {
-            return new Utf8StringCharsSplitAnyEnumerator(source, separators, options);
+            return new Utf8StringCharsSplitAnyEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -56,9 +56,9 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringRunesSplitAnyEnumerator SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringRunesSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
         {
-            return new Utf8StringRunesSplitAnyEnumerator(source, separators, options);
+            return new Utf8StringRunesSplitAnyEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -73,7 +73,7 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringStringsSplitAnyEnumerator SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<Utf8StringMemory> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringStringsSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<Utf8StringMemory> separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Length == 0)
             {
@@ -86,7 +86,7 @@ namespace YuuSaku.Text
                     throw new ArgumentException("Separator cannot be empty.", nameof(separators));
                 }
             }
-            return new Utf8StringStringsSplitAnyEnumerator(source, separators, options);
+            return new Utf8StringStringsSplitAnyEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -98,9 +98,9 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSearchValuesSplitEnumerator SplitAny(in this Utf8StringSequence source, Utf8SearchValues separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSearchValuesSplitEnumerable SplitAny(in this Utf8StringSequence source, Utf8SearchValues separators, StringSplitOptions options = StringSplitOptions.None)
         {
-            return new Utf8StringSearchValuesSplitEnumerator(source, separators, options);
+            return new Utf8StringSearchValuesSplitEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -112,7 +112,7 @@ namespace YuuSaku.Text
         /// </exception>
         [EditorBrowsable(EditorBrowsableState.Never)]
         [Obsolete("Do not use this overload. Use SplitAny(ReadOnlySpan<char> separators, StringSplitOptions options) instead.", true)]
-        public static Utf8StringCharsSplitAnyEnumerator SplitAny(this Utf8StringSequence source, string separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringCharsSplitAnyEnumerable SplitAny(this Utf8StringSequence source, string separators, StringSplitOptions options = StringSplitOptions.None)
         {
             throw new NotSupportedException();
         }

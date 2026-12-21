@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Qwen (AI)
 
 using System;
-using System.Buffers;
+using System.Collections.Generic;
 using System.Text;
 using Xunit;
 using YuuSaku.Text;
@@ -13,911 +13,1060 @@ namespace Utf8String.Tests
     /// </summary>
     public class Utf8StringSequenceExpansions_SplitTests
     {
-        #region Split_Utf8StringSequence_ByteSeparator テスト
+        #region Utf8StringByteSplitEnumerable Split(in this Utf8StringSequence source, byte separator, StringSplitOptions options = StringSplitOptions.None)
 
         /// <summary>
-        /// Split (byte separator) - 空の文字列を指定した場合
+        /// Split(byte) - 区切りバイトが存在する場合、区切られたサブ文字列を返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_EmptyString_ReturnsEmptyEnumerator()
+        public void Split_Utf8StringSequenceAndByteSeparator_SeparatorPresent_ReturnsSubstrings()
         {
             // Arrange
-            var sequence = new Utf8StringSequence(Array.Empty<byte>());
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 区切り文字のない文字列を指定した場合
+        /// Split(byte) - 区切りバイトが一つも存在しない場合、ソース全体を単一エントリとして返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_NoSeparator_ReturnsSingleElement()
+        public void Split_Utf8StringSequenceAndByteSeparator_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "abc" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 単一の区切り文字を含む文字列を指定した場合
+        /// Split(byte) - ソースの先頭が区切りバイトの場合、先頭に空エントリを返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_SingleSeparator_ReturnsTwoElements()
+        public void Split_Utf8StringSequenceAndByteSeparator_LeadingSeparator_ReturnsLeadingEmptyEntry()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello,world");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(",a"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("world", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "", "a" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 複数の区切り文字を含む文字列を指定した場合
+        /// Split(byte) - ソースの末尾が区切りバイトの場合、末尾に空エントリを返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_MultipleSeparators_ReturnsMultipleElements()
+        public void Split_Utf8StringSequenceAndByteSeparator_TrailingSeparator_ReturnsTrailingEmptyEntry()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("apple,banana,cherry,date");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b,"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("apple", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("banana", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("cherry", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("date", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b", "" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 先頭に区切り文字を含む文字列を指定した場合（空エントリ削除）
+        /// Split(byte) - 区切りバイトが連続する場合、間に空エントリを返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_LeadingSeparator_RemoveEmptyEntries()
+        public void Split_Utf8StringSequenceAndByteSeparator_ConsecutiveSeparators_ReturnsEmptyEntryBetween()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes(",hello,world");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,,b"));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("world", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "", "b" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 末尾に区切り文字を含む文字列を指定した場合（空エントリ削除）
+        /// Split(byte) - RemoveEmptyEntries を指定した場合、空エントリを除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_TrailingSeparator_RemoveEmptyEntries()
+        public void Split_Utf8StringSequenceAndByteSeparator_RemoveEmptyEntriesWithConsecutiveSeparators_ReturnsNonEmptyEntriesOnly()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello,world,");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(",a,,b,"));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split((byte)',', StringSplitOptions.RemoveEmptyEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("world", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 連続する区切り文字を含む文字列を指定した場合（空エントリ削除）
+        /// Split(byte) - TrimEntries を指定した場合、各エントリの前後の空白を除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_ConsecutiveSeparators_RemoveEmptyEntries()
+        public void Split_Utf8StringSequenceAndByteSeparator_TrimEntriesWithWhitespaceAroundEntries_ReturnsTrimmedEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("apple,,banana,,,cherry");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" a , b "));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split((byte)',', StringSplitOptions.TrimEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("apple", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("banana", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("cherry", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 空エントリを保持する場合、連続する区切り文字から空文字列を返す
+        /// Split(byte) - TrimEntries と RemoveEmptyEntries を同時に指定した場合、空白のみのエントリを除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_ConsecutiveSeparators_KeepEmptyEntries_ReturnsEmptyStrings()
+        public void Split_Utf8StringSequenceAndByteSeparator_TrimEntriesAndRemoveEmptyEntriesWithWhitespaceOnlyEntry_ReturnsNonEmptyEntriesOnly()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("apple,,banana");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" a ,   , b "));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.None);
+            var result = ToStringArray(source.Split((byte)',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("apple", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("banana", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 先頭と末尾の空白文字をトリムする場合
+        /// Split(byte) - マルチバイトの UTF-8 コンテンツを分割した場合、正しくデコードされたサブ文字列を返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_WithSpaces_TrimEntries()
+        public void Split_Utf8StringSequenceAndByteSeparator_MultiByteUtf8Content_ReturnsCorrectlyDecodedSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("  hello  ,  world  ");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("あ,い"));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.TrimEntries);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("world", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "あ", "い" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 空白のみを含むエントリをトリム後に削除する場合
+        /// Split(byte) - 複数セグメントからなるシーケンスを分割した場合、全セグメントを跨いで分割する
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_OnlySpaces_TrimAndRemoveEmptyEntries()
+        public void Split_Utf8StringSequenceAndByteSeparator_MultiSegmentSequence_ReturnsSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello,   ,world");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var first = new Utf8StringSequenceSegment(new Utf8StringMemory(Encoding.UTF8.GetBytes("a,")));
+            var second = first.Append(Encoding.UTF8.GetBytes("b,c"));
+            var source = new Utf8StringSequence(first, 0, second, second.Memory.Length);
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("world", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b", "c" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 境界値：単一文字の文字列を指定した場合
+        /// Split(byte) - NUL バイトを区切りとして指定した場合、その位置で分割する (境界値)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_SingleCharacter_ReturnsSingleElement()
+        public void Split_Utf8StringSequenceAndByteSeparator_NullByteSeparator_ReturnsSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("a");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(new byte[] { (byte)'a', 0, (byte)'b' });
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(0));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("a", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 境界値：単一の区切り文字のみを指定した場合（空エントリ削除）
+        /// Split(byte) - 空のシーケンスを指定した場合、何も生成しない (境界値)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_OnlySeparator_RemoveEmptyEntries_ReturnsEmpty()
+        public void Split_Utf8StringSequenceAndByteSeparator_EmptySequence_ReturnsNoEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes(",");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Array.Empty<byte>());
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.False(enumerator.MoveNext());
+            Assert.Empty(result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 境界値：単一の区切り文字のみを指定した場合（空エントリ保持）
+        /// Split(byte) - ソースが区切りバイトのみの場合、空エントリを二つ返す (境界値)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_OnlySeparator_KeepEmptyEntries_ReturnsTwoEmptyStrings()
+        public void Split_Utf8StringSequenceAndByteSeparator_SourceIsSeparatorOnly_ReturnsTwoEmptyEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes(",");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(","));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.None);
+            var result = ToStringArray(source.Split((byte)','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "", "" }, result);
         }
 
         /// <summary>
-        /// Split (byte separator) - 日本語文字列を正しく分割できるか
+        /// Split(byte) - ソースが区切りバイトのみで RemoveEmptyEntries を指定した場合、何も生成しない (境界値)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_ByteSeparator_JapaneseString_ReturnsCorrectElements()
+        public void Split_Utf8StringSequenceAndByteSeparator_SourceIsSeparatorOnlyWithRemoveEmptyEntries_ReturnsNoEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("あいう,えおか,きくけこ");
-            var sequence = new Utf8StringSequence(input);
-            byte separator = (byte)',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(",,"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split((byte)',', StringSplitOptions.RemoveEmptyEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("あいう", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("えおか", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("きくけこ", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Empty(result);
+        }
+
+        /// <summary>
+        /// Split(byte) - 空白のみのソースに TrimEntries を指定した場合、空エントリを一つ返す (境界値)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndByteSeparator_WhitespaceOnlySourceWithTrimEntries_ReturnsSingleEmptyEntry()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("   "));
+
+            // Act
+            var result = ToStringArray(source.Split((byte)',', StringSplitOptions.TrimEntries));
+
+            // Assert
+            Assert.Equal(new[] { "" }, result);
+        }
+
+        /// <summary>
+        /// Split(byte) - 空白のみのソースに TrimEntries と RemoveEmptyEntries を指定した場合、何も生成しない (境界値)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndByteSeparator_WhitespaceOnlySourceWithTrimEntriesAndRemoveEmptyEntries_ReturnsNoEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("   "));
+
+            // Act
+            var result = ToStringArray(source.Split((byte)',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        /// <summary>
+        /// Split(byte) - 単一文字のソースに区切りバイトが存在しない場合、その文字を単一エントリとして返す (境界値)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndByteSeparator_SingleCharacterSourceWithoutSeparator_ReturnsSingleEntry()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a"));
+
+            // Act
+            var result = ToStringArray(source.Split((byte)','));
+
+            // Assert
+            Assert.Equal(new[] { "a" }, result);
+        }
+
+        /// <summary>
+        /// Split(byte) - 列挙子を二回列挙しても同じ結果が得られる
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndByteSeparator_EnumerateTwice_ReturnsSameSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b,c"));
+            var split = source.Split((byte)',');
+
+            // Act
+            var first = ToStringArray(split);
+            var second = ToStringArray(split);
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, first);
+            Assert.Equal(first, second);
         }
 
         #endregion
 
-        #region Split_Utf8StringSequence_CharSeparator テスト
+        #region Utf8StringCharSplitEnumerable Split(in this Utf8StringSequence source, char separator, StringSplitOptions options = StringSplitOptions.None)
 
         /// <summary>
-        /// Split (char separator) - 空の文字列を指定した場合
+        /// Split(char) - 区切り文字が存在する場合、区切られたサブ文字列を返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_EmptyString_ReturnsEmptyEnumerator()
+        public void Split_Utf8StringSequenceAndCharSeparator_SeparatorPresent_ReturnsSubstrings()
         {
             // Arrange
-            var sequence = new Utf8StringSequence(Array.Empty<byte>());
-            char separator = ',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(','));
 
             // Assert
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (char separator) - 区切り文字のない文字列を指定した場合
+        /// Split(char) - 区切り文字が一つも存在しない場合、ソース全体を単一エントリとして返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_NoSeparator_ReturnsSingleElement()
+        public void Split_Utf8StringSequenceAndCharSeparator_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello");
-            var sequence = new Utf8StringSequence(input);
-            char separator = ',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "abc" }, result);
         }
 
         /// <summary>
-        /// Split (char separator) - 単一の区切り文字を含む文字列を指定した場合
+        /// Split(char) - 区切り文字が連続する場合、間に空エントリを返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_SingleSeparator_ReturnsTwoElements()
+        public void Split_Utf8StringSequenceAndCharSeparator_ConsecutiveSeparators_ReturnsEmptyEntryBetween()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello,world");
-            var sequence = new Utf8StringSequence(input);
-            char separator = ',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,,b"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("world", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "", "b" }, result);
         }
 
         /// <summary>
-        /// Split (char separator) - 複数の区切り文字を含む文字列を指定した場合
+        /// Split(char) - ソースの先頭と末尾が区切り文字の場合、両側に空エントリを返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_MultipleSeparators_ReturnsMultipleElements()
+        public void Split_Utf8StringSequenceAndCharSeparator_LeadingAndTrailingSeparators_ReturnsEmptyEntriesOnBothSides()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("a,b,c,d,e");
-            var sequence = new Utf8StringSequence(input);
-            char separator = ',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(",a,"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("a", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("b", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("c", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("d", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("e", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "", "a", "" }, result);
         }
 
         /// <summary>
-        /// Split (char separator) - 空エントリを削除する場合
+        /// Split(char) - RemoveEmptyEntries を指定した場合、空エントリを除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_RemoveEmptyEntries()
+        public void Split_Utf8StringSequenceAndCharSeparator_RemoveEmptyEntriesWithConsecutiveSeparators_ReturnsNonEmptyEntriesOnly()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("x,,y,,,z");
-            var sequence = new Utf8StringSequence(input);
-            char separator = ',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(",a,,b,"));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split(',', StringSplitOptions.RemoveEmptyEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("x", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("y", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("z", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (char separator) - トリム機能を適用する場合
+        /// Split(char) - TrimEntries を指定した場合、各エントリの前後の空白を除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_TrimEntries()
+        public void Split_Utf8StringSequenceAndCharSeparator_TrimEntriesWithWhitespaceAroundEntries_ReturnsTrimmedEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("  foo  ,  bar  ");
-            var sequence = new Utf8StringSequence(input);
-            char separator = ',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" a , b "));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.TrimEntries);
+            var result = ToStringArray(source.Split(',', StringSplitOptions.TrimEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("foo", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("bar", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (char separator) - 境界値：単一文字
+        /// Split(char) - TrimEntries と RemoveEmptyEntries を同時に指定した場合、空白のみのエントリを除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_SingleCharacter_ReturnsSingleElement()
+        public void Split_Utf8StringSequenceAndCharSeparator_TrimEntriesAndRemoveEmptyEntriesWithWhitespaceOnlyEntry_ReturnsNonEmptyEntriesOnly()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("z");
-            var sequence = new Utf8StringSequence(input);
-            char separator = ',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" a ,   , b "));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("z", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (char separator) - 境界値：単一の区切り文字のみ（空エントリ削除）
+        /// Split(char) - UTF-8 でマルチバイトにエンコードされる区切り文字を指定した場合、正しく分割する
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_OnlySeparator_RemoveEmptyEntries_ReturnsEmpty()
+        public void Split_Utf8StringSequenceAndCharSeparator_MultiByteCharSeparator_ReturnsSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes(",");
-            var sequence = new Utf8StringSequence(input);
-            char separator = ',';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("aあb"));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split('あ'));
 
             // Assert
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (char separator) - 多バイト文字（日本語）の区切り文字を指定した場合
+        /// Split(char) - フルワードの区切り文字を指定した場合、正しく分割する
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_CharSeparator_MultiByteCharacterSeparator()
+        public void Split_Utf8StringSequenceAndCharSeparator_FullWidthCharSeparator_ReturnsSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("あいう・えおか・きくけこ");
-            var sequence = new Utf8StringSequence(input);
-            char separator = '・';
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a，b"));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split('，'));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("あいう", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("えおか", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("きくけこ", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
-        }
-
-        #endregion
-
-        #region Split_Utf8StringSequence_RuneSeparator テスト
-
-        /// <summary>
-        /// Split (Rune separator) - 空の文字列を指定した場合
-        /// </summary>
-        [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_EmptyString_ReturnsEmptyEnumerator()
-        {
-            // Arrange
-            var sequence = new Utf8StringSequence(Array.Empty<byte>());
-            Rune separator = new Rune(',');
-
-            // Act
-            var enumerator = sequence.Split(separator);
-
-            // Assert
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (Rune separator) - 区切り文字のない文字列を指定した場合
+        /// Split(char) - 複数セグメントからなるシーケンスを分割した場合、全セグメントを跨いで分割する
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_NoSeparator_ReturnsSingleElement()
+        public void Split_Utf8StringSequenceAndCharSeparator_MultiSegmentSequence_ReturnsSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello");
-            var sequence = new Utf8StringSequence(input);
-            Rune separator = new Rune(',');
+            var first = new Utf8StringSequenceSegment(new Utf8StringMemory(Encoding.UTF8.GetBytes("a,")));
+            var second = first.Append(Encoding.UTF8.GetBytes("b,c"));
+            var source = new Utf8StringSequence(first, 0, second, second.Memory.Length);
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b", "c" }, result);
         }
 
         /// <summary>
-        /// Split (Rune separator) - 単一の区切り文字を含む文字列を指定した場合
+        /// Split(char) - 空のシーケンスを指定した場合、何も生成しない (境界値)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_SingleSeparator_ReturnsTwoElements()
+        public void Split_Utf8StringSequenceAndCharSeparator_EmptySequence_ReturnsNoEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello,world");
-            var sequence = new Utf8StringSequence(input);
-            Rune separator = new Rune(',');
+            var source = new Utf8StringSequence(Array.Empty<byte>());
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("world", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Empty(result);
         }
 
         /// <summary>
-        /// Split (Rune separator) - 複数の区切り文字を含む文字列を指定した場合
+        /// Split(char) - ソースが区切り文字のみの場合、空エントリを二つ返す (境界値)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_MultipleSeparators_ReturnsMultipleElements()
+        public void Split_Utf8StringSequenceAndCharSeparator_SourceIsSeparatorOnly_ReturnsTwoEmptyEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("1,2,3,4,5");
-            var sequence = new Utf8StringSequence(input);
-            Rune separator = new Rune(',');
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(","));
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(','));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("1", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("2", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("3", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("4", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("5", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "", "" }, result);
         }
 
         /// <summary>
-        /// Split (Rune separator) - 空エントリを削除する場合
+        /// Split(char) - 空白のみのソースに TrimEntries と RemoveEmptyEntries を指定した場合、何も生成しない (境界値)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_RemoveEmptyEntries()
+        public void Split_Utf8StringSequenceAndCharSeparator_WhitespaceOnlySourceWithTrimEntriesAndRemoveEmptyEntries_ReturnsNoEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("m,,n,,,o");
-            var sequence = new Utf8StringSequence(input);
-            Rune separator = new Rune(',');
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("   "));
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("m", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("n", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("o", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Empty(result);
         }
 
         /// <summary>
-        /// Split (Rune separator) - トリム機能を適用する場合
+        /// Split(char) - 単独サロゲートを区切り文字として指定した場合、列挙時に EncoderFallbackException がスローされる (異常系)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_TrimEntries()
+        public void Split_Utf8StringSequenceAndCharSeparator_UnpairedSurrogateSeparator_ThrowsEncoderFallbackExceptionOnEnumeration()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("  aaa  ,  bbb  ");
-            var sequence = new Utf8StringSequence(input);
-            Rune separator = new Rune(',');
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b"));
 
-            // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.TrimEntries);
-
-            // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("aaa", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("bbb", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            // Act & Assert
+            Assert.Throws<EncoderFallbackException>(() => ToStringArray(source.Split('\uD800')));
         }
 
         /// <summary>
-        /// Split (Rune separator) - 境界値：単一文字
+        /// Split(char) - 列挙子を二回列挙しても同じ結果が得られる
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_SingleCharacter_ReturnsSingleElement()
+        public void Split_Utf8StringSequenceAndCharSeparator_EnumerateTwice_ReturnsSameSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("k");
-            var sequence = new Utf8StringSequence(input);
-            Rune separator = new Rune(',');
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b,c"));
+            var split = source.Split(',');
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var first = ToStringArray(split);
+            var second = ToStringArray(split);
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("k", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
-        }
-
-        /// <summary>
-        /// Split (Rune separator) - 境界値：単一の区切り文字のみ（空エントリ削除）
-        /// </summary>
-        [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_OnlySeparator_RemoveEmptyEntries_ReturnsEmpty()
-        {
-            // Arrange
-            var input = Encoding.UTF8.GetBytes(",");
-            var sequence = new Utf8StringSequence(input);
-            Rune separator = new Rune(',');
-
-            // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
-
-            // Assert
-            Assert.False(enumerator.MoveNext());
-        }
-
-        /// <summary>
-        /// Split (Rune separator) - 多バイト文字（絵文字）の区切り文字を指定した場合
-        /// </summary>
-        [Fact]
-        public void Split_Utf8StringSequence_RuneSeparator_EmptySeparator()
-        {
-            // Arrange
-            var input = Encoding.UTF8.GetBytes("first|second|third");
-            var sequence = new Utf8StringSequence(input);
-            Rune separator = new Rune('|');
-
-            // Act
-            var enumerator = sequence.Split(separator);
-
-            // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("first", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("second", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("third", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b", "c" }, first);
+            Assert.Equal(first, second);
         }
 
         #endregion
 
-        #region Utf8StringStringSplitEnumerator Split(this Utf8StringSequence source, Utf8StringMemory separator, StringSplitOptions options = StringSplitOptions.None)
+        #region Utf8StringRuneSplitEnumerable Split(in this Utf8StringSequence source, Rune separator, StringSplitOptions options = StringSplitOptions.None)
 
         /// <summary>
-        /// Split (String separator) - 空の文字列を指定した場合
+        /// Split(Rune) - 区切り Rune が存在する場合、区切られたサブ文字列を返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_EmptyString_ReturnsEmptyEnumerator()
+        public void Split_Utf8StringSequenceAndRuneSeparator_SeparatorPresent_ReturnsSubstrings()
         {
             // Arrange
-            var sequence = new Utf8StringSequence(Array.Empty<byte>());
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes(".,"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b"));
+            var separator = new Rune(',');
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(separator));
 
             // Assert
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (String separator) - 区切り文字のない文字列を指定した場合
+        /// Split(Rune) - 区切り Rune が一つも存在しない場合、ソース全体を単一エントリとして返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_NoSeparator_ReturnsSingleElement()
+        public void Split_Utf8StringSequenceAndRuneSeparator_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello");
-            var sequence = new Utf8StringSequence(input);
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes(".,"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var separator = new Rune(',');
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(separator));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "abc" }, result);
         }
 
         /// <summary>
-        /// Split (String separator) - 単一の区切り文字を含む文字列を指定した場合
+        /// Split(Rune) - 区切り Rune が連続する場合、間に空エントリを返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_SingleSeparator_ReturnsTwoElements()
+        public void Split_Utf8StringSequenceAndRuneSeparator_ConsecutiveSeparators_ReturnsEmptyEntryBetween()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("hello.,world");
-            var sequence = new Utf8StringSequence(input);
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes(".,"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,,b"));
+            var separator = new Rune(',');
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(separator));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("hello", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("world", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "", "b" }, result);
         }
 
         /// <summary>
-        /// Split (String separator) - 複数の区切り文字を含む文字列を指定した場合
+        /// Split(Rune) - RemoveEmptyEntries を指定した場合、空エントリを除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_MultipleSeparators_ReturnsMultipleElements()
+        public void Split_Utf8StringSequenceAndRuneSeparator_RemoveEmptyEntriesWithConsecutiveSeparators_ReturnsNonEmptyEntriesOnly()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("1.,2.,3.,4.,5");
-            var sequence = new Utf8StringSequence(input);
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes(".,"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(",a,,b,"));
+            var separator = new Rune(',');
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(separator, StringSplitOptions.RemoveEmptyEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("1", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("2", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("3", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("4", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("5", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (String separator) - 空エントリを削除する場合
+        /// Split(Rune) - TrimEntries を指定した場合、各エントリの前後の空白を除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_RemoveEmptyEntries()
+        public void Split_Utf8StringSequenceAndRuneSeparator_TrimEntriesWithWhitespaceAroundEntries_ReturnsTrimmedEntries()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("m.,n.,o");
-            var sequence = new Utf8StringSequence(input);
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes(".,"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" a , b "));
+            var separator = new Rune(',');
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split(separator, StringSplitOptions.TrimEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("m", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("n", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("o", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (String separator) - トリム機能を適用する場合
+        /// Split(Rune) - TrimEntries と RemoveEmptyEntries を同時に指定した場合、空白のみのエントリを除いて返す
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_TrimEntries()
+        public void Split_Utf8StringSequenceAndRuneSeparator_TrimEntriesAndRemoveEmptyEntriesWithWhitespaceOnlyEntry_ReturnsNonEmptyEntriesOnly()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("  aaa  .,  bbb  ");
-            var sequence = new Utf8StringSequence(input);
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes(".,"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" a ,   , b "));
+            var separator = new Rune(',');
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.TrimEntries);
+            var result = ToStringArray(source.Split(separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("aaa", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("bbb", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (String separator) - 境界値：単一文字
+        /// Split(Rune) - UTF-8 で 3 バイトにエンコードされる区切り Rune を指定した場合、正しく分割する
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_SingleCharacter_ReturnsSingleElement()
+        public void Split_Utf8StringSequenceAndRuneSeparator_ThreeByteRuneSeparator_ReturnsSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("k");
-            var sequence = new Utf8StringSequence(input);
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes(".,"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("aあb"));
+            var separator = new Rune('あ');
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(separator));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("k", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (String separator) - 境界値：単一の区切り文字のみ（空エントリ削除）
+        /// Split(Rune) - サロゲートペアを要する非 BMP の区切り Rune を指定した場合、正しく分割する
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_OnlySeparator_RemoveEmptyEntries_ReturnsEmpty()
+        public void Split_Utf8StringSequenceAndRuneSeparator_NonBmpRuneSeparator_ReturnsSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes(".,");
-            var sequence = new Utf8StringSequence(input);
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes(".,"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a\U0001F600b"));
+            var separator = new Rune(0x1F600);
 
             // Act
-            var enumerator = sequence.Split(separator, StringSplitOptions.RemoveEmptyEntries);
+            var result = ToStringArray(source.Split(separator));
 
             // Assert
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
         }
 
         /// <summary>
-        /// Split (String separator) - 多バイト文字（絵文字）の区切り文字を指定した場合
+        /// Split(Rune) - Unicode の最大コードポイントを区切り Rune として指定した場合、正しく分割する (境界値)
         /// </summary>
         [Fact]
-        public void Split_Utf8StringSequence_StringSeparator_EmptySeparator()
+        public void Split_Utf8StringSequenceAndRuneSeparator_MaximumUnicodeRuneSeparator_ReturnsSubstrings()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes("first😄second😄third");
-            var sequence = new Utf8StringSequence(input);
-            Utf8StringMemory separator = new Utf8StringMemory(Encoding.UTF8.GetBytes("😄"));
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a\uDBFF\uDFFFb"));
+            var separator = new Rune(0x10FFFF);
 
             // Act
-            var enumerator = sequence.Split(separator);
+            var result = ToStringArray(source.Split(separator));
 
             // Assert
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("first", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("second", enumerator.Current.ToString());
-            Assert.True(enumerator.MoveNext());
-            Assert.Equal("third", enumerator.Current.ToString());
-            Assert.False(enumerator.MoveNext());
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// Split(Rune) - 複数セグメントからなるシーケンスを分割した場合、全セグメントを跨いで分割する
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndRuneSeparator_MultiSegmentSequence_ReturnsSubstrings()
+        {
+            // Arrange
+            var first = new Utf8StringSequenceSegment(new Utf8StringMemory(Encoding.UTF8.GetBytes("a,")));
+            var second = first.Append(Encoding.UTF8.GetBytes("b,c"));
+            var source = new Utf8StringSequence(first, 0, second, second.Memory.Length);
+            var separator = new Rune(',');
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// Split(Rune) - 空のシーケンスを指定した場合、何も生成しない (境界値)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndRuneSeparator_EmptySequence_ReturnsNoEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Array.Empty<byte>());
+            var separator = new Rune(',');
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        /// <summary>
+        /// Split(Rune) - ソースが区切り Rune のみの場合、空エントリを二つ返す (境界値)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndRuneSeparator_SourceIsSeparatorOnly_ReturnsTwoEmptyEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(","));
+            var separator = new Rune(',');
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "", "" }, result);
+        }
+
+        /// <summary>
+        /// Split(Rune) - 空白のみのソースに TrimEntries と RemoveEmptyEntries を指定した場合、何も生成しない (境界値)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndRuneSeparator_WhitespaceOnlySourceWithTrimEntriesAndRemoveEmptyEntries_ReturnsNoEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("   "));
+            var separator = new Rune(',');
+
+            // Act
+            var result = ToStringArray(source.Split(separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        /// <summary>
+        /// Split(Rune) - 列挙子を二回列挙しても同じ結果が得られる
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndRuneSeparator_EnumerateTwice_ReturnsSameSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b,c"));
+            var split = source.Split(new Rune(','));
+
+            // Act
+            var first = ToStringArray(split);
+            var second = ToStringArray(split);
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, first);
+            Assert.Equal(first, second);
         }
 
         #endregion
 
+        #region Utf8StringStringSplitEnumerable Split(in this Utf8StringSequence source, Utf8StringMemory separator, StringSplitOptions options = StringSplitOptions.None)
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - 区切り文字列が存在する場合、区切られたサブ文字列を返す
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_SeparatorPresent_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("aXXb"));
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - 区切り文字列が一つも存在しない場合、ソース全体を単一エントリとして返す
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "abc" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - 区切り文字列が連続する場合、間に空エントリを返す
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_ConsecutiveSeparators_ReturnsEmptyEntryBetween()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("aXXXXb"));
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "a", "", "b" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - ソースの先頭と末尾が区切り文字列の場合、両側に空エントリを返す
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_LeadingAndTrailingSeparators_ReturnsEmptyEntriesOnBothSides()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("XXaXX"));
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "", "a", "" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - RemoveEmptyEntries を指定した場合、空エントリを除いて返す
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_RemoveEmptyEntriesWithConsecutiveSeparators_ReturnsNonEmptyEntriesOnly()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("aXXXXb"));
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator, StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - TrimEntries を指定した場合、各エントリの前後の空白を除いて返す
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_TrimEntriesWithWhitespaceAroundEntries_ReturnsTrimmedEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" aXX b "));
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator, StringSplitOptions.TrimEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - TrimEntries と RemoveEmptyEntries を同時に指定した場合、空白のみのエントリを除いて返す
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_TrimEntriesAndRemoveEmptyEntriesWithWhitespaceOnlyEntry_ReturnsNonEmptyEntriesOnly()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" aXX  XX b "));
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - UTF-8 でマルチバイトにエンコードされる区切り文字列を指定した場合、正しく分割する
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_MultiByteSeparator_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a日b"));
+            var separator = ToUtf8StringMemory("日");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - 複数セグメントからなるシーケンスを分割した場合、全セグメントを跨いで分割する
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_MultiSegmentSequence_ReturnsSubstrings()
+        {
+            // Arrange
+            var first = new Utf8StringSequenceSegment(new Utf8StringMemory(Encoding.UTF8.GetBytes("aXX")));
+            var second = first.Append(Encoding.UTF8.GetBytes("bXXc"));
+            var source = new Utf8StringSequence(first, 0, second, second.Memory.Length);
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - 区切り文字列がセグメント境界を跨ぐ場合、正しく分割する
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_SeparatorSpanningSegmentBoundary_ReturnsSubstrings()
+        {
+            // Arrange
+            var first = new Utf8StringSequenceSegment(new Utf8StringMemory(Encoding.UTF8.GetBytes("abX")));
+            var second = first.Append(Encoding.UTF8.GetBytes("Xcd"));
+            var source = new Utf8StringSequence(first, 0, second, second.Memory.Length);
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "ab", "cd" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - 空のシーケンスを指定した場合、何も生成しない (境界値)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_EmptySequence_ReturnsNoEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Array.Empty<byte>());
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - ソースが区切り文字列のみの場合、空エントリを二つ返す (境界値)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_SourceIsSeparatorOnly_ReturnsTwoEmptyEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("XX"));
+            var separator = ToUtf8StringMemory("XX");
+
+            // Act
+            var result = ToStringArray(source.Split(separator));
+
+            // Assert
+            Assert.Equal(new[] { "", "" }, result);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - 空の区切り文字列を指定した場合、ArgumentException がスローされる (異常系)
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_EmptySeparator_ThrowsArgumentException()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("aXXb"));
+            var separator = ToUtf8StringMemory(string.Empty);
+
+            // Act & Assert
+            var exception = Assert.Throws<ArgumentException>(() => source.Split(separator));
+            Assert.Equal("separator", exception.ParamName);
+        }
+
+        /// <summary>
+        /// Split(Utf8StringMemory) - 列挙子を二回列挙しても同じ結果が得られる
+        /// </summary>
+        [Fact]
+        public void Split_Utf8StringSequenceAndUtf8StringMemorySeparator_EnumerateTwice_ReturnsSameSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("aXXbXXc"));
+            var split = source.Split(ToUtf8StringMemory("XX"));
+
+            // Act
+            var first = ToStringArray(split);
+            var second = ToStringArray(split);
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, first);
+            Assert.Equal(first, second);
+        }
+
+        #endregion
+
+        /// <summary>
+        /// 列挙結果を文字列配列として materialize するヘルパー
+        /// </summary>
+        private static string[] ToStringArray(IEnumerable<Utf8StringSequence> source)
+        {
+            var result = new List<string>();
+            foreach (var item in source)
+            {
+                result.Add(item.ToString());
+            }
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// 文字列を UTF-8 エンコードして <see cref="Utf8StringMemory"/> を作成するヘルパー
+        /// </summary>
+        private static Utf8StringMemory ToUtf8StringMemory(string value)
+        {
+            return new Utf8StringMemory(Encoding.UTF8.GetBytes(value));
+        }
     }
 }

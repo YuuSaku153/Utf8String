@@ -30,15 +30,17 @@ namespace YuuSaku.Text
         /// Gets a comparer that performs ordinal (binary) comparison of UTF-8 strings.<br/>
         /// UTF-8 文字列の順序 (バイナリ) 比較を実行する比較子を取得します。
         /// </summary>
+        /// <remarks>
+        /// This comparer holds no internal state and can be shared freely. Most of the other comparers returned by this
+        /// class keep an internal cache and must not be shared (see their remarks).<br/>
+        /// この比較子は内部状態を持たないため、自由に共有できます。このクラスが返す他の多くの比較子は内部キャッシュを保持するため
+        /// 共有しないでください（それぞれの remarks を参照）。
+        /// </remarks>
         public static Utf8StringComparer Ordinal
         {
             get
             {
-                if (field is null)
-                {
-                    field = new Utf8StringComparerOrdinal();
-                }
-                return field;
+                return new Utf8StringComparerOrdinal();
             }
         }
 
@@ -46,15 +48,19 @@ namespace YuuSaku.Text
         /// Gets a comparer that performs ordinal comparison of UTF-8 strings ignoring case.<br/>
         /// 大文字小文字を無視して UTF-8 文字列の順序比較を実行する比較子を取得します。
         /// </summary>
+        /// <remarks>
+        /// The returned comparer keeps an internal cache of the most recently compared UTF-8 bytes and sort keys. That
+        /// cache is mutable, is not thread-safe and is shared by every collection using the same instance, so create a
+        /// separate comparer for each collection and never share one instance between collections or threads.<br/>
+        /// 返される比較子は、直近に比較した UTF-8 バイト列とソートキーを内部キャッシュとして保持します。このキャッシュは可変で
+        /// スレッドセーフでもなく、同じインスタンスを使うすべてのコレクションで共有されます。コレクションごとに別々の比較子を
+        /// 作成し、一つのインスタンスをコレクション間やスレッド間で共有しないでください。
+        /// </remarks>
         public static Utf8StringComparer OrdinalIgnoreCase
         {
             get
             {
-                if (field is null)
-                {
-                    field = new Utf8StringComparerInfo(StringComparison.OrdinalIgnoreCase);
-                }
-                return field;
+                return new Utf8StringComparerOrdinalIgnoreCase();
             }
         }
 
@@ -62,15 +68,19 @@ namespace YuuSaku.Text
         /// Gets a comparer that performs culture-independent comparison of UTF-8 strings ignoring case.<br/>
         /// 大文字小文字を無視して、カルチャに依存しない UTF-8 文字列比較を実行する比較子を取得します。
         /// </summary>
+        /// <remarks>
+        /// The returned comparer keeps an internal cache of the most recently compared UTF-8 bytes and sort keys. That
+        /// cache is mutable, is not thread-safe and is shared by every collection using the same instance, so create a
+        /// separate comparer for each collection and never share one instance between collections or threads.<br/>
+        /// 返される比較子は、直近に比較した UTF-8 バイト列とソートキーを内部キャッシュとして保持します。このキャッシュは可変で
+        /// スレッドセーフでもなく、同じインスタンスを使うすべてのコレクションで共有されます。コレクションごとに別々の比較子を
+        /// 作成し、一つのインスタンスをコレクション間やスレッド間で共有しないでください。
+        /// </remarks>
         public static Utf8StringComparer InvariantCultureIgnoreCase
         {
             get
             {
-                if (field is null)
-                {
-                    field = new Utf8StringComparerInfo(StringComparison.InvariantCultureIgnoreCase);
-                }
-                return field;
+                return new Utf8StringComparerInfo(StringComparison.InvariantCultureIgnoreCase);
             }
         }
 
@@ -78,15 +88,19 @@ namespace YuuSaku.Text
         /// Gets a comparer that performs culture-independent comparison of UTF-8 strings.<br/>
         /// カルチャに依存しない UTF-8 文字列比較を実行する比較子を取得します。
         /// </summary>
+        /// <remarks>
+        /// The returned comparer keeps an internal cache of the most recently compared UTF-8 bytes and sort keys. That
+        /// cache is mutable, is not thread-safe and is shared by every collection using the same instance, so create a
+        /// separate comparer for each collection and never share one instance between collections or threads.<br/>
+        /// 返される比較子は、直近に比較した UTF-8 バイト列とソートキーを内部キャッシュとして保持します。このキャッシュは可変で
+        /// スレッドセーフでもなく、同じインスタンスを使うすべてのコレクションで共有されます。コレクションごとに別々の比較子を
+        /// 作成し、一つのインスタンスをコレクション間やスレッド間で共有しないでください。
+        /// </remarks>
         public static Utf8StringComparer InvariantCulture
         {
             get
             {
-                if (field is null)
-                {
-                    field = new Utf8StringComparerInfo(StringComparison.InvariantCulture);
-                }
-                return field;
+                return new Utf8StringComparerInfo(StringComparison.InvariantCulture);
             }
         }
 
@@ -94,15 +108,19 @@ namespace YuuSaku.Text
         /// Gets a comparer that performs comparison of UTF-8 strings using the current culture ignoring case.<br/>
         /// 現在のカルチャを使用して大文字小文字を無視して UTF-8 文字列比較を実行する比較子を取得します。
         /// </summary>
+        /// <remarks>
+        /// The returned comparer keeps an internal cache of the most recently compared UTF-8 bytes and sort keys. That
+        /// cache is mutable, is not thread-safe and is shared by every collection using the same instance, so create a
+        /// separate comparer for each collection and never share one instance between collections or threads.<br/>
+        /// 返される比較子は、直近に比較した UTF-8 バイト列とソートキーを内部キャッシュとして保持します。このキャッシュは可変で
+        /// スレッドセーフでもなく、同じインスタンスを使うすべてのコレクションで共有されます。コレクションごとに別々の比較子を
+        /// 作成し、一つのインスタンスをコレクション間やスレッド間で共有しないでください。
+        /// </remarks>
         public static Utf8StringComparer CurrentCultureIgnoreCase
         {
             get
             {
-                if (field is null)
-                {
-                    field = new Utf8StringComparerInfo(StringComparison.CurrentCultureIgnoreCase);
-                }
-                return field;
+                return new Utf8StringComparerInfo(StringComparison.CurrentCultureIgnoreCase);
             }
         }
 
@@ -110,15 +128,19 @@ namespace YuuSaku.Text
         /// Gets a comparer that performs comparison of UTF-8 strings using the current culture.<br/>
         /// 現在のカルチャを使用して UTF-8 文字列比較を実行する比較子を取得します。
         /// </summary>
+        /// <remarks>
+        /// The returned comparer keeps an internal cache of the most recently compared UTF-8 bytes and sort keys. That
+        /// cache is mutable, is not thread-safe and is shared by every collection using the same instance, so create a
+        /// separate comparer for each collection and never share one instance between collections or threads.<br/>
+        /// 返される比較子は、直近に比較した UTF-8 バイト列とソートキーを内部キャッシュとして保持します。このキャッシュは可変で
+        /// スレッドセーフでもなく、同じインスタンスを使うすべてのコレクションで共有されます。コレクションごとに別々の比較子を
+        /// 作成し、一つのインスタンスをコレクション間やスレッド間で共有しないでください。
+        /// </remarks>
         public static Utf8StringComparer CurrentCulture
         {
             get
             {
-                if (field is null)
-                {
-                    field = new Utf8StringComparerInfo(StringComparison.CurrentCulture);
-                }
-                return field;
+                return new Utf8StringComparerInfo(StringComparison.CurrentCulture);
             }
         }
 
@@ -132,8 +154,26 @@ namespace YuuSaku.Text
         /// 比較中に適用する <see cref="System.Globalization.CompareOptions"/>。</param>
         /// <returns>A new <see cref="Utf8StringComparer"/> instance with the specified options.<br/>
         /// 指定されたオプションを持つ新しい <see cref="Utf8StringComparer"/> インスタンス。</returns>
+        /// <remarks>
+        /// Unless <paramref name="options"/> is <see cref="System.Globalization.CompareOptions.Ordinal"/> the returned
+        /// comparer keeps an internal cache of the most recently compared UTF-8 bytes and sort keys. That cache is
+        /// mutable, is not thread-safe and is shared by every collection using the same instance, so create a separate
+        /// comparer for each collection and never share one instance between collections or threads.<br/>
+        /// <paramref name="options"/> が <see cref="System.Globalization.CompareOptions.Ordinal"/> でない場合、返される
+        /// 比較子は直近に比較した UTF-8 バイト列とソートキーを内部キャッシュとして保持します。このキャッシュは可変で
+        /// スレッドセーフでもなく、同じインスタンスを使うすべてのコレクションで共有されます。コレクションごとに別々の
+        /// 比較子を作成し、一つのインスタンスをコレクション間やスレッド間で共有しないでください。
+        /// </remarks>
         public static Utf8StringComparer Create(CompareInfo compareInfo, CompareOptions options)
         {
+            if (options == CompareOptions.Ordinal)
+            {
+                return new Utf8StringComparerOrdinal();
+            }
+            if (options == CompareOptions.OrdinalIgnoreCase)
+            {
+                return new Utf8StringComparerOrdinalIgnoreCase();
+            }
             return new Utf8StringComparerInfo(compareInfo, options);
         }
 
@@ -147,6 +187,14 @@ namespace YuuSaku.Text
         /// 大文字小文字を無視する場合は true、区別する場合は false。</param>
         /// <returns>A new <see cref="Utf8StringComparer"/> instance with the specified options.<br/>
         /// 指定されたオプションを持つ新しい <see cref="Utf8StringComparer"/> インスタンス。</returns>
+        /// <remarks>
+        /// The returned comparer keeps an internal cache of the most recently compared UTF-8 bytes and sort keys. That
+        /// cache is mutable, is not thread-safe and is shared by every collection using the same instance, so create a
+        /// separate comparer for each collection and never share one instance between collections or threads.<br/>
+        /// 返される比較子は、直近に比較した UTF-8 バイト列とソートキーを内部キャッシュとして保持します。このキャッシュは可変で
+        /// スレッドセーフでもなく、同じインスタンスを使うすべてのコレクションで共有されます。コレクションごとに別々の比較子を
+        /// 作成し、一つのインスタンスをコレクション間やスレッド間で共有しないでください。
+        /// </remarks>
         public static Utf8StringComparer Create(CompareInfo compareInfo, bool ignoreCase)
         {
             return Create(compareInfo, ignoreCase ? CompareOptions.IgnoreCase : CompareOptions.None);
@@ -160,8 +208,26 @@ namespace YuuSaku.Text
         /// 比較ルールを指定する <see cref="StringComparison"/> 値。</param>
         /// <returns>A new <see cref="Utf8StringComparer"/> instance with the specified comparison type.<br/>
         /// 指定された比較タイプを持つ新しい <see cref="Utf8StringComparer"/> インスタンス。</returns>
+        /// <remarks>
+        /// For every <paramref name="comparisonType"/> except <see cref="System.StringComparison.Ordinal"/> the returned
+        /// comparer keeps an internal cache of the most recently compared UTF-8 bytes and sort keys. That cache is
+        /// mutable, is not thread-safe and is shared by every collection using the same instance, so create a separate
+        /// comparer for each collection and never share one instance between collections or threads.<br/>
+        /// <paramref name="comparisonType"/> が <see cref="System.StringComparison.Ordinal"/> を除く場合、返される比較子は
+        /// 直近に比較した UTF-8 バイト列とソートキーを内部キャッシュとして保持します。このキャッシュは可変でスレッドセーフでもなく、
+        /// 同じインスタンスを使うすべてのコレクションで共有されます。コレクションごとに別々の比較子を作成し、一つのインスタンスを
+        /// コレクション間やスレッド間で共有しないでください。
+        /// </remarks>
         public static Utf8StringComparer FromComparison(StringComparison comparisonType)
         {
+            if (comparisonType == StringComparison.Ordinal)
+            {
+                return new Utf8StringComparerOrdinal();
+            }
+            if (comparisonType == StringComparison.OrdinalIgnoreCase)
+            {
+                return new Utf8StringComparerOrdinalIgnoreCase();
+            }
             return new Utf8StringComparerInfo(comparisonType);
         }
 
@@ -182,6 +248,8 @@ namespace YuuSaku.Text
         /// <paramref name="x"/> と <paramref name="y"/> の型が一致しないか、サポートされていない型です。</exception>
         public int Compare(object? x, object? y)
         {
+            if (ReferenceEquals(x, y)) return 0;
+
             if (x is Utf8StringMemory x_memory && y is Utf8StringMemory y_memory)
             {
                 return Compare(x_memory, y_memory);
@@ -329,8 +397,7 @@ namespace YuuSaku.Text
         public abstract int GetHashCode(Utf8StringSpan alternate);
 
         /// <summary>
-        /// When overridden in a derived class, determines whether a <see cref="Utf8StringSpan"/> and a <see cref="Utf8StringMemory"/> are equal.
-        /// <br/>
+        /// When overridden in a derived class, determines whether a <see cref="Utf8StringSpan"/> and a <see cref="Utf8StringMemory"/> are equal.<br/>
         /// 派生クラスでオーバーライドされると、<see cref="Utf8StringSpan"/> と <see cref="Utf8StringMemory"/> が等しいかどうかを判定します。
         /// </summary>
         /// <param name="alternate">The <see cref="Utf8StringSpan"/> to compare.</param>
@@ -341,8 +408,7 @@ namespace YuuSaku.Text
         public abstract bool Equals(Utf8StringSpan alternate, Utf8StringMemory other);
 
         /// <summary>
-        /// When overridden in a derived class, determines whether a <see cref="Utf8StringSpan"/> and a <see cref="Utf8StringSequence"/> are equal.
-        /// <br/>
+        /// When overridden in a derived class, determines whether a <see cref="Utf8StringSpan"/> and a <see cref="Utf8StringSequence"/> are equal.<br/>
         /// 派生クラスでオーバーライドされると、<see cref="Utf8StringSpan"/> と <see cref="Utf8StringSequence"/> が等しいかどうかを判定します。
         /// </summary>
         /// <param name="alternate">The <see cref="Utf8StringSpan"/> to compare.</param>
@@ -353,23 +419,21 @@ namespace YuuSaku.Text
         public abstract bool Equals(Utf8StringSpan alternate, Utf8StringSequence other);
 
         /// <summary>
-        /// When overridden in a derived class, creates a <see cref="Utf8StringMemory"/>  from the specified <see cref="Utf8StringSpan"/>.
-        /// <br/>
-        /// 派生クラスでオーバーライドされると、指定された <see cref="Utf8StringSpan"/> から <see cref="Utf8StringMemory"/>  を作成します。
+        /// Creates a <see cref="Utf8StringMemory"/>  from the specified <see cref="Utf8StringSpan"/>.<br/>
+        /// 指定された <see cref="Utf8StringSpan"/> から <see cref="Utf8StringMemory"/>  を作成します。
         /// </summary>
         /// <param name="alternate">The <see cref="Utf8StringSpan"/> to convert.<br/>
         /// 変換対象の <see cref="Utf8StringSpan"/>。</param>
         /// <returns>A <see cref="Utf8StringMemory"/> containing the UTF-8 encoded data from <paramref name="alternate"/>.<br/>
         /// <paramref name="alternate"/> からの UTF-8 エンコードされたデータを含む <see cref="Utf8StringMemory"/>  。</returns>
-        public Utf8StringMemory Create(Utf8StringSpan alternate)
+        Utf8StringMemory IAlternateEqualityComparer<Utf8StringSpan, Utf8StringMemory>.Create(Utf8StringSpan alternate)
         {
             return alternate.ToArray();
         }
 
         /// <summary>
-        /// When overridden in a derived class, creates a <see cref="Utf8StringSequence"/> from the specified <see cref="Utf8StringSpan"/>.
-        /// <br/>
-        /// 派生クラスでオーバーライドされると、指定された <see cref="Utf8StringSpan"/> から <see cref="Utf8StringSequence"/> を作成します。
+        /// Creates a <see cref="Utf8StringSequence"/> from the specified <see cref="Utf8StringSpan"/>.<br/>
+        /// 指定された <see cref="Utf8StringSpan"/> から <see cref="Utf8StringSequence"/> を作成します。
         /// </summary>
         /// <param name="alternate">The <see cref="Utf8StringSpan"/> to convert.<br/>
         /// 変換対象の <see cref="Utf8StringSpan"/>。</param>
@@ -377,16 +441,15 @@ namespace YuuSaku.Text
         /// <paramref name="alternate"/> からの UTF-8 エンコードされたデータを含むバイト配列。</returns>
         Utf8StringSequence IAlternateEqualityComparer<Utf8StringSpan, Utf8StringSequence>.Create(Utf8StringSpan alternate)
         {
-            return Create(alternate);
+            return new Utf8StringSequence(alternate.ToArray());
         }
 
 
         /// <summary>
-        /// Provides a comparer that performs ordinal (binary) comparison of UTF-8 strings.
-        /// <br/>
+        /// Provides a comparer that performs ordinal (binary) comparison of UTF-8 strings.<br/>
         /// UTF-8 文字列の順序 (バイナリ) 比較を実行する比較子を提供します。
         /// </summary>
-        internal sealed class Utf8StringComparerOrdinal : Utf8StringComparer
+        private sealed class Utf8StringComparerOrdinal : Utf8StringComparer
         {
             public override int Compare(Utf8StringMemory x, Utf8StringMemory y)
             {
@@ -435,13 +498,341 @@ namespace YuuSaku.Text
         }
 
         /// <summary>
+        /// </summary>
+        private abstract class Utf8StringCachedComparer : Utf8StringComparer
+        {
+            private void UpdateCache(in Utf8StringSpan x, in Utf8StringSpan y)
+            {
+                if (x.SequenceEqual(_cachedRawX.AsSpan(0, _cachedRawLenX)))
+                {
+                    ;
+                }
+                else if (x.SequenceEqual(_cachedRawY.AsSpan(0, _cachedRawLenY)))
+                {
+                    (_cachedRawX, _cachedRawY) = (_cachedRawY, _cachedRawX);
+                    (_sortKeyBufX, _sortKeyBufY) = (_sortKeyBufY, _sortKeyBufX);
+                    (_cachedRawLenX, _cachedRawLenY) = (_cachedRawLenY, _cachedRawLenX);
+                    (_sortKeyLenX, _sortKeyLenY) = (_sortKeyLenY, _sortKeyLenX);
+                }
+                else
+                {
+                    RefreshCache(x, ref _cachedRawX, ref _cachedRawLenX, ref _sortKeyBufX, ref _sortKeyLenX);
+                }
+
+                if (!y.SequenceEqual(_cachedRawY.AsSpan(0, _cachedRawLenY)))
+                {
+                    RefreshCache(y, ref _cachedRawY, ref _cachedRawLenY, ref _sortKeyBufY, ref _sortKeyLenY);
+                }
+            }
+
+            private void UpdateCache(in Utf8StringSequence x, in Utf8StringSequence y)
+            {
+                if (x.Length > int.MaxValue || y.Length > int.MaxValue)
+                {
+                    throw new InternalBufferOverflowException();
+                }
+
+                if (x.SequenceEqual(_cachedRawX.AsSpan(0, _cachedRawLenX)))
+                {
+                    ;
+                }
+                else if (x.SequenceEqual(_cachedRawY.AsSpan(0, _cachedRawLenY)))
+                {
+                    (_cachedRawX, _cachedRawY) = (_cachedRawY, _cachedRawX);
+                    (_sortKeyBufX, _sortKeyBufY) = (_sortKeyBufY, _sortKeyBufX);
+                    (_cachedRawLenX, _cachedRawLenY) = (_cachedRawLenY, _cachedRawLenX);
+                    (_sortKeyLenX, _sortKeyLenY) = (_sortKeyLenY, _sortKeyLenX);
+                }
+                else
+                {
+                    RefreshCache(x, ref _cachedRawX, ref _cachedRawLenX, ref _sortKeyBufX, ref _sortKeyLenX);
+                }
+
+                if (!y.SequenceEqual(_cachedRawY.AsSpan(0, _cachedRawLenY)))
+                {
+                    RefreshCache(y, ref _cachedRawY, ref _cachedRawLenY, ref _sortKeyBufY, ref _sortKeyLenY);
+                }
+            }
+
+            private void UpdateCache(in Utf8StringSpan x, in Utf8StringSequence y)
+            {
+                if (y.Length > int.MaxValue)
+                {
+                    throw new InternalBufferOverflowException();
+                }
+
+                if (x.SequenceEqual(_cachedRawX.AsSpan(0, _cachedRawLenX)))
+                {
+                    ;
+                }
+                else if (x.SequenceEqual(_cachedRawY.AsSpan(0, _cachedRawLenY)))
+                {
+                    (_cachedRawX, _cachedRawY) = (_cachedRawY, _cachedRawX);
+                    (_sortKeyBufX, _sortKeyBufY) = (_sortKeyBufY, _sortKeyBufX);
+                    (_cachedRawLenX, _cachedRawLenY) = (_cachedRawLenY, _cachedRawLenX);
+                    (_sortKeyLenX, _sortKeyLenY) = (_sortKeyLenY, _sortKeyLenX);
+                }
+                else
+                {
+                    RefreshCache(x, ref _cachedRawX, ref _cachedRawLenX, ref _sortKeyBufX, ref _sortKeyLenX);
+                }
+
+                if (!y.SequenceEqual(_cachedRawY.AsSpan(0, _cachedRawLenY)))
+                {
+                    RefreshCache(y, ref _cachedRawY, ref _cachedRawLenY, ref _sortKeyBufY, ref _sortKeyLenY);
+                }
+            }
+
+            public override int Compare(Utf8StringMemory x, Utf8StringMemory y)
+            {
+                if (x.IsEmpty && y.IsEmpty) return 0;
+                if (x.IsEmpty) return -1;
+                if (y.IsEmpty) return 1;
+
+                if (x.Span.SequenceEqual(y.Span))
+                {
+                    return 0;
+                }
+
+                UpdateCache(x.Span, y.Span);
+
+                ReadOnlySpan<byte> keySpanX = _sortKeyBufX.AsSpan(0, _sortKeyLenX);
+                ReadOnlySpan<byte> keySpanY = _sortKeyBufY.AsSpan(0, _sortKeyLenY);
+
+                return keySpanX.SequenceCompareTo(keySpanY);
+            }
+
+            public override int Compare(Utf8StringSequence x, Utf8StringSequence y)
+            {
+                if (x.IsEmpty && y.IsEmpty) return 0;
+                if (x.IsEmpty) return -1;
+                if (y.IsEmpty) return 1;
+
+                if (x.SequenceEqual(y))
+                {
+                    return 0;
+                }
+
+                UpdateCache(x, y);
+
+                ReadOnlySpan<byte> keySpanX = _sortKeyBufX.AsSpan(0, _sortKeyLenX);
+                ReadOnlySpan<byte> keySpanY = _sortKeyBufY.AsSpan(0, _sortKeyLenY);
+
+                return keySpanX.SequenceCompareTo(keySpanY);
+            }
+
+            public override bool Equals(Utf8StringMemory x, Utf8StringMemory y)
+            {
+                if (x.IsEmpty && y.IsEmpty) return true;
+                if (x.IsEmpty) return false;
+                if (y.IsEmpty) return false;
+
+                if (x.Span.SequenceEqual(y.Span))
+                {
+                    return true;
+                }
+
+                UpdateCache(x.Span, y.Span);
+
+                ReadOnlySpan<byte> keySpanX = _sortKeyBufX.AsSpan(0, _sortKeyLenX);
+                ReadOnlySpan<byte> keySpanY = _sortKeyBufY.AsSpan(0, _sortKeyLenY);
+
+                return keySpanX.SequenceEqual(keySpanY);
+            }
+
+            public override bool Equals(Utf8StringSequence x, Utf8StringSequence y)
+            {
+                if (x.IsEmpty && y.IsEmpty) return true;
+                if (x.IsEmpty) return false;
+                if (y.IsEmpty) return false;
+
+                if (x.SequenceEqual(y))
+                {
+                    return true;
+                }
+
+                UpdateCache(x, y);
+
+                ReadOnlySpan<byte> keySpanX = _sortKeyBufX.AsSpan(0, _sortKeyLenX);
+                ReadOnlySpan<byte> keySpanY = _sortKeyBufY.AsSpan(0, _sortKeyLenY);
+
+                return keySpanX.SequenceEqual(keySpanY);
+            }
+
+            private void UpdateCache(in Utf8StringSequence obj)
+            {
+                if (!obj.SequenceEqual(_cachedRaw.AsSpan(0, _cachedRawLen)))
+                {
+                    RefreshCache(obj, ref _cachedRaw, ref _cachedRawLen, ref _hashCode);
+                }
+            }
+
+            private void UpdateCache(in Utf8StringSpan obj)
+            {
+                if (!obj.SequenceEqual(_cachedRaw.AsSpan(0, _cachedRawLen)))
+                {
+                    RefreshCache(obj, ref _cachedRaw, ref _cachedRawLen, ref _hashCode);
+                }
+            }
+
+            public override int GetHashCode([DisallowNull] Utf8StringMemory obj)
+            {
+                UpdateCache(obj.Span);
+                return _hashCode;
+            }
+
+            public override int GetHashCode([DisallowNull] Utf8StringSequence obj)
+            {
+                UpdateCache(obj);
+                return _hashCode;
+            }
+
+            public override int GetHashCode(Utf8StringSpan obj)
+            {
+                UpdateCache(obj);
+                return _hashCode;
+            }
+
+            public override bool Equals(Utf8StringSpan alternate, Utf8StringMemory other)
+            {
+                if (alternate.IsEmpty && other.IsEmpty) return true;
+                if (alternate.IsEmpty) return false;
+
+                UpdateCache(alternate, other.Span);
+
+                ReadOnlySpan<byte> keySpanX = _sortKeyBufX.AsSpan(0, _sortKeyLenX);
+                ReadOnlySpan<byte> keySpanY = _sortKeyBufY.AsSpan(0, _sortKeyLenY);
+
+                return keySpanX.SequenceEqual(keySpanY);
+            }
+
+            public override bool Equals(Utf8StringSpan alternate, Utf8StringSequence other)
+            {
+                if (alternate.IsEmpty && other.IsEmpty) return true;
+                if (alternate.IsEmpty) return false;
+
+                UpdateCache(alternate, other);
+
+                ReadOnlySpan<byte> keySpanX = _sortKeyBufX.AsSpan(0, _sortKeyLenX);
+                ReadOnlySpan<byte> keySpanY = _sortKeyBufY.AsSpan(0, _sortKeyLenY);
+
+                return keySpanX.SequenceEqual(keySpanY);
+            }
+
+            protected const int _emptyHashCode = 0;
+            private byte[] _cachedRaw = Array.Empty<byte>();
+            private int _cachedRawLen = 0;
+            private int _hashCode = _emptyHashCode;
+
+            protected abstract int CreateHashCode(ReadOnlySpan<byte> utf8);
+
+            private void RefreshCache(in Utf8StringSequence utf8, ref byte[] cachedRaw, ref int cachedRawLen, ref int hash)
+            {
+                if (cachedRaw.Length < checked((int)utf8.Length))
+                {
+                    cachedRaw = new byte[(int)Math.Min(utf8.Length * 2, int.MaxValue)];
+                }
+                cachedRawLen = (int)utf8.Length;
+                utf8.CopyTo(cachedRaw);
+                hash = CreateHashCode(cachedRaw.AsSpan(0, cachedRawLen));
+            }
+
+            private void RefreshCache(in Utf8StringSpan utf8, ref byte[] cachedRaw, ref int cachedRawLen, ref int hash)
+            {
+                if (cachedRaw.Length < utf8.Length)
+                {
+                    cachedRaw = new byte[(int)Math.Min((long)utf8.Length * 2, int.MaxValue)];
+                }
+                cachedRawLen = utf8.Length;
+                utf8.CopyTo(cachedRaw);
+                hash = CreateHashCode(cachedRaw.AsSpan(0, cachedRawLen));
+            }
+
+            private byte[] _cachedRawX = Array.Empty<byte>();
+            private byte[] _sortKeyBufX = Array.Empty<byte>();
+            private int _cachedRawLenX = 0;
+            private int _sortKeyLenX = 0;
+
+            private byte[] _cachedRawY = Array.Empty<byte>();
+            private byte[] _sortKeyBufY = Array.Empty<byte>();
+            private int _cachedRawLenY = 0;
+            private int _sortKeyLenY = 0;
+
+            protected abstract int CreateSortKey(ReadOnlySpan<byte> utf8, ref byte[] output);
+
+            private void RefreshCache(in Utf8StringSequence utf8, ref byte[] cachedRaw, ref int cachedRawLen, ref byte[] sortKeyBuf, ref int sortKeyLen)
+            {
+                if (cachedRaw.Length < checked((int)utf8.Length))
+                {
+                    cachedRaw = new byte[(int)Math.Min(utf8.Length * 2, int.MaxValue)];
+                }
+                cachedRawLen = (int)utf8.Length;
+                utf8.CopyTo(cachedRaw);
+                sortKeyLen = CreateSortKey(cachedRaw.AsSpan(0, cachedRawLen), ref sortKeyBuf);
+                if (sortKeyLen < 0)
+                {
+                    throw new InternalBufferOverflowException();
+                }
+            }
+
+            private void RefreshCache(in Utf8StringSpan utf8, ref byte[] cachedRaw, ref int cachedRawLen, ref byte[] sortKeyBuf, ref int sortKeyLen)
+            {
+                if (cachedRaw.Length < utf8.Length)
+                {
+                    cachedRaw = new byte[(int)Math.Min((long)utf8.Length * 2, int.MaxValue)];
+                }
+                cachedRawLen = utf8.Length;
+                utf8.CopyTo(cachedRaw);
+                sortKeyLen = CreateSortKey(cachedRaw.AsSpan(0, cachedRawLen), ref sortKeyBuf);
+                if (sortKeyLen < 0)
+                {
+                    throw new InternalBufferOverflowException();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Provides a comparer that performs comparison of UTF-8 strings using specified <see cref="System.StringComparison"/>.<br/>
+        /// 指定された <see cref="System.StringComparison"/> を使用して UTF-8 文字列比較を実行する比較子を提供します。
+        /// </summary>
+        private sealed class Utf8StringComparerOrdinalIgnoreCase : Utf8StringCachedComparer
+        {
+            protected override int CreateSortKey(ReadOnlySpan<byte> utf8, ref byte[] output)
+            {
+                if (utf8.IsEmpty)
+                    return 0;
+                int maxCharCount = Encoding.UTF8.GetMaxCharCount(utf8.Length);
+                using var charsBuffer = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
+                int charsLen = Encoding.UTF8.GetChars(utf8, charsBuffer.Span);
+                var chars = charsBuffer.Span.Slice(0, charsLen);
+                int safeEstimate = (int)Math.Min((long)charsLen * 2, int.MaxValue);
+                if (output.Length < safeEstimate)
+                {
+                    output = new byte[(int)Math.Min((long)safeEstimate + 128, int.MaxValue)];
+                }
+                return MemoryExtensions.ToUpperInvariant(chars, System.Runtime.InteropServices.MemoryMarshal.Cast<byte, char>(output.AsSpan())) << 1;
+            }
+
+            protected override int CreateHashCode(ReadOnlySpan<byte> utf8)
+            {
+                if (utf8.IsEmpty)
+                    return _emptyHashCode;
+                int maxCharCount = Encoding.UTF8.GetMaxCharCount(utf8.Length);
+                using var charsBuffer = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
+                int charsLen = Encoding.UTF8.GetChars(utf8, charsBuffer.Span);
+                var chars = charsBuffer.Span.Slice(0, charsLen);
+                return string.GetHashCode(chars, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        /// <summary>
         /// Provides a comparer that performs comparison of UTF-8 strings using specified <see cref="System.Globalization.CompareInfo"/> and <see cref="System.Globalization.CompareOptions"/>.<br/>
         /// 指定された <see cref="System.Globalization.CompareInfo"/> と <see cref="System.Globalization.CompareOptions"/> を使用して UTF-8 文字列比較を実行する比較子を提供します。
         /// </summary>
-        private sealed class Utf8StringComparerInfo : Utf8StringComparer
+        private sealed class Utf8StringComparerInfo : Utf8StringCachedComparer
         {
-            private CompareInfo _compareInfo;
-            private CompareOptions _options;
+            private readonly CompareInfo _compareInfo;
+            private readonly CompareOptions _options;
 
             public Utf8StringComparerInfo(CompareInfo compareInfo, CompareOptions options)
             {
@@ -454,60 +845,32 @@ namespace YuuSaku.Text
                 (_compareInfo, _options) = options.ToCompareInfoAndOptions();
             }
 
-            public override int Compare(Utf8StringMemory x, Utf8StringMemory y)
+            protected override int CreateSortKey(ReadOnlySpan<byte> utf8, ref byte[] output)
             {
-                return x.CompareTo(y, _compareInfo, _options);
+                if (utf8.IsEmpty)
+                    return 0;
+                int maxCharCount = Encoding.UTF8.GetMaxCharCount(utf8.Length);
+                using var charsBuffer = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
+                int charsLen = Encoding.UTF8.GetChars(utf8, charsBuffer.Span);
+                var chars = charsBuffer.Span.Slice(0, charsLen);
+                int safeEstimate = (int)Math.Min((long)charsLen * 6 + 16, int.MaxValue);
+                if (output.Length < safeEstimate)
+                {
+                    output = new byte[(int)Math.Min((long)safeEstimate + 128, int.MaxValue)];
+                }
+                return _compareInfo.GetSortKey(chars, output, _options);
             }
 
-            public override bool Equals(Utf8StringMemory x, Utf8StringMemory y)
+            protected override int CreateHashCode(ReadOnlySpan<byte> utf8)
             {
-                return x.Equals(y, _compareInfo, _options);
-            }
-
-            public override int GetHashCode([DisallowNull] Utf8StringMemory obj)
-            {
-                int maxCharCount = Encoding.UTF8.GetMaxCharCount(obj.Length);
-                using var chars = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
-                int len = Encoding.UTF8.GetChars(obj.Span, chars.Span);
-                return _compareInfo.GetHashCode(chars.Span.Slice(0, len), _options);
-            }
-
-            public override int Compare(Utf8StringSequence x, Utf8StringSequence y)
-            {
-                return x.CompareTo(y, _compareInfo, _options);
-            }
-
-            public override bool Equals(Utf8StringSequence x, Utf8StringSequence y)
-            {
-                return x.Equals(y, _compareInfo, _options);
-            }
-
-            public override int GetHashCode([DisallowNull] Utf8StringSequence obj)
-            {
-                int maxCharCount = Encoding.UTF8.GetMaxCharCount(checked((int)obj.Length));
-                using var chars = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
-                int len = Encoding.UTF8.GetChars(obj, chars.Span);
-                return _compareInfo.GetHashCode(chars.Span.Slice(0, len), _options);
-            }
-
-            public override int GetHashCode(Utf8StringSpan alternate)
-            {
-                int maxCharCount = Encoding.UTF8.GetMaxCharCount(alternate.Length);
-                using var chars = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
-                int len = Encoding.UTF8.GetChars(alternate, chars.Span);
-                return _compareInfo.GetHashCode(chars.Span.Slice(0, len), _options);
-            }
-
-            public override bool Equals(Utf8StringSpan alternate, Utf8StringMemory other)
-            {
-                return alternate.SequenceEqual(other.Span, _compareInfo, _options);
-            }
-
-            public override bool Equals(Utf8StringSpan alternate, Utf8StringSequence other)
-            {
-                return other.SequenceEqual(alternate, _compareInfo, _options);
+                if (utf8.IsEmpty)
+                    return _emptyHashCode;
+                int maxCharCount = Encoding.UTF8.GetMaxCharCount(utf8.Length);
+                using var charsBuffer = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
+                int charsLen = Encoding.UTF8.GetChars(utf8, charsBuffer.Span);
+                var chars = charsBuffer.Span.Slice(0, charsLen);
+                return _compareInfo.GetHashCode(chars, _options);
             }
         }
-
     }
 }

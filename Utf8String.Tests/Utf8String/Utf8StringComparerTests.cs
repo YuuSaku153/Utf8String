@@ -1,6 +1,4 @@
-// Copyright (c) 2026 Yuuya Sakurai
-// SPDX-License-Identifier: MIT
-// See LICENSE file in the project root for full license information.
+// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Globalization;

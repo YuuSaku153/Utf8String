@@ -9,6 +9,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace YuuSaku.Text
@@ -25,6 +26,20 @@ namespace YuuSaku.Text
         internal ReadOnlySpan<byte> BytesArray => _bytesArray;
         internal ReadOnlySpan<int> LengthOfBytesArray => _lengthOfBytesArray;
         internal SearchValues<byte> SearchBytes => _searchValues;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Utf8SearchValues"/> class with the specified values.<br/>
+        /// 指定された値を使用して、<see cref="Utf8SearchValues"/> クラスの新しいインスタンスを初期化します。
+        /// </summary>
+        /// <param name="values">The set of values to search.<br/>
+        /// 検索対象の値のセット。</param>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when any value has a length of zero or less.<br/>
+        /// 値の長さが 0 以下である場合、スローされます。</exception>
+        [SkipLocalsInit]
+        public Utf8SearchValues(IEnumerable<Utf8StringMemory> values) : this(values.ToArray())
+        {
+
+        }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8SearchValues"/> class with the specified values.<br/>

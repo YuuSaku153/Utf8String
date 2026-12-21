@@ -248,7 +248,7 @@ namespace YuuSaku.Text
         /// 32 ビット符号付き整数のハッシュコード。</returns>
         public override int GetHashCode()
         {
-            HashCode hash = new();
+            Fnv1aHash hash = new();
             hash.AddBytes(_source.Span);
             return hash.ToHashCode();
         }

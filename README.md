@@ -1,322 +1,1273 @@
-# Utf8String Library / Utf8String ライブラリ
+# Utf8String
 
-## English
+*A high-performance .NET 10 library for handling UTF-8 text directly — no UTF-16 `string` round-trip.*
+*UTF-8 をそのまま文字列として扱う、高性能な .NET 10 ライブラリ。*
 
-### Overview
-**Utf8String** is a high-performance .NET library (targeting .NET 10.0) that provides efficient UTF-8 string handling through a comprehensive set of immutable and mutable types. The library is designed for scenarios where UTF-8 encoding efficiency and memory performance are critical.
+`Utf8String` wraps `ReadOnlySpan<byte>`, `ReadOnlyMemory<byte>` and `ReadOnlySequence<byte>` as
+first-class strings that you can search, compare, trim, split and format. Because the data stays UTF-8
+end to end, hot paths that read from sockets, pipes, files or serializers avoid the encode/decode cost
+of `string`.
 
-### Core Features
+`Utf8String` は `ReadOnlySpan<byte>` / `ReadOnlyMemory<byte>` / `ReadOnlySequence<byte>` を、
+検索・比較・トリミング・分割・整形が可能な「文字列」として扱えるようにするライブラリです。
+データを一貫して UTF-8 のまま扱うため、ソケット・パイプ・ファイル・シリアライザなどから
+読み込む処理で `string` との間のエンコード/デコードのコストを避けられます。
 
-#### Primary Types
-- **`Utf8StringSpan`**: Immutable ref struct wrapping `ReadOnlySpan<byte>` for stack-allocated UTF-8 data
-- **`Utf8StringMemory`**: Immutable struct wrapping `ReadOnlyMemory<byte>` for heap-allocated UTF-8 data
-- **`Utf8StringSequence`**: Immutable struct wrapping `ReadOnlySequence<byte>` for multi-segment UTF-8 sequences
-- **`Utf8StringBuilder`**: Mutable builder for constructing UTF-8 sequences from multiple memory segments
-- **`Utf8StringCloningBuilder`**: Efficient builder for constructing UTF-8 strings by cloning and accumulating byte data with automatic memory management
-
-#### Key Capabilities
-- **String Conversion**: Convert regular strings to UTF-8 encoded representations
-- **Interpolated Strings**: Support for C# interpolated strings via `InterpolatedUtf8StringHandler`
-- **String Operations**: Comprehensive operations including:
-  - Search: `IndexOf`, `LastIndexOf`, `IndexOfAny`, `LastIndexOfAny`
-  - Comparison: `CompareTo`, `SequenceEqual`, `StartsWith`, `EndsWith`
-  - Manipulation: `Trim`, `TrimStart`, `TrimEnd`, `TrimPrefix`, `TrimSuffix`, `Replace`
-  - Utility: `Contains`, `IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Split`, `SplitAny`, `Join`
-  - Case Conversion: `AsciiToUpper`, `AsciiToLower`
-
-#### Performance Optimizations
-- Stack-allocated spans for zero-allocation scenarios
-- Efficient memory segment chaining for large sequences
+**[English](#en)** · **[日本語](#ja)**
 
 ---
 
-## 日本語
+<a id="en"></a>
 
-### 概要
-**Utf8String** は、効率的な UTF-8 文字列処理を提供する高性能な .NET ライブラリ（.NET 10.0 ターゲット）です。このライブラリは、UTF-8 エンコードの効率性とメモリパフォーマンスが重要なシナリオ向けに設計されています。
+# English
 
-### コア機能
+## Contents
 
-#### メインタイプ
-- **`Utf8StringSpan`**: `ReadOnlySpan<byte>` をラップする不変リファレンス構造体（スタック割り当て UTF-8 データ用）
-- **`Utf8StringMemory`**: `ReadOnlyMemory<byte>` をラップする不変構造体（ヒープ割り当て UTF-8 データ用）
-- **`Utf8StringSequence`**: `ReadOnlySequence<byte>` をラップする不変構造体（マルチセグメント UTF-8 シーケンス用）
-- **`Utf8StringBuilder`**: 複数のメモリセグメントから UTF-8 シーケンスを構築するためのミュータブルビルダー
-- **`Utf8StringCloningBuilder`**: バイトデータをクローンして蓄積することで効率的に UTF-8 文字列を構築するビルダー（自動メモリ管理付き）
-
-#### 主要機能
-- **文字列変換**: 通常の文字列を UTF-8 エンコードされた表現に変換
-- **補間文字列**: `InterpolatedUtf8StringHandler` を通じた C# 補間文字列のサポート
-- **文字列操作**: 包括的な操作機能：
-  - 検索：`IndexOf`, `LastIndexOf`, `IndexOfAny`, `LastIndexOfAny`
-  - 比較：`CompareTo`, `SequenceEqual`, `StartsWith`, `EndsWith`
-  - 操作：`Trim`, `TrimStart`, `TrimEnd`, `TrimPrefix`, `TrimSuffix`, `Replace`
-  - ユーティリティ：`Contains`, `IsNullOrEmpty`, `IsNullOrWhiteSpace`, `Split`, `SplitAny`, `Join`
-  - 大文字小文字変換：`AsciiToUpper`, `AsciiToLower`
-
-#### パフォーマンス最適化
-- ゼロ割り当てシナリオのためのスタック割り当て `Span`
-- 大規模シーケンス向けの効率的なメモリセグメント連鎖
+1. [Why](#1-why)
+2. [Installation](#2-installation)
+3. [Quick start](#3-quick-start)
+4. [Choosing a type](#4-choosing-a-type)
+5. [Creating values and interop](#5-creating-values-and-interop)
+6. [Operations reference](#6-operations-reference)
+7. [Formatting](#7-formatting)
+8. [Format specifiers](#8-format-specifiers)
+9. [Comparers and dictionary lookups](#9-comparers-and-dictionary-lookups)
+10. [Builders](#10-builders)
+11. [Enumerating bytes, chars and runes](#11-enumerating-bytes-chars-and-runes)
+12. [UTF-8 validation](#12-utf-8-validation)
+13. [Performance guidance](#13-performance-guidance)
+14. [Gotchas](#14-gotchas)
+15. [Repository layout](#15-repository-layout)
+16. [Building and testing](#16-building-and-testing)
+17. [License](#17-license)
 
 ---
 
-## Usage Examples / 使用例
+## 1. Why
 
-### Basic Usage / 基本的な使い方
+.NET's `string` is UTF-16. Whenever a UTF-8 byte buffer needs to be inspected you normally pay for a
+decode into `string`, and then again to encode the result back. `Utf8String` removes both steps.
 
-#### Creating UTF-8 Strings / UTF-8 文字列の作成
+| Without `Utf8String` | With `Utf8String` |
+| --- | --- |
+| `Encoding.UTF8.GetString(bytes).StartsWith("GET ")` | `span.StartsWith("GET "u8, StringComparison.Ordinal)` |
+| decode → `Substring` → re-encode | `Slice(...)` — no allocation |
+| `string` keys, allocated per dictionary lookup | `Utf8StringMemory` keys looked up with a stack `Utf8StringSpan` |
+
+Use it where you already have (or can produce) UTF-8 bytes: `System.IO.Pipelines`, `Socket` receives,
+`Stream.Read(Span<byte>)`, `Utf8JsonReader`, memory-mapped files, protocol parsers, log shippers, and
+any tight loop where `Encoding.UTF8.GetString` shows up in a profile.
+
+Skip it when you only handle a handful of strings — plain `string` is simpler and fast enough there.
+
+## 2. Installation
+
+```bash
+dotnet add package YuuSaku.Text.Utf8String
+```
+
+| | |
+| --- | --- |
+| Package | `YuuSaku.Text.Utf8String` |
+| Target framework | `net10.0` |
+| Namespace | `YuuSaku.Text` |
+| License | MIT |
+
+```csharp
+using YuuSaku.Text;
+```
+
+## 3. Quick start
 
 ```csharp
 using YuuSaku.Text;
 
-// Convert from string
-Utf8StringMemory memory =  Utf8String.Convert("Hello, World!");
+Utf8StringMemory hello = Utf8String.Convert("Hello, World!");
 
-// Create from byte array
-byte[] utf8Bytes = Encoding.UTF8.GetBytes("日本語");
-Utf8StringMemory japanese = new Utf8StringMemory(utf8Bytes);
+Console.WriteLine(hello.ToString());   // "Hello, World!"
+Console.WriteLine(hello.Length);       // 13
+Console.WriteLine(hello.IsEmpty);      // False
+
+// Search without ever creating a string
+int index = hello.IndexOf((byte)'W');                              // 7
+bool ok = hello.StartsWith("Hello"u8, StringComparison.Ordinal);   // True
+
+// Slice without allocating
+Utf8StringMemory world = hello.Slice(7, 5);                        // "World"
 ```
 
-#### Interpolated Strings / 補間文字列
+## 4. Choosing a type
+
+There are three interchangeable string values. Choose by **where the bytes live**, not by the operation
+you want — the operation set is (almost) identical on all three.
+
+| Type | Wraps | Declaration | Use it when |
+| --- | --- | --- | --- |
+| `Utf8StringSpan` | `ReadOnlySpan<byte>` | `readonly ref struct` | Stack / scratch work. Zero-allocation parsing, request-line handling, hot loops. |
+| `Utf8StringMemory` | `ReadOnlyMemory<byte>` | `readonly struct` | Heap data you need to keep: fields, collections, dictionary keys, `async` methods. |
+| `Utf8StringSequence` | `ReadOnlySequence<byte>` | `readonly struct` | Data split across segments: `PipeReader`, builder output, very large buffers. |
+
+Notes:
+
+* `Utf8StringSpan` is a **`ref struct`** — it cannot be a field, boxed, captured by a lambda or iterator,
+  or used across `await`. Use `Utf8StringMemory` instead.
+* `Utf8StringSequence.Length` is `long`; the other two are `int`.
+* `Utf8StringSequence` has no indexer and no `AsSpan()`; use `FirstSpan`, `Slice` or `ToArray()`.
+
+Conversions between them are cheap and explicit:
 
 ```csharp
-// Basic interpolated strings
-Utf8StringMemory formatted = Utf8String.Format($"Hello, {name}!");
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
 
-// With format specifiers (parsing + formatting)
-// Parse integers with thousands separator, format as hex
-var value = Utf8String.Format($" |{number,-5:int:X}| ");
+Utf8StringSpan span = text.Span;             // view, no copy
+Utf8StringSequence sequence = text.Sequence; // view, no copy
 
-// Parse hex numbers
-var hexValue = Utf8String.Format($" |{hexData,5:hex:X}| ");
-
-// Parse and format DateTime/DateTimeOffset with custom formats
-var dateStr = Utf8String.Format($" |{dateTime:DateTime:yyyy-MM-dd HH:mm:ss}| ");
-var offsetStr = Utf8String.Format($" |{offset:DateTimeOffset:ddd, MMM d, yyyy h:mm tt}| ");
+ReadOnlyMemory<byte> memory = text;          // implicit
+ReadOnlySpan<byte> raw = text.AsSpan();      // implicit
+byte[] array = text.ToArray();               // copies
 ```
 
-#### Format Specifiers / 書式指定子
+## 5. Creating values and interop
 
-`Utf8String.Format()` provides the ability to parse a string, convert it, and then apply formatting. The following prefixes can be used to parse different types with different styles:
+All three types accept the standard BCL byte containers through constructors and implicit conversions.
 
-**Number Formats**:
-- `int:` - Parse as `Int128` (`NumberStyles.Integer | NumberStyles.AllowThousands`)
-- `uint:` - Parse as `UInt128` (`NumberStyles.Integer | NumberStyles.AllowThousands`)
-- `hex:` - Parse as `Int128` in hexadecimal (`NumberStyles.HexNumber`)
-- `uhex:` - Parse as `UInt128` in hexadecimal (`NumberStyles.HexNumber`)
-
-**Floating-Point Formats**:
-- `double:` - Parse as `double` (`NumberStyles.Float | NumberStyles.AllowThousands`)
-- `decimal:` - Parse as `decimal` (`NumberStyles.Float | NumberStyles.AllowThousands`)
-
-**Date/Time Formats**:
-- `DateTime:` - Parse as `DateTime` (`DateTimeStyles.AllowWhiteSpaces`)
-- `DateTimeOffset:` - Parse as `DateTimeOffset` (`DateTimeStyles.AllowWhiteSpaces`)
-- `DateTimeL:` - Parse as `DateTime` assuming local time (`DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal`)
-- `DateTimeOffsetL:` - Parse as `DateTimeOffset` assuming local time (`DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal`)
-- `DateTimeU:` - Parse as `DateTime` assuming UTC (`DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal`)
-- `DateTimeOffsetU:` - Parse as `DateTimeOffset` assuming UTC (`DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal`)
-
-**Examples**:
+| From | → `Utf8StringSpan` | → `Utf8StringMemory` | → `Utf8StringSequence` |
+| --- | :---: | :---: | :---: |
+| `ReadOnlySpan<byte>` | implicit | — | — |
+| `Span<byte>` | implicit | — | — |
+| `ReadOnlyMemory<byte>` | implicit | implicit | implicit |
+| `Memory<byte>` | implicit | implicit | implicit |
+| `byte[]` | implicit | implicit | implicit |
+| `ReadOnlySequence<byte>` | — | — | implicit |
+| `Utf8StringMemory` | implicit | — | implicit |
+| `Utf8StringSpan` | — | via `ToMemory()` | via `new Utf8StringSequence(...)` |
 
 ```csharp
-// Number parsing and formatting
-var value0 = new Utf8StringSequence(" 254 "u8.ToArray());
-var result = Utf8String.Format($" |{value0,-5:int:X}| ");  // " |FE   |" (decimal 254 as hex)
+using System.Text;
+using YuuSaku.Text;
 
-var value1 = new Utf8StringMemory("   BC "u8.ToArray());
-result = Utf8String.Format($" |{value1,5:hex:D4}| ");  // " | 0188|" (hex BC as decimal)
+Utf8StringMemory a = Utf8String.Convert("Hello");         // from string
+Utf8StringMemory b = Encoding.UTF8.GetBytes("こんにちは"); // from byte[]
+Utf8StringMemory c = "Hello"u8.ToArray();                 // from a UTF-8 literal
 
-// Date/time parsing and formatting
-var dateValue = new Utf8StringSpan(" 2026-12-08 14:30:00 "u8);
-result = Utf8String.Format($" |{dateValue:DateTime:yyyy-MM-dd HH:mm:ss}| ");
-// " |2026-12-08 14:30:00|"
-
-var offsetValue = new Utf8StringSpan(" 2026-12-08T05:25:00.0001+01:00 "u8);
-result = Utf8String.Format($" |{offsetValue:DateTimeOffset:ddd, MMM d, yyyy h:mm tt (zzz)}| ");
-// " |Tue, Dec 8, 2026 5:25 AM (+01:00)|"
-
-// Local/UTC conversion
-result = Utf8String.Format($" |{dateValue:DateTimeL:r}| ");  // RFC1123 format (local)
-result = Utf8String.Format($" |{dateValue:DateTimeU:o}| ");  // ISO 8601 format (UTC)
+Span<byte> buffer = stackalloc byte[64];
+Utf8StringSpan stackString = new(buffer);                 // stack scratch space
+stackString = stackString.Slice(0, 5);
 ```
 
-#### Stack-Allocated UTF-8 / スタック割り当て UTF-8
+> `"literal"u8` produces `ReadOnlySpan<byte>`, which converts to `Utf8StringSpan` — **not** to
+> `Utf8StringMemory`. For a `Utf8StringMemory`, use `Utf8String.Convert("literal")` or
+> `"literal"u8.ToArray()`.
+
+## 6. Operations reference
+
+Every operation exists on all three types unless the table says otherwise.
+
+| Category | Methods | `Span` | `Memory` | `Sequence` | Result |
+| --- | --- | :---: | :---: | :---: | --- |
+| Search | `IndexOf`, `LastIndexOf` | ✅ | ✅ | ✅ | `int` |
+| Search any | `IndexOfAny`, `LastIndexOfAny` | ✅ | ✅ | ✅ | `int` |
+| Prefix any | `StartsWithAnyIndex` | ✅ | ✅ | ✅ | `int` |
+| Prefix / suffix | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
+| Contains | `Contains` | ✅ | ✅ | ✅ | `bool` |
+| Trim | `Trim`, `TrimStart`, `TrimEnd` | ✅ | ✅ | ✅ | same type |
+| Trim affix | `TrimPrefix`, `TrimSuffix` | ✅ | ✅ | ✅ | same type |
+| Split | `Split`, `SplitAny` | ❌ | ✅ | ✅ | enumerator of `Utf8StringSequence` |
+| Replace | `Replace` | ✅ | ✅ | ✅ | `Utf8StringSequence` |
+| Case | `AsciiToUpper`, `AsciiToLower` | ✅ | ✅ | ✅ | `Utf8StringMemory` |
+| Null check | `IsNullOrEmpty`, `IsNullOrWhiteSpace` | ✅ | ✅ | ✅ | `bool` |
+| Compare | `CompareOrdinal`, `CompareTo`, `Equals` | ✅ | ✅ | ✅ | `int` / `bool` |
+| Format | `TryFormat(Span<byte>, …)`, `TryFormat(Span<char>, …)` | ✅ | ✅ | ✅ | `bool` |
+
+### Search
+
+`IndexOf` / `LastIndexOf` accept `byte`, `char` or `Rune` ordinally, or another UTF-8 string value with
+an explicit `StringComparison`:
 
 ```csharp
-// Create span from memory
-Utf8StringSpan span = memory.AsSpan();
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
 
-// Direct span creation
-Span<byte> buffer = stackalloc byte[100];
-Utf8StringSpan span = new Utf8StringSpan(buffer);
+int byteIndex = text.IndexOf((byte)'W');   // 7
+int charIndex = text.IndexOf(',');         // 5
+int runeIndex = text.IndexOf('!');         // 12
+int last = text.LastIndexOf((byte)'l');    // 10
+
+int ordinal = text.IndexOf(Utf8String.Convert("World"), StringComparison.Ordinal);               // 7
+int ignoreCase = text.IndexOf(Utf8String.Convert("WORLD"), StringComparison.OrdinalIgnoreCase);   // 7
+
+bool contains = text.Contains(Utf8String.Convert("World"));   // True (ordinal)
 ```
 
-#### Multi-Segment Sequences / マルチセグメントシーケンス
+The `out int matchLength` overloads report how many bytes the match consumed — handy when a
+culture-sensitive match differs in length from the pattern:
 
 ```csharp
-// Create from multiple segments
-var sequence = new Utf8StringSequence(
-    new ReadOnlySequence<byte>(segment1),
-    new ReadOnlySequence<byte>(segment2)
-);
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
 
-// Using builder
-var builder = new Utf8StringBuilder();
-builder.Append(memory1);
-builder.Append(memory2);
-Utf8StringSequence result = builder.AsStringSequence();
+int index = text.IndexOf(Utf8String.Convert("WORLD"), out int matchLength, StringComparison.OrdinalIgnoreCase);
+// index = 7, matchLength = 5
 ```
 
-### Performance-Critical Scenarios / パフォーマンスクリティカルなシナリオ
-
-#### Zero-Allocation with Spans / ゼロ割り当てスパン
+`IndexOfAny` / `LastIndexOfAny` accept a `Utf8SearchValues` instance. Build it once and reuse it:
 
 ```csharp
-void ProcessUtf8Data(Span<byte> buffer)
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+Utf8SearchValues separators = new(',', ';', ' ');
+int position = text.IndexOfAny(separators);   // 5
+
+Utf8SearchValues words = new(Utf8String.Convert("World"), Utf8String.Convert("C#"));
+int word = text.IndexOfAny(words);            // 7
+```
+
+### Prefix and suffix
+
+```csharp
+Utf8StringMemory request = Utf8String.Convert("GET /index.html HTTP/1.1");
+
+bool isGet = request.StartsWith("GET "u8, StringComparison.Ordinal);   // True
+bool isHttp = request.EndsWith("1.1"u8, StringComparison.Ordinal);     // True
+bool firstByte = request.StartsWith((byte)'G');                        // True
+
+// Which of several prefixes matched? Returns the array index, or -1.
+int matched = request.StartsWithAnyIndex(
+	[Utf8String.Convert("GET "), Utf8String.Convert("POST ")],
+	StringComparison.Ordinal);                                        // 0
+```
+
+### Trim
+
+`Trim*` overloads accept nothing (whitespace), `char` / `Rune`, a `Utf8StringMemory` affix, a
+`Utf8SearchValues` set, or several values at once.
+
+```csharp
+Utf8StringMemory padded = Utf8String.Convert("  Hello, World!  ");
+
+Utf8StringMemory trimmed = padded.Trim();       // "Hello, World!"
+Utf8StringMemory start = padded.TrimStart();    // "Hello, World!  "
+Utf8StringMemory end = padded.TrimEnd();        // "  Hello, World!"
+
+Utf8StringMemory quoted = Utf8String.Convert("\"Hello, World!\"");
+Utf8StringMemory unquoted = quoted.Trim('"');   // "Hello, World!"
+
+// TrimPrefix / TrimSuffix remove whole strings, not character sets
+Utf8StringMemory path = Utf8String.Convert("/api/users");
+Utf8StringMemory tail = path.TrimPrefix("/api"u8.ToArray());     // "/users"
+Utf8StringMemory head = path.TrimSuffix("/users"u8.ToArray());   // "/api"
+```
+
+### Split
+
+`Split` and `SplitAny` return **enumerators**, not arrays, so splitting allocates nothing up front. Each
+item is a `Utf8StringSequence`.
+
+```csharp
+Utf8StringMemory csv = Utf8String.Convert("apple,banana,cherry");
+
+foreach (Utf8StringSequence field in csv.Split((byte)',', StringSplitOptions.RemoveEmptyEntries))
 {
-    // No heap allocation - all on stack
-    Utf8StringSpan span = new Utf8StringSpan(buffer);
+	Console.WriteLine(field.ToString());   // apple / banana / cherry
+}
 
-    if (span.StartsWith("GET"u8))
-    {
-        // Process HTTP GET request
-    }
+Utf8StringMemory mixed = Utf8String.Convert("apple,banana;cherry orange");
+Utf8SearchValues separators = new(',', ';', ' ');
+
+foreach (Utf8StringSequence field in mixed.SplitAny(separators))
+{
+	Console.WriteLine(field.ToString());   // apple / banana / cherry / orange
 }
 ```
 
-#### Large File Processing / 大規模ファイル処理
+`Split` accepts `byte`, `char`, `Rune` or `Utf8StringMemory` separators. `SplitAny` accepts
+`ReadOnlyMemory<byte>`, `ReadOnlySpan<char>`, `ReadOnlySpan<Rune>`,
+`ReadOnlySpan<Utf8StringMemory>` or `Utf8SearchValues`. All of them take `StringSplitOptions`.
+
+### Replace and case conversion
 
 ```csharp
-// Process large files in segments
-var builder = new Utf8StringBuilder();
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
 
-using (var stream = File.OpenRead("largefile.txt"))
-{
-    var buffer = ArrayPool<byte>.Shared.Rent(8192);
-    try
-    {
-        int bytesRead;
-        while ((bytesRead = stream.Read(buffer, 0, buffer.Length)) > 0)
-        {
-            builder.Append(new Utf8StringMemory((buffer[..bytesRead]).ToArray()));
-        }
-    }
-    finally
-    {
-        ArrayPool<byte>.Shared.Return(buffer);
-    }
-}
+Utf8StringSequence replaced = text.Replace(
+	Utf8String.Convert("World").Span,
+	Utf8String.Convert("C#").Span);
+Console.WriteLine(replaced.ToString());    // "Hello, C#!"
 
-Utf8StringSequence completeFile = builder.AsStringSequence();
+Utf8StringMemory upper = text.AsciiToUpper();   // "HELLO, WORLD!"
+Utf8StringMemory lower = text.AsciiToLower();   // "hello, world!"
 ```
 
-### Common Patterns / 一般的なパターン
+`AsciiToUpper` / `AsciiToLower` only touch ASCII ranges (fast and culture-free) and always allocate a new
+`Utf8StringMemory`.
 
-#### HTTP Request Processing / HTTP リクエスト処理
+### Join
 
 ```csharp
-public bool IsHttpGetRequest(ReadOnlySpan<byte> requestLine)
-{
-    Utf8StringSpan span = new Utf8StringSpan(requestLine);
-    return span.StartsWith("GET "u8);
-}
+Utf8StringMemory[] parts =
+[
+	Utf8String.Convert("apple"),
+	Utf8String.Convert("banana"),
+	Utf8String.Convert("cherry"),
+];
+
+Utf8StringSequence joined = Utf8String.Join(", "u8, parts);
+Console.WriteLine(joined.ToString());      // "apple, banana, cherry"
 ```
 
-#### JSON Parsing Helper / JSON パースヘルパー
+`Join` also accepts `Utf8StringSequence[]`, `IEnumerable<Utf8StringMemory>`,
+`IEnumerable<Utf8StringSequence>`, `object?[]` and `IEnumerable<object?>`.
+
+## 7. Formatting
+
+`Utf8String.Format` is an interpolated-string handler that writes UTF-8 directly — no intermediate
+`string`, no `Encoding` call.
 
 ```csharp
-public bool TryParseJson(ReadOnlySequence<byte> buffer, out Utf8StringSequence json)
-{
-    json = new Utf8StringSequence(buffer);
-    return json.StartsWith("{"u8) && json.EndsWith("}"u8);
-}
+Utf8StringMemory name = Utf8String.Convert("World");
+
+Utf8StringMemory greeting = Utf8String.Format($"Hello, {name}!");
+Utf8StringMemory left = Utf8String.Format($"|{name,-10}|");   // "|World     |"
+Utf8StringMemory right = Utf8String.Format($"|{name,10}|");   // "|     World|"
+
+// BCL formattable types work too
+Utf8StringMemory mixed = Utf8String.Format($"n={42:X4}, d={1.5:F1}");   // "n=002A, d=1.5"
 ```
 
-#### String Comparison Optimization / 文字列比較最適化
+For hot paths, pass your own buffer and get a `Utf8StringSpan` back — zero heap allocation:
 
 ```csharp
-// Fast comparison without string allocation
-bool AreEqual(Utf8StringMemory a, Utf8StringMemory b)
-{
-    return a.SequenceEqual(b);
-}
+Utf8StringMemory name = Utf8String.Convert("World");
+Span<byte> buffer = stackalloc byte[64];
+Utf8StringSpan result = Utf8String.Format(buffer, $"Hello, {name}!");
 ```
 
-#### Dictionary Lookups with Utf8StringComparer / Utf8StringComparer を使った辞書検索
+Formatted values must implement `IUtf8SpanFormattable` (all three `Utf8String*` types plus the BCL
+numerics, `DateTime`, `Guid`, …) or be `string`. Alignment right-aligns when positive and left-aligns
+when negative. If the supplied buffer is too small, an `InternalBufferOverflowException` is thrown.
 
-Use `Utf8StringComparer` to efficiently store `Utf8StringMemory` keys in dictionaries and look them up with `Utf8StringSpan` to avoid allocations:
+## 8. Format specifiers
 
-`Utf8StringComparer` を使用して、`Utf8StringMemory` キーを辞書に効率的に格納し、`Utf8StringSpan` で検索することで割り当てを回避できます：
+When the formatted value is a `Utf8String*` type, the format string may begin with a **prefix** that
+parses the UTF-8 bytes as some other type and then re-formats it. Prefix matching is case-insensitive,
+and everything after the prefix is handed to the parsed type's own `TryFormat`.
+
+| Prefix | Parses as | Parse options |
+| --- | --- | --- |
+| `int:` | `Int128` | `Integer \| AllowThousands` |
+| `uint:` | `UInt128` | `Integer \| AllowThousands` |
+| `hex:` | `Int128` | `HexNumber` |
+| `uhex:` | `UInt128` | `HexNumber` |
+| `double:` | `double` | `Float \| AllowThousands` |
+| `decimal:` | `decimal` | `Float \| AllowThousands` |
+| `DateTime:` | `DateTime` | `AllowWhiteSpaces` |
+| `DateTimeOffset:` | `DateTimeOffset` | `AllowWhiteSpaces` |
+| `DateTimeL:` | `DateTime` | `AllowWhiteSpaces \| AssumeLocal` |
+| `DateTimeOffsetL:` | `DateTimeOffset` | `AllowWhiteSpaces \| AssumeLocal` |
+| `DateTimeU:` | `DateTime` | `AllowWhiteSpaces \| AssumeUniversal \| AdjustToUniversal` |
+| `DateTimeOffsetU:` | `DateTimeOffset` | `AllowWhiteSpaces \| AssumeUniversal \| AdjustToUniversal` |
+
+An empty format — or one that matches no prefix — copies the bytes through unchanged.
 
 ```csharp
-// Store Utf8StringMemory keys, look up with Utf8StringSpan (zero-allocation lookup)
-// Utf8StringMemory キーを格納し、Utf8StringSpan で検索（ゼロ割り当て検索）
-var dict = new Dictionary<Utf8StringMemory, int>(Utf8StringComparer.Ordinal);
-dict.Add(Encoding.UTF8.GetBytes("hello"), 1);
-dict.Add(Encoding.UTF8.GetBytes("world"), 2);
+Utf8StringMemory number = Utf8String.Convert("254");
+Utf8StringMemory hex = Utf8String.Convert("BC");
+Utf8StringMemory date = Utf8String.Convert("2026-12-08 14:30:00");
+Utf8StringMemory offset = Utf8String.Convert("2026-12-08T05:25:00.0001+01:00");
 
-// Get alternate lookup for Utf8StringSpan - no need to allocate Utf8StringMemory for lookup
-// Utf8StringSpan の代替ルックアップを取得 - 検索用に Utf8StringMemory を割り当てる必要はありません
-var lookup = dict.GetAlternateLookup<Utf8StringSpan>();
+Console.WriteLine(Utf8String.Format($"|{number,-5:int:X}|"));                   // "|FE   |"
+Console.WriteLine(Utf8String.Format($"|{hex,5:hex:D4}|"));                      // "| 0188|"
+Console.WriteLine(Utf8String.Format($"|{number,7:uint:D6}|"));                  // "| 000254|"
+Console.WriteLine(Utf8String.Format($"|{hex:uhex:X8}|"));                       // "|000000BC|"
+Console.WriteLine(Utf8String.Format($"|{date:DateTime:yyyy-MM-dd HH:mm:ss}|")); // "|2026-12-08 14:30:00|"
+Console.WriteLine(Utf8String.Format($"|{date:DateTimeU:o}|"));                  // "|2026-12-08T14:30:00.0000000Z|"
+Console.WriteLine(Utf8String.Format($"|{offset:DateTimeOffset:zzz}|"));         // "|+01:00|"
+Console.WriteLine(Utf8String.Format($"|{offset:DateTimeOffsetU:HH:mm:ss}|"));   // "|04:25:00|"
+```
 
-// Search without allocation - perfect for stack-allocated spans
-// 割り当てなしで検索 - スタック割り当てスパンに最適
+Because the remainder is passed straight to the BCL, the usual culture rules apply — prefer explicit
+custom formats such as `yyyy-MM-dd` over the `/` date separator if you need stable output.
+
+## 9. Comparers and dictionary lookups
+
+`Utf8StringComparer` is the abstract base class (mirroring `StringComparer`) for comparing and hashing
+`Utf8StringMemory` and `Utf8StringSequence`.
+
+| Member | Description |
+| --- | --- |
+| `Ordinal` | Binary comparison — fastest, culture-free |
+| `OrdinalIgnoreCase` | Ordinal, case-insensitive |
+| `InvariantCulture` / `InvariantCultureIgnoreCase` | Culture-independent |
+| `CurrentCulture` / `CurrentCultureIgnoreCase` | Current culture |
+| `Create(CompareInfo, CompareOptions)` | Custom rule |
+| `Create(CompareInfo, bool ignoreCase)` | Custom rule |
+| `FromComparison(StringComparison)` | Map a `StringComparison` to a comparer |
+
+> **Do not share one comparer instance between collections.** Except for `Ordinal` (and comparers created with
+> `StringComparison.Ordinal` / `CompareOptions.Ordinal`), every comparer above keeps an internal cache of the UTF-8
+> bytes and sort keys it compared most recently. That cache lives inside the comparer instance, is mutable and is not
+> thread-safe, so a single instance used by several collections — or several threads — thrashes the cache and can race.
+> Create a fresh comparer per collection:
+
+```csharp
+// Don't: one cached comparer shared by two collections
+Utf8StringComparer shared = Utf8StringComparer.OrdinalIgnoreCase;
+Dictionary<Utf8StringMemory, int> a = new(shared);
+Dictionary<Utf8StringMemory, int> b = new(shared);
+
+// Do: a separate comparer instance per collection
+Dictionary<Utf8StringMemory, int> c = new(Utf8StringComparer.OrdinalIgnoreCase);
+Dictionary<Utf8StringMemory, int> d = new(Utf8StringComparer.OrdinalIgnoreCase);
+```
+
+`Ordinal` holds no cache at all and can be shared freely.
+
+It implements `IEqualityComparer<Utf8StringMemory>`, `IEqualityComparer<Utf8StringSequence>`, the
+matching `IComparer<…>` interfaces and — importantly — `IAlternateEqualityComparer<Utf8StringSpan, …>`.
+
+That last one lets a `Dictionary<Utf8StringMemory, TValue>` be queried with a stack-allocated
+`Utf8StringSpan`, so lookups allocate nothing:
+
+```csharp
+Dictionary<Utf8StringMemory, int> map = new(Utf8StringComparer.Ordinal);
+map.Add(Utf8String.Convert("hello"), 1);
+map.Add(Utf8String.Convert("world"), 2);
+
+// One-time setup: an alternate lookup keyed by Utf8StringSpan
+var lookup = map.GetAlternateLookup<Utf8StringSpan>();
+
 Span<byte> buffer = stackalloc byte[5];
 "hello"u8.CopyTo(buffer);
-int value = lookup[new Utf8StringSpan(buffer)];  // Returns 1
+
+int value = lookup[new Utf8StringSpan(buffer)];   // 1 — no allocation
 ```
 
-This pattern is ideal for high-performance scenarios where you store UTF-8 data in a dictionary but need to query it frequently using stack-allocated spans without incurring heap allocations.
-
-このパターンは、辞書に UTF-8 データを格納しつつ、ヒープ割り当てを発生させずにスタック割り当てスパンで頻繁にクエリを実行する高性能シナリオに最適です。
-
-### String Operations / 文字列操作
-
-#### Search Operations / 検索操作
+You can also compare directly, and `HashSet<T>` works the same way:
 
 ```csharp
-Utf8StringMemory text =  Utf8String.Convert("Hello, World!");
+bool same = Utf8StringComparer.OrdinalIgnoreCase.Equals(
+    Utf8String.Convert("HELLO"),
+    Utf8String.Convert("hello"));                 // True
 
-// Find position
-int index = text.IndexOf((byte)'W');  // Returns 7
-int lastIndex = text.LastIndexOf((byte)'l');  // Returns 10
+int order = Utf8StringComparer.Ordinal.Compare(
+    Utf8String.Convert("apple"),
+    Utf8String.Convert("banana"));                // -1
 
-// Check prefixes/suffixes
-bool startsWithHello = text.StartsWith( Utf8String.Convert("Hello"));
-bool endsWithWorld = text.EndsWith( Utf8String.Convert("World!"));
-
-// Contains check
-bool contains = text.Contains( Utf8String.Convert("World"));
+HashSet<Utf8StringMemory> set = new(Utf8StringComparer.Ordinal);
+set.Add(Utf8String.Convert("a"));
 ```
 
-#### Manipulation Operations / 操作
+## 10. Builders
+
+Two builders, for two very different jobs:
+
+| | `Utf8StringBuilder` | `Utf8StringCloningBuilder` |
+| --- | --- | --- |
+| Kind | `struct` | `class`, `IDisposable` |
+| Copies bytes? | **No** — links existing segments into a chain | **Yes** — copies into pooled buffers |
+| Append | `Utf8StringMemory`, `Utf8StringSequence` | `byte`, `char`, `Rune`, `Utf8StringSpan`, `Utf8StringSequence` |
+| Result | `AsStringSequence()` | `ToStringSequence()` |
+| `Length` | — | `long` |
+| Cleanup | none needed | must be disposed; `ToStringSequence()` disposes it |
+
+Use `Utf8StringBuilder` when you already own the byte buffers and just want to present them as one
+string (a header plus a body, for example). Use `Utf8StringCloningBuilder` when you are *producing* new
+bytes — it buffers into `ArrayPool<byte>`-rented arrays, so it is far cheaper than repeated
+concatenation.
 
 ```csharp
-Utf8StringMemory text =  Utf8String.Convert("  Hello, World!  ");
+// Zero-copy: chain existing segments
+Utf8StringBuilder builder = new();
+builder.Append(Utf8String.Convert("Hello, "));
+builder.Append(Utf8String.Convert("World!"));
 
-// Trim operations
-Utf8StringMemory trimmed = text.Trim();  // "Hello, World!"
-Utf8StringMemory trimmedStart = text.TrimStart();  // "Hello, World!  "
-Utf8StringMemory trimmedEnd = text.TrimEnd();  // "  Hello, World!"
-
-// Replace
-Utf8StringMemory replaced = text.Replace(
-     Utf8String.Convert("World"),
-     Utf8String.Convert("C#")
-);  // "  Hello, C#!  "
-
-// Split
-Utf8StringMemory[] parts = text.Split( Utf8String.Convert(", "));
-// ["Hello", "World!"]
+Utf8StringSequence chained = builder.AsStringSequence();
+Console.WriteLine(chained.ToString());         // "Hello, World!"
+Console.WriteLine(chained.IsSingleSegment);    // False
 ```
-
-#### Case Conversion / 大文字小文字変換
 
 ```csharp
-Utf8StringMemory text =  Utf8String.Convert("Hello, WORLD!");
+// Copying: accumulate new bytes, then materialise once
+Utf8StringSequence result;
 
-// ASCII case conversion (only affects ASCII characters)
-Utf8StringMemory upper = text.ToUpperAscii();  // "HELLO, WORLD!"
-Utf8StringMemory lower = text.ToLowerAscii();  // "hello, world!"
+using (Utf8StringCloningBuilder builder = new())
+{
+    builder.Append('H');
+    builder.Append(Utf8String.Convert("ello").Span);
+    builder.Append(Utf8String.Convert(" world").Sequence);
+
+    result = builder.ToStringSequence();       // "Hello world"
+}
 ```
+
+> `ToStringSequence()` finalises and disposes the builder. Calling it again — or appending afterwards —
+> throws `ObjectDisposedException`.
+
+## 11. Enumerating bytes, chars and runes
+
+All three types enumerate raw bytes, and offer `EnumerateChars()` / `EnumerateRunes()` for decoded
+traversal without building a `string`.
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("あA");
+
+foreach (byte current in text)
+{
+    // 227, 129, 130, 65
+}
+
+foreach (char current in text.EnumerateChars())
+{
+    // 'あ', 'A'
+}
+
+foreach (Rune current in text.EnumerateRunes())
+{
+    // U+3042, U+0041
+}
+```
+
+Both `EnumerateChars` and `EnumerateRunes` take an optional `bool replaceInvalidSequences = true`. Pass
+`false` if you would rather detect invalid sequences than have them replaced with U+FFFD.
+
+## 12. UTF-8 validation
+
+```csharp
+Utf8StringMemory good = Utf8String.Convert("valid");
+Utf8StringMemory bad = new([0xC0, 0x80]);
+
+good.IsUtf8Valid();           // True
+bad.IsUtf8Valid();            // False
+good.Sequence.IsUtf8Valid();  // True
+bad.Span.IsUtf8Valid();       // False
+```
+
+## 13. Performance guidance
+
+* **Prefer `Utf8StringSpan` inside a method.** It is a `ref struct`, so the wrapper itself never allocates.
+* **Use `StringComparison.Ordinal`** unless you genuinely need culture-aware rules — `Ordinal` compares bytes.
+* **Build `Utf8SearchValues` once.** It prepares vectorised search tables; constructing it per call
+  defeats the purpose.
+* **Wrap `Utf8StringCloningBuilder` in `using`.** It returns pooled arrays on dispose.
+* **Keep dictionary keys as `Utf8StringMemory` and look up with `Utf8StringSpan`** — see
+  [section 9](#9-comparers-and-dictionary-lookups).
+* **Avoid `ToString()` in loops.** It decodes to UTF-16 and allocates; compare and slice on the UTF-8
+  value instead.
+
+## 14. Gotchas
+
+Verified against the current build — these are the things that surprise people:
+
+1. **`IndexOf` / `LastIndexOf` / `StartsWith` / `EndsWith` require a `StringComparison`** when the
+   argument is another UTF-8 string value. `text.StartsWith("GET "u8)` does **not** compile; write
+   `text.StartsWith("GET "u8, StringComparison.Ordinal)`. The `byte` / `char` / `Rune` overloads are
+   ordinal and take no comparison argument.
+2. **`Contains` is ordinal only** — there is no `StringComparison` overload.
+3. **`Split` / `SplitAny` do not exist on `Utf8StringSpan`.** Convert to `Utf8StringMemory` or
+   `Utf8StringSequence` first.
+4. **`Split` yields `Utf8StringSequence`**, not `Utf8StringMemory` or `string`.
+5. **`Replace` returns `Utf8StringSequence`**, even when the source is a `Utf8StringMemory`.
+6. **`TrimPrefix` / `TrimSuffix` take `Utf8StringMemory` values**, not `ReadOnlySpan<byte>`.
+   `span.TrimPrefix("GET "u8)` fails; use `span.TrimPrefix(Utf8String.Convert("GET "))` or
+   `span.TrimPrefix("GET "u8.ToArray())`.
+7. **`Utf8StringSpan` is a `ref struct`.** It cannot be boxed, stored in a field, captured by an iterator
+   or lambda, or used as a generic argument where the type parameter does not declare `allows ref struct`.
+   In particular `Console.WriteLine($"{span}")` fails — use `span.ToString()`.
+8. **`new Utf8SearchValues("abc")` is obsolete-as-error.** Use `new Utf8SearchValues('a', 'b', 'c')` or
+   `new Utf8SearchValues(Utf8String.Convert("abc"))`.
+9. **`AsciiToUpper` / `AsciiToLower` only affect ASCII.** Non-ASCII characters pass through unchanged;
+10. **`Utf8StringSequence.Length` is `long`.**
+11. **Comparers other than `Ordinal` cache state internally.** One comparer instance belongs to one collection; see
+    [section 9](#9-comparers-and-dictionary-lookups).
+
+## 15. Repository layout
+
+```text
+Utf8String.slnx
+├── Utf8String/                        the library (net10.0, namespace YuuSaku.Text)
+│   ├── Utf8String/                    Utf8String (Convert / Format / Join / TryFormat),
+│   │                                  builders, Utf8StringComparer, Utf8SearchValues,
+│   │                                  InterpolatedUtf8StringHandler, split enumerators
+│   ├── Utf8StringSpan/                Utf8StringSpan core (ctor, compare, equals, format, enumerators)
+│   ├── Utf8StringMemory/              Utf8StringMemory core
+│   ├── Utf8StringSequence/            Utf8StringSequence core
+│   ├── Utf8StringSpanExpansions/      one file per extension method on Utf8StringSpan
+│   ├── Utf8StringMemoryExpansions/    one file per extension method on Utf8StringMemory
+│   ├── Utf8StringSequenceExpansions/  one file per extension method on Utf8StringSequence
+│   └── Utf8StringExpansions/          shared internal helpers (SequenceEqual, SequenceCompareTo, …)
+└── Utf8String.Tests/                  xUnit v3 test suite, mirrors the source layout
+```
+
+## 16. Building and testing
+
+A .NET 10 SDK is required.
+
+```bash
+dotnet build Utf8String.slnx
+```
+
+The test project is an [xUnit v3](https://xunit.net/) application that runs on the
+[Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro)
+runner rather than VSTest, so `dotnet test` needs to be opted in. Add a `global.json` next to the
+solution:
+
+```json
+{
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}
+```
+
+```bash
+dotnet test Utf8String.slnx
+```
+
+Without the opt-in, `dotnet test` stops with *“Testing with VSTest target is no longer supported by
+Microsoft.Testing.Platform on .NET 10 SDK and later.”* These two commands need no `global.json`:
+
+```bash
+# build and run the whole suite
+dotnet run --project Utf8String.Tests/Utf8String.Tests.csproj
+
+# run the already-built test application, e.g. a subset
+Utf8String.Tests/bin/Debug/net10.0/Utf8String.Tests.exe --filter AsciiToUpper
+```
+
+## 17. License
+
+MIT © 2026 Yuuya Sakurai. See [LICENSE](LICENSE).
+
+---
+
+<a id="ja"></a>
+
+# 日本語
+
+## 目次
+
+1. [なぜ使うのか](#1-なぜ使うのか)
+2. [インストール](#2-インストール)
+3. [クイックスタート](#3-クイックスタート)
+4. [型の選び方](#4-型の選び方)
+5. [値の作成と相互運用](#5-値の作成と相互運用)
+6. [操作一覧](#6-操作一覧)
+7. [フォーマット](#7-フォーマット)
+8. [書式指定子](#8-書式指定子)
+9. [比較子と辞書検索](#9-比較子と辞書検索)
+10. [ビルダー](#10-ビルダー)
+11. [バイト・char・Rune の列挙](#11-バイトcharrune-の列挙)
+12. [UTF-8 検証](#12-utf-8-検証)
+13. [パフォーマンスの指針](#13-パフォーマンスの指針)
+14. [注意点](#14-注意点)
+15. [リポジトリ構成](#15-リポジトリ構成)
+16. [ビルドとテスト](#16-ビルドとテスト)
+17. [ライセンス](#17-ライセンス)
+
+---
+
+## 1. なぜ使うのか
+
+.NET の `string` は UTF-16 です。UTF-8 のバイト列を調べたいとき、通常は `string` へのデコード、
+そして結果を再び UTF-8 に戻すエンコード、両方のコストを払うことになります。`Utf8String` はこの
+両方を不要にします。
+
+| `Utf8String` を使わない | `Utf8String` を使う |
+| --- | --- |
+| `Encoding.UTF8.GetString(bytes).StartsWith("GET ")` | `span.StartsWith("GET "u8, StringComparison.Ordinal)` |
+| デコード → `Substring` → 再エンコード | `Slice(...)` — アロケーションなし |
+| 辞書のキーは `string`、検索のたびに割り当て | `Utf8StringMemory` のキーをスタックの `Utf8StringSpan` で検索 |
+
+すでに UTF-8 のバイト列を持っている、あるいは生成できる場面で使ってください。
+`System.IO.Pipelines`、`Socket` による受信、`Stream.Read(Span<byte>)`、`Utf8JsonReader`、
+メモリマップドファイル、プロトコルパーサ、ログ転送、そしてプロファイリングで
+`Encoding.UTF8.GetString` が現れるようなループが対象です。
+
+数十個の文字列を扱う程度の用途なら、シンプルな `string` のままで十分です。
+
+## 2. インストール
+
+```bash
+dotnet add package YuuSaku.Text.Utf8String
+```
+
+| | |
+| --- | --- |
+| パッケージ | `YuuSaku.Text.Utf8String` |
+| ターゲットフレームワーク | `net10.0` |
+| 名前空間 | `YuuSaku.Text` |
+| ライセンス | MIT |
+
+```csharp
+using YuuSaku.Text;
+```
+
+## 3. クイックスタート
+
+```csharp
+using YuuSaku.Text;
+
+Utf8StringMemory hello = Utf8String.Convert("Hello, World!");
+
+Console.WriteLine(hello.ToString());   // "Hello, World!"
+Console.WriteLine(hello.Length);       // 13
+Console.WriteLine(hello.IsEmpty);      // False
+
+// string を作らずに検索
+int index = hello.IndexOf((byte)'W');                              // 7
+bool ok = hello.StartsWith("Hello"u8, StringComparison.Ordinal);   // True
+
+// アロケーションなしで切り出し
+Utf8StringMemory world = hello.Slice(7, 5);                        // "World"
+```
+
+## 4. 型の選び方
+
+文字列値は 3 種類あります。選ぶ基準は「やりたい操作」ではなく **バイト列をどこに置くか** です。
+操作内容は 3 種類で（ほぼ）共通です。
+
+| 型 | ラップするもの | 宣言 | 使う場面 |
+| --- | --- | --- | --- |
+| `Utf8StringSpan` | `ReadOnlySpan<byte>` | `readonly ref struct` | スタック上の一時的な処理。ゼロ割り当てのパース、リクエストライン処理、ホットループ |
+| `Utf8StringMemory` | `ReadOnlyMemory<byte>` | `readonly struct` | ヒープ上で保持するデータ。フィールド、コレクション、辞書のキー、`async` メソッド |
+| `Utf8StringSequence` | `ReadOnlySequence<byte>` | `readonly struct` | 複数セグメントに分散したデータ。`PipeReader`、ビルダーの出力、非常に大きなバッファー |
+
+補足:
+
+* `Utf8StringSpan` は **`ref struct`** です。フィールドにできない、ボックス化できない、
+  ラムダやイテレーターで捕捉できない、`await` をまたいで使えません。該当する場合は
+  `Utf8StringMemory` を使ってください。
+* `Utf8StringSequence.Length` は `long`、ほか 2 つは `int` です。
+* `Utf8StringSequence` にはインデクサーも `AsSpan()` もありません。`FirstSpan`、`Slice`、
+  `ToArray()` を使ってください。
+
+型同士の変換は軽量で、明示的に行えます。
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+Utf8StringSpan span = text.Span;             // コピーなしのビュー
+Utf8StringSequence sequence = text.Sequence; // コピーなしのビュー
+
+ReadOnlyMemory<byte> memory = text;          // 暗黙的変換
+ReadOnlySpan<byte> raw = text.AsSpan();      // 暗黙的変換
+byte[] array = text.ToArray();               // コピー発生
+```
+
+## 5. 値の作成と相互運用
+
+3 種類とも、BCL 標準のバイトコンテナをコンストラクターと暗黙的変換で受け付けます。
+
+| 変換元 | → `Utf8StringSpan` | → `Utf8StringMemory` | → `Utf8StringSequence` |
+| --- | :---: | :---: | :---: |
+| `ReadOnlySpan<byte>` | 暗黙的 | — | — |
+| `Span<byte>` | 暗黙的 | — | — |
+| `ReadOnlyMemory<byte>` | 暗黙的 | 暗黙的 | 暗黙的 |
+| `Memory<byte>` | 暗黙的 | 暗黙的 | 暗黙的 |
+| `byte[]` | 暗黙的 | 暗黙的 | 暗黙的 |
+| `ReadOnlySequence<byte>` | — | — | 暗黙的 |
+| `Utf8StringMemory` | 暗黙的 | — | 暗黙的 |
+| `Utf8StringSpan` | — | `ToMemory()` 経由 | `new Utf8StringSequence(...)` 経由 |
+
+```csharp
+using System.Text;
+using YuuSaku.Text;
+
+Utf8StringMemory a = Utf8String.Convert("Hello");         // string から
+Utf8StringMemory b = Encoding.UTF8.GetBytes("こんにちは"); // byte[] から
+Utf8StringMemory c = "Hello"u8.ToArray();                 // UTF-8 リテラルから
+
+Span<byte> buffer = stackalloc byte[64];
+Utf8StringSpan stackString = new(buffer);                 // スタック上の作業領域
+stackString = stackString.Slice(0, 5);
+```
+
+> `"literal"u8` は `ReadOnlySpan<byte>` を生成し、`Utf8StringSpan` へは変換できますが
+> `Utf8StringMemory` へは変換できません。`Utf8StringMemory` が欲しい場合は
+> `Utf8String.Convert("literal")` または `"literal"u8.ToArray()` を使ってください。
+
+## 6. 操作一覧
+
+下表に例外がある場合を除き、すべての操作が 3 種類に揃っています。
+
+| 分類 | メソッド | `Span` | `Memory` | `Sequence` | 戻り値 |
+| --- | --- | :---: | :---: | :---: | --- |
+| 検索 | `IndexOf`, `LastIndexOf` | ✅ | ✅ | ✅ | `int` |
+| いずれかを検索 | `IndexOfAny`, `LastIndexOfAny` | ✅ | ✅ | ✅ | `int` |
+| いずれかの接頭辞 | `StartsWithAnyIndex` | ✅ | ✅ | ✅ | `int` |
+| 接頭辞 / 接尾辞 | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
+| 包含 | `Contains` | ✅ | ✅ | ✅ | `bool` |
+| トリミング | `Trim`, `TrimStart`, `TrimEnd` | ✅ | ✅ | ✅ | 同一型 |
+| 接頭辞 / 接尾辞除去 | `TrimPrefix`, `TrimSuffix` | ✅ | ✅ | ✅ | 同一型 |
+| 分割 | `Split`, `SplitAny` | ❌ | ✅ | ✅ | `Utf8StringSequence` の列挙子 |
+| 置換 | `Replace` | ✅ | ✅ | ✅ | `Utf8StringSequence` |
+| 大文字 / 小文字 | `AsciiToUpper`, `AsciiToLower` | ✅ | ✅ | ✅ | `Utf8StringMemory` |
+| ヌル判定 | `IsNullOrEmpty`, `IsNullOrWhiteSpace` | ✅ | ✅ | ✅ | `bool` |
+| 比較 | `CompareOrdinal`, `CompareTo`, `Equals` | ✅ | ✅ | ✅ | `int` / `bool` |
+| フォーマット | `TryFormat(Span<byte>, …)`, `TryFormat(Span<char>, …)` | ✅ | ✅ | ✅ | `bool` |
+
+### 検索
+
+`IndexOf` / `LastIndexOf` は `byte`・`char`・`Rune` を順序比較で受け付けます。
+別の UTF-8 文字列値を渡す場合は `StringComparison` が必須です。
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+int byteIndex = text.IndexOf((byte)'W');   // 7
+int charIndex = text.IndexOf(',');         // 5
+int runeIndex = text.IndexOf('!');         // 12
+int last = text.LastIndexOf((byte)'l');    // 10
+
+int ordinal = text.IndexOf(Utf8String.Convert("World"), StringComparison.Ordinal);               // 7
+int ignoreCase = text.IndexOf(Utf8String.Convert("WORLD"), StringComparison.OrdinalIgnoreCase);   // 7
+
+bool contains = text.Contains(Utf8String.Convert("World"));   // True（順序比較）
+```
+
+`out int matchLength` を取るオーバーロードを使えば、マッチが消費したバイト数を取得できます。
+カルチャ依存のマッチがパターンと異なる長さになるとき（大文字小文字の折り返しなど）に便利です。
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+int index = text.IndexOf(Utf8String.Convert("WORLD"), out int matchLength, StringComparison.OrdinalIgnoreCase);
+// index = 7, matchLength = 5
+```
+
+`IndexOfAny` / `LastIndexOfAny` は `Utf8SearchValues` を受け付けます。一度作って使い回してください。
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+Utf8SearchValues separators = new(',', ';', ' ');
+int position = text.IndexOfAny(separators);   // 5
+
+Utf8SearchValues words = new(Utf8String.Convert("World"), Utf8String.Convert("C#"));
+int word = text.IndexOfAny(words);            // 7
+```
+
+### 接頭辞と接尾辞
+
+```csharp
+Utf8StringMemory request = Utf8String.Convert("GET /index.html HTTP/1.1");
+
+bool isGet = request.StartsWith("GET "u8, StringComparison.Ordinal);   // True
+bool isHttp = request.EndsWith("1.1"u8, StringComparison.Ordinal);     // True
+bool firstByte = request.StartsWith((byte)'G');                        // True
+
+// 複数の接頭辞のうちどれが一致したのか（配列の添字、不一致なら -1）
+int matched = request.StartsWithAnyIndex(
+    [Utf8String.Convert("GET "), Utf8String.Convert("POST ")],
+    StringComparison.Ordinal);                                        // 0
+```
+
+### トリミング
+
+`Trim*` のオーバーロードは、引なし（空白文字）、`char` / `Rune`、`Utf8StringMemory` の接辞、
+`Utf8SearchValues` の集合、あるいは複数の値を同時に受け付けます。
+
+```csharp
+Utf8StringMemory padded = Utf8String.Convert("  Hello, World!  ");
+
+Utf8StringMemory trimmed = padded.Trim();       // "Hello, World!"
+Utf8StringMemory start = padded.TrimStart();    // "Hello, World!  "
+Utf8StringMemory end = padded.TrimEnd();        // "  Hello, World!"
+
+Utf8StringMemory quoted = Utf8String.Convert("\"Hello, World!\"");
+Utf8StringMemory unquoted = quoted.Trim('"');   // "Hello, World!"
+
+// TrimPrefix / TrimSuffix は文字集合ではなく文字列そのものを除去します
+Utf8StringMemory path = Utf8String.Convert("/api/users");
+Utf8StringMemory tail = path.TrimPrefix("/api"u8.ToArray());     // "/users"
+Utf8StringMemory head = path.TrimSuffix("/users"u8.ToArray());   // "/api"
+```
+
+### 分割
+
+`Split` と `SplitAny` は配列ではなく **列挙子** を返すため、分割の時点でアロケーションは発生しません。
+各要素は `Utf8StringSequence` です。
+
+```csharp
+Utf8StringMemory csv = Utf8String.Convert("apple,banana,cherry");
+
+foreach (Utf8StringSequence field in csv.Split((byte)',', StringSplitOptions.RemoveEmptyEntries))
+{
+    Console.WriteLine(field.ToString());   // apple / banana / cherry
+}
+
+Utf8StringMemory mixed = Utf8String.Convert("apple,banana;cherry orange");
+Utf8SearchValues separators = new(',', ';', ' ');
+
+foreach (Utf8StringSequence field in mixed.SplitAny(separators))
+{
+    Console.WriteLine(field.ToString());   // apple / banana / cherry / orange
+}
+```
+
+`Split` は `byte`・`char`・`Rune`・`Utf8StringMemory` を区切りとして受け付けます。
+`SplitAny` は `ReadOnlyMemory<byte>`・`ReadOnlySpan<char>`・`ReadOnlySpan<Rune>`・
+`ReadOnlySpan<Utf8StringMemory>`・`Utf8SearchValues` を受け付けます。いずれも `StringSplitOptions` を
+指定できます。
+
+### 置換と大文字 / 小文字変換
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+Utf8StringSequence replaced = text.Replace(
+    Utf8String.Convert("World").Span,
+    Utf8String.Convert("C#").Span);
+Console.WriteLine(replaced.ToString());    // "Hello, C#!"
+
+Utf8StringMemory upper = text.AsciiToUpper();   // "HELLO, WORLD!"
+Utf8StringMemory lower = text.AsciiToLower();   // "hello, world!"
+```
+
+`AsciiToUpper` / `AsciiToLower` は ASCII 範囲のみを扱います（高速でカルチャ非依存）。
+常に新しい `Utf8StringMemory` を割り当てます。
+
+### 連結
+
+```csharp
+Utf8StringMemory[] parts =
+[
+    Utf8String.Convert("apple"),
+    Utf8String.Convert("banana"),
+    Utf8String.Convert("cherry"),
+];
+
+Utf8StringSequence joined = Utf8String.Join(", "u8, parts);
+Console.WriteLine(joined.ToString());      // "apple, banana, cherry"
+```
+
+`Join` は `Utf8StringSequence[]`、`IEnumerable<Utf8StringMemory>`、
+`IEnumerable<Utf8StringSequence>`、`object?[]`、`IEnumerable<object?>` も受け付けます。
+
+## 7. フォーマット
+
+`Utf8String.Format` は補間文字列ハンドラーで、UTF-8 を直接書き出します。中間の `string` も
+`Encoding` の呼び出しも発生しません。
+
+```csharp
+Utf8StringMemory name = Utf8String.Convert("World");
+
+Utf8StringMemory greeting = Utf8String.Format($"Hello, {name}!");
+Utf8StringMemory left = Utf8String.Format($"|{name,-10}|");   // "|World     |"
+Utf8StringMemory right = Utf8String.Format($"|{name,10}|");   // "|     World|"
+
+// BCL のフォーマット可能型も使えます
+Utf8StringMemory mixed = Utf8String.Format($"n={42:X4}, d={1.5:F1}");   // "n=002A, d=1.5"
+```
+
+ホットパスでは自前のバッファーを渡して `Utf8StringSpan` を受け取れば、ヒープ割り当てはゼロです。
+
+```csharp
+Utf8StringMemory name = Utf8String.Convert("World");
+Span<byte> buffer = stackalloc byte[64];
+Utf8StringSpan result = Utf8String.Format(buffer, $"Hello, {name}!");
+```
+
+補間できる値は `IUtf8SpanFormattable` を実装していること（3 種類の `Utf8String*` 型、
+BCL の数値型、`DateTime`、`Guid` など）または `string` です。アライメントは正値で右寄せ、
+負値で左寄せになります。渡したバッファーが小さい場合は `InternalBufferOverflowException` が
+スローされます。
+
+## 8. 書式指定子
+
+補間される値が `Utf8String*` 型のとき、書式文字列は **接頭辞** で始めることができます。
+接頭辞は UTF-8 バイトを別の型として解析し、その型で再フォーマットします。接頭辞の照合は
+大文字小文字を無視し、接頭辞より後ろは解析対象型の `TryFormat` にそのまま渡されます。
+
+| 接頭辞 | 解析先の型 | 解析オプション |
+| --- | --- | --- |
+| `int:` | `Int128` | `Integer \| AllowThousands` |
+| `uint:` | `UInt128` | `Integer \| AllowThousands` |
+| `hex:` | `Int128` | `HexNumber` |
+| `uhex:` | `UInt128` | `HexNumber` |
+| `double:` | `double` | `Float \| AllowThousands` |
+| `decimal:` | `decimal` | `Float \| AllowThousands` |
+| `DateTime:` | `DateTime` | `AllowWhiteSpaces` |
+| `DateTimeOffset:` | `DateTimeOffset` | `AllowWhiteSpaces` |
+| `DateTimeL:` | `DateTime` | `AllowWhiteSpaces \| AssumeLocal` |
+| `DateTimeOffsetL:` | `DateTimeOffset` | `AllowWhiteSpaces \| AssumeLocal` |
+| `DateTimeU:` | `DateTime` | `AllowWhiteSpaces \| AssumeUniversal \| AdjustToUniversal` |
+| `DateTimeOffsetU:` | `DateTimeOffset` | `AllowWhiteSpaces \| AssumeUniversal \| AdjustToUniversal` |
+
+書式が空、またはどの接頭辞にも一致しない場合は、バイト列がそのままコピーされます。
+
+```csharp
+Utf8StringMemory number = Utf8String.Convert("254");
+Utf8StringMemory hex = Utf8String.Convert("BC");
+Utf8StringMemory date = Utf8String.Convert("2026-12-08 14:30:00");
+Utf8StringMemory offset = Utf8String.Convert("2026-12-08T05:25:00.0001+01:00");
+
+Console.WriteLine(Utf8String.Format($"|{number,-5:int:X}|"));                   // "|FE   |"
+Console.WriteLine(Utf8String.Format($"|{hex,5:hex:D4}|"));                      // "| 0188|"
+Console.WriteLine(Utf8String.Format($"|{number,7:uint:D6}|"));                  // "| 000254|"
+Console.WriteLine(Utf8String.Format($"|{hex:uhex:X8}|"));                       // "|000000BC|"
+Console.WriteLine(Utf8String.Format($"|{date:DateTime:yyyy-MM-dd HH:mm:ss}|")); // "|2026-12-08 14:30:00|"
+Console.WriteLine(Utf8String.Format($"|{date:DateTimeU:o}|"));                  // "|2026-12-08T14:30:00.0000000Z|"
+Console.WriteLine(Utf8String.Format($"|{offset:DateTimeOffset:zzz}|"));         // "|+01:00|"
+Console.WriteLine(Utf8String.Format($"|{offset:DateTimeOffsetU:HH:mm:ss}|"));   // "|04:25:00|"
+```
+
+接頭辞より後ろは BCL にそのまま渡されるため、通常のカルチャ規則が適用されます。
+出力を安定させたいなら、`/` の日付区切りではなく `yyyy-MM-dd` のような明示的なカスタム書式を
+推奨します。
+
+## 9. 比較子と辞書検索
+
+`Utf8StringComparer` は `Utf8StringMemory` と `Utf8StringSequence` を比較・ハッシュするための
+抽象基底クラスです（`StringComparer` に対応する位置づけです）。
+
+| メンバー | 内容 |
+| --- | --- |
+| `Ordinal` | バイナリ比較 — 最速でカルチャ非依存 |
+| `OrdinalIgnoreCase` | 順序比較、大文字小文字を無視 |
+| `InvariantCulture` / `InvariantCultureIgnoreCase` | カルチャに依存しない |
+| `CurrentCulture` / `CurrentCultureIgnoreCase` | 現在のカルチャ |
+| `Create(CompareInfo, CompareOptions)` | カスタムルール |
+| `Create(CompareInfo, bool ignoreCase)` | カスタムルール |
+| `FromComparison(StringComparison)` | `StringComparison` を比較子へ変換 |
+
+> **比較子のインスタンスを複数のコレクションで共有しないでください。** `Ordinal`（および `StringComparison.Ordinal` /
+> `CompareOptions.Ordinal` で作成する比較子）を除き、上記の比較子はいずれも直近に比較した UTF-8 バイト列とソートキーを
+> 内部キャッシュとして保持します。キャッシュは比較子のインスタンス内にあり、可変でスレッドセーフでもないため、一つの
+> インスタンスを複数のコレクション（または複数のスレッド）で共有するとキャッシュが無駄に書き換えられ、競合するおそれが
+> あります。コレクションごとに新しい比較子を作成してください。
+
+```csharp
+// 良くない例：キャッシュ付き比較子を 2 つのコレクションで共有
+Utf8StringComparer shared = Utf8StringComparer.OrdinalIgnoreCase;
+Dictionary<Utf8StringMemory, int> a = new(shared);
+Dictionary<Utf8StringMemory, int> b = new(shared);
+
+// 良い例：コレクションごとに別の比較子インスタンスを作成
+Dictionary<Utf8StringMemory, int> c = new(Utf8StringComparer.OrdinalIgnoreCase);
+Dictionary<Utf8StringMemory, int> d = new(Utf8StringComparer.OrdinalIgnoreCase);
+```
+
+`Ordinal` はキャッシュを持たないため、自由に共有できます。
+
+`IEqualityComparer<Utf8StringMemory>`、`IEqualityComparer<Utf8StringSequence>`、対応する
+`IComparer<…>`、そして重要なのは `IAlternateEqualityComparer<Utf8StringSpan, …>` の実装です。
+
+後者のおかげで `Dictionary<Utf8StringMemory, TValue>` をスタック上の `Utf8StringSpan` で
+検索でき、検索時のアロケーションはゼロになります。
+
+```csharp
+Dictionary<Utf8StringMemory, int> map = new(Utf8StringComparer.Ordinal);
+map.Add(Utf8String.Convert("hello"), 1);
+map.Add(Utf8String.Convert("world"), 2);
+
+// 一度だけ設定：Utf8StringSpan をキーにした代替ルックアップ
+var lookup = map.GetAlternateLookup<Utf8StringSpan>();
+
+Span<byte> buffer = stackalloc byte[5];
+"hello"u8.CopyTo(buffer);
+
+int value = lookup[new Utf8StringSpan(buffer)];   // 1 — アロケーションなし
+```
+
+直接比較もできますし、`HashSet<T>` でも同じように使えます。
+
+```csharp
+bool same = Utf8StringComparer.OrdinalIgnoreCase.Equals(
+    Utf8String.Convert("HELLO"),
+    Utf8String.Convert("hello"));                 // True
+
+int order = Utf8StringComparer.Ordinal.Compare(
+    Utf8String.Convert("apple"),
+    Utf8String.Convert("banana"));                // -1
+
+HashSet<Utf8StringMemory> set = new(Utf8StringComparer.Ordinal);
+set.Add(Utf8String.Convert("a"));
+```
+
+## 10. ビルダー
+
+役割がまったく異なる 2 つのビルダーがあります。
+
+| | `Utf8StringBuilder` | `Utf8StringCloningBuilder` |
+| --- | --- | --- |
+| 種別 | `struct` | `class`、`IDisposable` |
+| バイトをコピーする？ | **しない** — 既存セグメントを連結して鎖にする | **する** — プールしたバッファーへコピー |
+| Append | `Utf8StringMemory`、`Utf8StringSequence` | `byte`、`char`、`Rune`、`Utf8StringSpan`、`Utf8StringSequence` |
+| 結果の取得 | `AsStringSequence()` | `ToStringSequence()` |
+| `Length` | — | `long` |
+| 後始末 | 不要 | 破棄が必要。`ToStringSequence()` で破棄される |
+
+バイト列をすでに所有していて、それを 1 つの文字列として見せたいだけ（ヘッダーと本文など）なら
+`Utf8StringBuilder` です。新しいバイト列を *生成している* のであれば
+`Utf8StringCloningBuilder` を使ってください。`ArrayPool<byte>` から借りた配列に蓄積するため、
+連結の繰り返しよりはるかに安くなります。
+
+```csharp
+// ゼロコピー：既存のセグメントを鎖でつなぐ
+Utf8StringBuilder builder = new();
+builder.Append(Utf8String.Convert("Hello, "));
+builder.Append(Utf8String.Convert("World!"));
+
+Utf8StringSequence chained = builder.AsStringSequence();
+Console.WriteLine(chained.ToString());         // "Hello, World!"
+Console.WriteLine(chained.IsSingleSegment);    // False
+```
+
+```csharp
+// コピー：新しいバイトを蓄積し、最後に一度だけ実体化する
+Utf8StringSequence result;
+
+using (Utf8StringCloningBuilder builder = new())
+{
+    builder.Append('H');
+    builder.Append(Utf8String.Convert("ello").Span);
+    builder.Append(Utf8String.Convert(" world").Sequence);
+
+    result = builder.ToStringSequence();       // "Hello world"
+}
+```
+
+> `ToStringSequence()` はビルダーを確定させて破棄します。再度呼び出したり、その後に Append すると
+> `ObjectDisposedException` がスローされます。
+
+## 11. バイト・char・Rune の列挙
+
+3 種類とも生のバイトを列挙でき、加えて `EnumerateChars()` / `EnumerateRunes()` により
+`string` を作らずにデコードされた走査ができます。
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("あA");
+
+foreach (byte current in text)
+{
+    // 227, 129, 130, 65
+}
+
+foreach (char current in text.EnumerateChars())
+{
+    // 'あ', 'A'
+}
+
+foreach (Rune current in text.EnumerateRunes())
+{
+    // U+3042, U+0041
+}
+```
+
+`EnumerateChars` と `EnumerateRunes` はいずれも省略可能な
+`bool replaceInvalidSequences = true` を取ります。無効なシーケンスを U+FFFD に置換するのではなく
+検出したい場合は `false` を渡してください。
+
+## 12. UTF-8 検証
+
+```csharp
+Utf8StringMemory good = Utf8String.Convert("valid");
+Utf8StringMemory bad = new([0xC0, 0x80]);
+
+good.IsUtf8Valid();           // True
+bad.IsUtf8Valid();            // False
+good.Sequence.IsUtf8Valid();  // True
+bad.Span.IsUtf8Valid();       // False
+```
+
+## 13. パフォーマンスの指針
+
+* **メソッドの中では `Utf8StringSpan` を優先してください。** `ref struct` なので、
+  ラッパー自体はアロケーションしません。
+* **`StringComparison.Ordinal` を使ってください。** カルチャ依存の規則が本当に必要でない限り、
+  `Ordinal` はバイト列を比較するだけなので最速です。
+* **`Utf8SearchValues` は一度だけ構築してください。** ベクトル化された検索テーブルを準備するため、
+  呼び出しごとに構築すると意味がありません。
+* **`Utf8StringCloningBuilder` は `using` で囲ってください。** 破棄時にプールへ配列を戻します。
+* **辞書のキーは `Utf8StringMemory` にし、検索は `Utf8StringSpan` で行ってください。**
+  詳しくは [9 章](#9-比較子と辞書検索) を参照してください。
+* **ループ内で `ToString()` を呼ぶのは避けてください。** UTF-16 へデコードして割り当てます。
+  UTF-8 の値のまま比較・切り出しをしてください。
+
+## 14. 注意点
+
+現在のビルドで実際に確認済みの、つまずきやすい点です。
+
+1. **`IndexOf` / `LastIndexOf` / `StartsWith` / `EndsWith` は `StringComparison` が必須**です。
+   引数が別の UTF-8 文字列値の場合に限ります。`text.StartsWith("GET "u8)` は **コンパイルされません**。
+   `text.StartsWith("GET "u8, StringComparison.Ordinal)` と書いてください。
+   `byte` / `char` / `Rune` のオーバーロードは順序比較で、比較引数を取りません。
+2. **`Contains` は順序比較のみ** — `StringComparison` を取るオーバーロードはありません。
+3. **`Split` / `SplitAny` は `Utf8StringSpan` には存在しません。**
+   先に `Utf8StringMemory` または `Utf8StringSequence` へ変換してください。
+4. **`Split` が返すのは `Utf8StringSequence`** です（`Utf8StringMemory` でも `string` でもありません）。
+5. **`Replace` の戻り値は `Utf8StringSequence`** です。元が `Utf8StringMemory` でもそうです。
+6. **`TrimPrefix` / `TrimSuffix` は `Utf8StringMemory` の値を受け取ります**（`ReadOnlySpan<byte>` ではありません）。
+   `span.TrimPrefix("GET "u8)` は失敗し、`span.TrimPrefix(Utf8String.Convert("GET "))` または
+   `span.TrimPrefix("GET "u8.ToArray())` が正解です。
+7. **`Utf8StringSpan` は `ref struct` です。** ボックス化、フィールドへの格納、イテレーターや
+   ラムダによる捕捉、`allows ref struct` を宣言していない型パラメーターへの指定はできません。
+   特に `Console.WriteLine($"{span}")` は失敗するので `span.ToString()` を使ってください。
+8. **`new Utf8SearchValues("abc")` はエラー扱いの obsolete です。**
+   `new Utf8SearchValues('a', 'b', 'c')` または `new Utf8SearchValues(Utf8String.Convert("abc"))` を
+   使ってください。
+9. **`AsciiToUpper` / `AsciiToLower` が扱うのは ASCII だけ**です。ASCII 以外の文字はそのまま通過します。
+10. **`Utf8StringSequence.Length` は `long` です。**
+11. **`Ordinal` 以外の比較子は内部に状態をキャッシュします。** 一つの比較子インスタンスは一つのコレクション専用に使って
+    ください（[9 章](#9-比較子と辞書検索)参照）。
+
+## 15. リポジトリ構成
+
+```text
+Utf8String.slnx
+├── Utf8String/                        ライブラリ本体（net10.0、名前空間 YuuSaku.Text）
+│   ├── Utf8String/                    Utf8String（Convert / Format / Join / TryFormat）、
+│   │                                  各種ビルダー、Utf8StringComparer、Utf8SearchValues、
+│   │                                  InterpolatedUtf8StringHandler、分割列挙子
+│   ├── Utf8StringSpan/                Utf8StringSpan の本体（コンストラクター、比較、等値、書式化、列挙）
+│   ├── Utf8StringMemory/              Utf8StringMemory の本体
+│   ├── Utf8StringSequence/            Utf8StringSequence の本体
+│   ├── Utf8StringSpanExpansions/      Utf8StringSpan の拡張メソッドを 1 メソッド 1 ファイルで
+│   ├── Utf8StringMemoryExpansions/    Utf8StringMemory の拡張メソッドを 1 メソッド 1 ファイルで
+│   ├── Utf8StringSequenceExpansions/  Utf8StringSequence の拡張メソッドを 1 メソッド 1 ファイルで
+│   └── Utf8StringExpansions/          共有の内部ヘルパー（SequenceEqual、SequenceCompareTo など）
+└── Utf8String.Tests/                  xUnit v3 によるテスト。ソース構成をミラーしています
+```
+
+## 16. ビルドとテスト
+
+.NET 10 SDK が必要です。
+
+```bash
+dotnet build Utf8String.slnx
+```
+
+テストプロジェクトは VSTest ではなく
+[Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro)
+ランナーで動作する [xUnit v3](https://xunit.net/) アプリケーションです。そのため `dotnet test` は
+オプトインが必要で、ソリューションと同じ場所に `global.json` を置きます。
+
+```json
+{
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}
+```
+
+```bash
+dotnet test Utf8String.slnx
+```
+
+オプトインしないと、`dotnet test` は *“Testing with VSTest target is no longer supported by
+Microsoft.Testing.Platform on .NET 10 SDK and later.”* で停止します。`global.json` を使わずに
+実行する方法は次の 2 つです。
+
+```bash
+# ビルドしてから全テストを実行
+dotnet run --project Utf8String.Tests/Utf8String.Tests.csproj
+
+# 既存のビルド済みテストアプリを実行（絞り込み例）
+Utf8String.Tests/bin/Debug/net10.0/Utf8String.Tests.exe --filter AsciiToUpper
+```
+
+## 17. ライセンス
+
+MIT © 2026 Yuuya Sakurai. 詳細は [LICENSE](LICENSE) を参照してください。
+
+
+

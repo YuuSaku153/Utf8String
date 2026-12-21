@@ -402,7 +402,7 @@ namespace YuuSaku.Text
         /// <returns>A 32-bit signed integer hash code.<br/>32 ビット符号付き整数のハッシュコード。</returns>
         public override int GetHashCode()
         {
-            var hash = new HashCode();
+            var hash = new Fnv1aHash();
             var reader = new SequenceReader<byte>(_source);
             while (!reader.End)
             {

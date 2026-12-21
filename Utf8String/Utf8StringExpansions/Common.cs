@@ -120,9 +120,6 @@ namespace YuuSaku.Text
                 StringComparison.InvariantCultureIgnoreCase =>
                     (CultureInfo.InvariantCulture.CompareInfo, CompareOptions.IgnoreCase),
 
-                StringComparison.Ordinal =>
-                    (CultureInfo.InvariantCulture.CompareInfo, CompareOptions.Ordinal),
-
                 StringComparison.OrdinalIgnoreCase =>
                     (CultureInfo.InvariantCulture.CompareInfo, CompareOptions.OrdinalIgnoreCase),
 
