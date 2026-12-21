@@ -191,6 +191,8 @@ namespace YuuSaku.Text
         [EditorBrowsable(EditorBrowsableState.Never)]
         public bool AppendLiteral(string value, int alignment = 0, ReadOnlySpan<char> format = default)
         {
+            if (string.IsNullOrEmpty(value)) return true;
+
             try
             {
                 var charLen = value.Length;
@@ -337,6 +339,131 @@ namespace YuuSaku.Text
         {
             if (value is null) return true;
             return AppendLiteral(value, alignment, format);
+        }
+
+        /// <summary>
+        /// Appends a character span as UTF-8 encoded bytes to the buffer.<br/>
+        /// 文字スパンを UTF-8 エンコードされたバイトとしてバッファーに追加します。
+        /// </summary>
+        /// <param name="value">The character span to append.<br/>
+        /// 追加する文字スパン。</param>
+        /// <param name="alignment"><br/>
+        /// この値に対して書き込む必要がある最小文字数。 値が負の場合は左揃えを示し、必要な最小値は絶対値です。</param>
+        /// <param name="format">This parameter is ignored.<br/>
+        /// このパラメーターは無視されます。</param>
+        /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false"/>.<br/>
+        /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false"/>。</returns>
+        /// <exception cref="InvalidOperationException">The value could not be encoded as UTF-8.</exception>
+        /// <exception cref="InternalBufferOverflowException">
+        /// The buffer is too small.
+        /// </exception>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public bool AppendFormatted(ReadOnlySpan<char> value, int alignment = 0, ReadOnlySpan<char> format = default)
+        {
+            try
+            {
+                var rented = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(value.Length));
+                try
+                {
+                    if (!Encoding.UTF8.TryGetBytes(value, rented, out int bytesWritten))
+                    {
+                        throw new InvalidOperationException($"ReadOnlySpan<char> のフォーマットに失敗しました。");
+                    }
+
+                    ReadOnlySpan<byte> utf8text = new ReadOnlySpan<byte>(rented, 0, bytesWritten);
+
+                    // 右詰め
+                    if (alignment > 0)
+                    {
+                        SpacePush(alignment - value.Length);
+                        Push(utf8text);
+                    }
+                    // 左詰め
+                    else if (alignment < 0)
+                    {
+                        Push(utf8text);
+                        SpacePush((0 - alignment) - value.Length);
+                    }
+                    else
+                    {
+                        Push(utf8text);
+                    }
+
+                    return true;
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(rented);
+                }
+            }
+            catch
+            {
+                if (_rented != null)
+                    ArrayPool<byte>.Shared.Return(_rented!);
+                _rented = null;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Appends a <see cref="bool" /> value to the buffer as <c>True</c> or <c>False</c>.<br/>
+        /// <see cref="bool" /> 値を <c>True</c> または <c>False</c> としてバッファーに追加します。
+        /// </summary>
+        /// <param name="value">The value to append.<br/>追加する値。</param>
+        /// <param name="alignment"><br/>
+        /// この値に対して書き込む必要がある最小文字数。 値が負の場合は左揃えを示し、必要な最小値は絶対値です。</param>
+        /// <param name="format">This parameter is ignored because <see cref="bool" /> has no formats.<br/>
+        /// <see cref="bool" /> には書式がないため、このパラメーターは無視されます。</param>
+        /// <returns><see langword="true" /> if the value was successfully appended; otherwise, <see langword="false"/>.<br/>
+        /// 値が正常に追加された場合は <see langword="true" />、それ以外は <see langword="false"/>。</returns>
+        /// <exception cref="InternalBufferOverflowException">
+        /// The buffer is too small.
+        /// </exception>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public bool AppendFormatted(bool value, int alignment = 0, ReadOnlySpan<char> format = default)
+            => AppendLiteral(value ? "True" : "False", alignment, format);
+
+        /// <summary>
+        /// Appends an arbitrary object to the buffer, or skips if <see langword="null" />.<br/>
+        /// 任意のオブジェクトをバッファーに追加します。null の場合はスキップします。
+        /// </summary>
+        /// <param name="value">The value to append, or <see langword="null" /> to skip.<br/>
+        /// 追加する値、またはスキップするには <see langword="null" />。</param>
+        /// <param name="alignment"><br/>
+        /// この値に対して書き込む必要がある最小文字数。 値が負の場合は左揃えを示し、必要な最小値は絶対値です。</param>
+        /// <param name="format">The format string passed to <see cref="IFormattable" /> when available.<br/>
+        /// 利用可能な場合 <see cref="IFormattable" /> に渡される書式文字列。</param>
+        /// <returns><see langword="true" /> if the value was successfully appended or skipped; otherwise, <see langword="false"/><br/>
+        /// 値が正常に追加されたかスキップされた場合は <see langword="true" />、それ以外は <see langword="false"/>。</returns>
+        /// <remarks>
+        /// This is the fallback overload for values that do not implement <see cref="IUtf8SpanFormattable" />,
+        /// such as enumerations, boxed nullable value types, and arbitrary reference types. The value is boxed
+        /// and rendered through <see cref="object.ToString()" /> or <see cref="IFormattable" />.<br/>
+        /// このオーバーロードは <see cref="IUtf8SpanFormattable" /> を実装していない値（列挙体、ボックス化された
+        /// Null 許容値型、任意の参照型など）向けの最終手段です。値はボックス化され、
+        /// <see cref="object.ToString()" /> または <see cref="IFormattable" /> で文字列化されます。
+        /// </remarks>
+        /// <exception cref="InternalBufferOverflowException">
+        /// The buffer is too small.
+        /// </exception>
+        [EditorBrowsable(EditorBrowsableState.Never)]
+        public bool AppendFormatted(object? value, int alignment = 0, ReadOnlySpan<char> format = default)
+        {
+            if (value is null)
+            {
+                return true;
+            }
+
+            if (value is IFormattable formattable)
+            {
+                var text = format.IsEmpty
+                    ? formattable.ToString(null, null)
+                    : formattable.ToString(format.ToString(), null);
+                return AppendLiteral(text ?? string.Empty, alignment, format);
+            }
+
+            return AppendLiteral(value.ToString() ?? string.Empty, alignment, format);
         }
 
     }

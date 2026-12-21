@@ -15,6 +15,24 @@ namespace YuuSaku.Text
     public static partial class Utf8StringSequenceExpansions
     {
         /// <summary>
+        /// Removes the specified prefix from the beginning of the Utf8StringSequence. <br/>
+        /// 指定されたプレフィックスを Utf8StringSequence の先頭から削除します。
+        /// </summary>
+        /// <param name="source">The Utf8StringSequence instance to trim. / 対象となる Utf8StringSequence インスタンス。</param>
+        /// <param name="value">The prefix to remove from the beginning. / 先頭から削除するプレフィックス。</param>
+        /// <returns>The Utf8StringSequence with the prefix removed, or the original if no match. <br/>
+        /// プレフィックスが削除された Utf8StringSequence、または一致しない場合は元の値。</returns>
+        public static Utf8StringSequence TrimPrefix(in this Utf8StringSequence source, in Utf8StringSpan value)
+        {
+            if (value.Length == 0 || source.Length < value.Length)
+            {
+                return source;
+            }
+
+            return source.Slice(0, value.Length).Equals(value) ? source.Slice(value.Length) : source;
+        }
+
+        /// <summary>
         /// Removes the specified prefix strings from the beginning of the Utf8StringSequence.<br/>
         /// Checks prefixes in descending order of length and removes the first matching one.<br/>
         /// 指定されたプレフィックス文字列を Utf8StringSequence の先頭から削除します。<br/>

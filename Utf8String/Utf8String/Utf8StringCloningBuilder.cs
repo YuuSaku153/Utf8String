@@ -18,10 +18,10 @@ namespace YuuSaku.Text
     /// </summary>
     public class Utf8StringCloningBuilder : IDisposable
     {
-        private const int StackLength = 13;
+        private const int QueueLength = 13;
 
-        [InlineArray(StackLength)]
-        private struct StackBuffer
+        [InlineArray(QueueLength)]
+        private struct QueueBuffer
         {
             private byte[]? _element0;
         }
@@ -29,9 +29,9 @@ namespace YuuSaku.Text
         private const int StartLength = 128;
         private int _nextLength;
 
-        private StackBuffer _stackBuffer;
-        private int _stackIndex;
-        private int _stackPosition;
+        private QueueBuffer _queueBuffer;
+        private int _queueIndex;
+        private int _queuePosition;
 
         private bool _largeFlag;
         private byte[] _largeBuffer;
@@ -58,12 +58,50 @@ namespace YuuSaku.Text
             _largeBuffer = Array.Empty<byte>();
             _largePosition = 0;
             _nextLength = StartLength;
-            _stackIndex = 0;
-            _stackPosition = 0;
-            for (int i = 0; i < StackLength; i++)
+            _queueIndex = 0;
+            _queuePosition = 0;
+            for (int i = 0; i < QueueLength; i++)
             {
-                _stackBuffer[0] = null;
+                _queueBuffer[i] = null;
             }
+        }
+
+        /// <summary>
+        /// Removes all appended bytes so the builder can be reused.<br/>
+        /// 追加されたすべてのバイトを削除し、ビルダーを再利用できるようにします。
+        /// </summary>
+        /// <exception cref="ObjectDisposedException">Thrown when the builder has already been disposed.<br/>
+        /// ビルダーが既に破棄されている場合にスローされます。</exception>
+        public void Clear()
+        {
+            if (disposedValue)
+            {
+                throw new ObjectDisposedException(nameof(Utf8StringCloningBuilder));
+            }
+
+            for (int i = 0; i < QueueLength; i++)
+            {
+                var buf = _queueBuffer[i];
+                if (buf != null)
+                {
+                    ArrayPool<byte>.Shared.Return(buf);
+                    _queueBuffer[i] = null;
+                }
+            }
+
+            if (_largeBuffer != null && _largeBuffer.Length > 0)
+            {
+                ArrayPool<byte>.Shared.Return(_largeBuffer);
+            }
+
+            _builder = new Utf8StringBuilder();
+            _largeFlag = false;
+            _largeBuffer = Array.Empty<byte>();
+            _largePosition = 0;
+            _nextLength = StartLength;
+            _queueIndex = 0;
+            _queuePosition = 0;
+            Length = 0;
         }
 
         /// <summary>
@@ -109,6 +147,27 @@ namespace YuuSaku.Text
         }
 
         /// <summary>
+        /// Appends the UTF-8 encoding of the specified string to the builder.<br/>
+        /// 指定された文字列の UTF-8 エンコードをビルダーに付加します。
+        /// </summary>
+        /// <param name="value">The string to encode and append. <see langword="null" /> or an empty string appends nothing.<br/>
+        /// エンコードして追加する文字列。<see langword="null" /> または空文字列の場合は何も追加されません。</param>
+        /// <exception cref="ObjectDisposedException">Thrown when the builder has already been disposed.<br/>
+        /// ビルダーが既に破棄されている場合にスローされます。</exception>
+        public void Append(string? value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return;
+            }
+
+            int maxByteCount = Encoding.UTF8.GetMaxByteCount(value.Length);
+            using var bytes = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
+            int bytesWriten = Encoding.UTF8.GetBytes(value, bytes.Span);
+            Append(bytes.Span.Slice(0, bytesWriten));
+        }
+
+        /// <summary>
         /// Appends the contents of a Utf8StringSpan to the builder.<br/>
         /// Utf8StringSpan の内容をビルダーに付加します。
         /// </summary>
@@ -130,50 +189,50 @@ namespace YuuSaku.Text
             {
                 while (inSpan.Length > 0)
                 {
-                    var buffer = _stackBuffer[_stackIndex];
+                    var buffer = _queueBuffer[_queueIndex];
                     if (buffer == null)
                     {
                         buffer = ArrayPool<byte>.Shared.Rent(_nextLength);
-                        _stackBuffer[_stackIndex] = buffer;
+                        _queueBuffer[_queueIndex] = buffer;
                         _nextLength = buffer.Length * 2;
-                        _stackPosition = 0;
+                        _queuePosition = 0;
                     }
 
-                    if (buffer.Length > _stackPosition)
+                    if (buffer.Length > _queuePosition)
                     {
-                        var len = Math.Min(buffer.Length - _stackPosition, inSpan.Length);
-                        inSpan.Slice(0, len).CopyTo(buffer.AsSpan(_stackPosition, len));
+                        var len = Math.Min(buffer.Length - _queuePosition, inSpan.Length);
+                        inSpan.Slice(0, len).CopyTo(buffer.AsSpan(_queuePosition, len));
                         inSpan = inSpan.Slice(len);
-                        _stackPosition += len;
+                        _queuePosition += len;
                         Length += len;
                     }
 
-                    if (buffer.Length <= _stackPosition)
+                    if (buffer.Length <= _queuePosition)
                     {
-                        if (_stackIndex < StackLength - 1)
+                        if (_queueIndex < QueueLength - 1)
                         {
-                            _stackIndex++;
-                            _stackPosition = 0;
+                            _queueIndex++;
+                            _queuePosition = 0;
                         }
                         else
                         {
                             var total = 0;
-                            for (int i = 0; i < StackLength; i++)
+                            for (int i = 0; i < QueueLength; i++)
                             {
-                                total += _stackBuffer[i]?.Length ?? 0;
+                                total += _queueBuffer[i]?.Length ?? 0;
                             }
 
                             var position = 0;
                             var memory = new byte[total];
-                            for (int i = 0; i < StackLength; i++)
+                            for (int i = 0; i < QueueLength; i++)
                             {
-                                var buf = _stackBuffer[i];
+                                var buf = _queueBuffer[i];
                                 if (buf != null)
                                 {
                                     buf.CopyTo(memory, position);
                                     position += buf.Length;
                                     ArrayPool<byte>.Shared.Return(buf);
-                                    _stackBuffer[i] = null;
+                                    _queueBuffer[i] = null;
                                 }
                             }
 
@@ -260,28 +319,28 @@ namespace YuuSaku.Text
             {
                 var lastlength = 0;
                 var total = 0;
-                for (int i = 0; i <= _stackIndex; i++)
+                for (int i = 0; i <= _queueIndex; i++)
                 {
-                    lastlength = _stackBuffer[i]?.Length ?? 0;
+                    lastlength = _queueBuffer[i]?.Length ?? 0;
                     total += lastlength;
                 }
 
-                total -= lastlength - _stackPosition;
+                total -= lastlength - _queuePosition;
 
                 if (total > 0)
                 {
                     var position = 0;
                     var memory = new byte[total];
-                    for (int i = 0; i <= _stackIndex; i++)
+                    for (int i = 0; i <= _queueIndex; i++)
                     {
-                        var buf = _stackBuffer[i];
+                        var buf = _queueBuffer[i];
                         if (buf != null)
                         {
                             var len = Math.Min(buf.Length, total - position);
                             buf.AsSpan().Slice(0, len).CopyTo(memory.AsSpan().Slice(position, len));
                             position += buf.Length;
                             ArrayPool<byte>.Shared.Return(buf);
-                            _stackBuffer[i] = null;
+                            _queueBuffer[i] = null;
                         }
                     }
 
@@ -306,6 +365,91 @@ namespace YuuSaku.Text
         }
 
         /// <summary>
+        /// Copies the accumulated bytes into the destination without consuming the builder.<br/>
+        /// ビルダーを消費せずに、蓄積されたバイトをコピー先にコピーします。
+        /// </summary>
+        /// <param name="destination">The destination buffer, which must be at least <see cref="Length"/> bytes long.<br/>
+        /// <see cref="Length"/> 以上の長さを持つコピー先バッファ。</param>
+        /// <returns>The number of bytes copied.<br/>コピーされたバイト数。</returns>
+        /// <exception cref="ArgumentException">Thrown when <paramref name="destination"/> is too short.<br/>
+        /// <paramref name="destination"/> が短すぎる場合にスローされます。</exception>
+        /// <exception cref="ObjectDisposedException">Thrown when the builder has already been disposed.<br/>
+        /// ビルダーが既に破棄されている場合にスローされます。</exception>
+        public int CopyTo(Span<byte> destination)
+        {
+            if (disposedValue)
+            {
+                throw new ObjectDisposedException(nameof(Utf8StringCloningBuilder));
+            }
+
+            if (destination.Length < Length)
+            {
+                throw new ArgumentException($"Destination is shorter than the accumulated length ({Length}).", nameof(destination));
+            }
+
+            int position = 0;
+            if (!_largeFlag)
+            {
+                for (int i = 0; i <= _queueIndex; i++)
+                {
+                    var buf = _queueBuffer[i];
+                    if (buf == null)
+                    {
+                        break;
+                    }
+
+                    var len = i == _queueIndex ? _queuePosition : buf.Length;
+                    buf.AsSpan(0, len).CopyTo(destination.Slice(position, len));
+                    position += len;
+                }
+            }
+            else
+            {
+                foreach (var segment in _builder.AsStringSequence().AsSequence())
+                {
+                    segment.Span.CopyTo(destination.Slice(position, segment.Length));
+                    position += segment.Length;
+                }
+
+                _largeBuffer.AsSpan(0, _largePosition).CopyTo(destination.Slice(position, _largePosition));
+                position += _largePosition;
+            }
+
+            return position;
+        }
+
+        /// <summary>
+        /// Decodes the accumulated bytes as UTF-8 without consuming the builder.<br/>
+        /// ビルダーを消費せずに、蓄積されたバイトを UTF-8 としてデコードします。
+        /// </summary>
+        /// <returns>The decoded string.<br/>デコードされた文字列。</returns>
+        /// <exception cref="ObjectDisposedException">Thrown when the builder has already been disposed.<br/>
+        /// ビルダーが既に破棄されている場合にスローされます。</exception>
+        public override string ToString()
+        {
+            if (disposedValue)
+            {
+                throw new ObjectDisposedException(nameof(Utf8StringCloningBuilder));
+            }
+
+            if (Length == 0)
+            {
+                return string.Empty;
+            }
+
+            var buffer = ArrayPool<byte>.Shared.Rent((int)Length);
+            try
+            {
+                CopyTo(buffer);
+                return Encoding.UTF8.GetString(buffer, 0, (int)Length);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buffer);
+            }
+        }
+
+        /// <summary>
         /// Dispose
         /// </summary>
         /// <param name="disposing"></param>
@@ -317,13 +461,13 @@ namespace YuuSaku.Text
 
                 if (disposing)
                 {
-                    for (int i = 0; i <= _stackIndex; i++)
+                    for (int i = 0; i <= _queueIndex; i++)
                     {
-                        var buf = _stackBuffer[i];
+                        var buf = _queueBuffer[i];
                         if (buf != null)
                         {
                             ArrayPool<byte>.Shared.Return(buf);
-                            _stackBuffer[i] = null;
+                            _queueBuffer[i] = null;
                         }
                     }
 

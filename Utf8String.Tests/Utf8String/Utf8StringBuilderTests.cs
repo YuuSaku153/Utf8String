@@ -221,5 +221,290 @@ namespace Utf8String.Tests
         }
 
         #endregion
+
+        #region Length
+
+        /// <summary>
+        /// Length - 初期状態では 0
+        /// </summary>
+        [Fact]
+        public void Length_Initial_IsZero()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+        }
+
+        /// <summary>
+        /// Length - 追加した UTF-8 バイト数の合計を返す
+        /// </summary>
+        [Fact]
+        public void Length_AfterAppend_ReturnsTotalByteCount()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("Hello")));
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("World")));
+
+            // Assert
+            Assert.Equal(10L, builder.Length);
+        }
+
+        /// <summary>
+        /// Length - 空のメモリを追加しても変化しない
+        /// </summary>
+        [Fact]
+        public void Length_EmptyAppend_DoesNotChange()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("Hello")));
+
+            // Act
+            builder.Append(new Utf8StringMemory(Array.Empty<byte>()));
+
+            // Assert
+            Assert.Equal(5L, builder.Length);
+        }
+
+        /// <summary>
+        /// Length - マルチバイト文字はバイト数として計上される
+        /// </summary>
+        [Fact]
+        public void Length_MultiByteText_CountsBytes()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("あ")));
+
+            // Assert
+            Assert.Equal(3L, builder.Length);
+        }
+
+        #endregion
+
+        #region Clear
+
+        /// <summary>
+        /// Clear - 追加済みの内容がすべて削除される
+        /// </summary>
+        [Fact]
+        public void Clear_AfterAppend_RemovesAllContent()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("Hello")));
+
+            // Act
+            builder.Clear();
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+            Assert.True(builder.AsStringSequence().IsEmpty);
+        }
+
+        /// <summary>
+        /// Clear - クリア後に再使用できる
+        /// </summary>
+        [Fact]
+        public void Clear_ThenAppend_ReusesBuilder()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("Hello")));
+
+            // Act
+            builder.Clear();
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("World")));
+
+            // Assert
+            Assert.Equal(5L, builder.Length);
+            Assert.Equal("World", builder.ToString());
+        }
+
+        /// <summary>
+        /// Clear - 空の状態で呼び出しても例外が発生しない
+        /// </summary>
+        [Fact]
+        public void Clear_OnEmptyBuilder_DoesNotThrow()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Clear();
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+        }
+
+        #endregion
+
+        #region Append(string)
+
+        /// <summary>
+        /// Append(string) - 文字列が UTF-8 エンコードされて追加される
+        /// </summary>
+        [Fact]
+        public void Append_String_AppendsUtf8EncodedBytes()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append("Hello");
+
+            // Assert
+            Assert.Equal(5L, builder.Length);
+            Assert.Equal("Hello", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - 複数回呼び出すと連結される
+        /// </summary>
+        [Fact]
+        public void Append_String_MultipleCalls_Concatenates()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append("Hello");
+            builder.Append(" ");
+            builder.Append("World");
+
+            // Assert
+            Assert.Equal("Hello World", builder.ToString());
+            Assert.Equal(11L, builder.Length);
+        }
+
+        /// <summary>
+        /// Append(string) - マルチバイト文字が正しくエンコードされる
+        /// </summary>
+        [Fact]
+        public void Append_String_MultiByteText_EncodesAsUtf8()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append("あいう");
+
+            // Assert
+            Assert.Equal(9L, builder.Length);
+            Assert.Equal("あいう", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - 空の文字列を追加しても変化しない
+        /// </summary>
+        [Fact]
+        public void Append_String_EmptyString_DoesNotAppend()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append(string.Empty);
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+            Assert.True(builder.AsStringSequence().IsEmpty);
+        }
+
+        /// <summary>
+        /// Append(string) - null を指定した場合は何も追加されない
+        /// </summary>
+        [Fact]
+        public void Append_String_Null_AppendsNothing()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act
+            builder.Append((string?)null);
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+            Assert.True(builder.AsStringSequence().IsEmpty);
+        }
+
+        /// <summary>
+        /// Append(string) - null 許容の文字列変数をキャストせずに指定できる
+        /// </summary>
+        [Fact]
+        public void Append_String_NullableVariable_NeedsNoCast()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            string? value = "Hello";
+
+            // Act
+            builder.Append(value);
+
+            // Assert
+            Assert.Equal(5L, builder.Length);
+            Assert.Equal("Hello", builder.ToString());
+        }
+
+        #endregion
+
+        #region ToString
+
+        /// <summary>
+        /// ToString - 追加されたバイトが UTF-8 としてデコードされる
+        /// </summary>
+        [Fact]
+        public void ToString_AfterAppend_ReturnsDecodedString()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("Hello")));
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("World")));
+
+            // Act & Assert
+            Assert.Equal("HelloWorld", builder.ToString());
+        }
+
+        /// <summary>
+        /// ToString - 複数回呼び出しても同じ結果を返す
+        /// </summary>
+        [Fact]
+        public void ToString_MultipleCalls_ReturnsSameContent()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append("Hello");
+
+            // Act
+            var first = builder.ToString();
+            var second = builder.ToString();
+
+            // Assert
+            Assert.Equal(first, second);
+            Assert.Equal(5L, builder.Length);
+        }
+
+        /// <summary>
+        /// ToString - 空の場合、空の文字列を返す
+        /// </summary>
+        [Fact]
+        public void ToString_EmptyBuilder_ReturnsEmptyString()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+
+            // Act & Assert
+            Assert.Equal(string.Empty, builder.ToString());
+        }
+
+        #endregion
     }
 }

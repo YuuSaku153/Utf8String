@@ -68,6 +68,14 @@ namespace YuuSaku.Text
             return source.EndsWith(buffer.Slice(0, bytesWritten));
         }
 
+        /// <summary>
+        /// Determines whether the end of this Utf8StringSpan matches the specified Utf8StringSequence using an ordinal comparison.<br/>
+        /// この Utf8StringSpan の末尾が、指定された Utf8StringSequence と序数比較で一致するかを確認します。
+        /// </summary>
+        /// <param name="source">The Utf8StringSpan to test. / 検証対象の Utf8StringSpan。</param>
+        /// <param name="value">The Utf8StringSequence to compare to the end of this Utf8StringSpan. / この Utf8StringSpan の末尾と比較する Utf8StringSequence。</param>
+        /// <returns>true if value matches the end of this Utf8StringSpan; otherwise, false.<br/>
+        /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
         internal static bool EndsWith(in this Utf8StringSpan source, in Utf8StringSequence value)
         {
             if (value.IsEmpty)
@@ -83,6 +91,14 @@ namespace YuuSaku.Text
             return source.Slice(offset, (int)value.Length).SequenceEqual(value);
         }
 
+        /// <summary>
+        /// Determines whether the end of this Utf8StringSpan matches the specified Utf8StringSpan using an ordinal comparison.<br/>
+        /// この Utf8StringSpan の末尾が、指定された Utf8StringSpan と序数比較で一致するかを確認します。
+        /// </summary>
+        /// <param name="source">The Utf8StringSpan to test. / 検証対象の Utf8StringSpan。</param>
+        /// <param name="value">The Utf8StringSpan to compare to the end of this Utf8StringSpan. / この Utf8StringSpan の末尾と比較する Utf8StringSpan。</param>
+        /// <returns>true if value matches the end of this Utf8StringSpan; otherwise, false.<br/>
+        /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
         internal static bool EndsWith(in this Utf8StringSpan source, in Utf8StringSpan value)
         {
             if (value.IsEmpty)

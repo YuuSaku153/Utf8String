@@ -731,6 +731,527 @@ namespace Utf8String.Tests
             Assert.True(((Utf8StringSequence)stream.AsSequence()).Equals(sequence));
         }
 
+        #region Length
+
+        /// <summary>
+        /// Length - 初期化直後の場合
+        /// </summary>
+        [Fact]
+        public void Length_Initial_ReturnsZero()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            var length = builder.Length;
+
+            // Assert
+            Assert.Equal(0L, length);
+        }
+
+        /// <summary>
+        /// Length - ASCII 文字列を複数回付加した場合
+        /// </summary>
+        [Fact]
+        public void Length_MultipleAsciiAppends_ReturnsTotalByteCount()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            builder.Append("Hello");
+            builder.Append(" ");
+            builder.Append("World");
+
+            // Assert
+            Assert.Equal(11L, builder.Length);
+        }
+
+        /// <summary>
+        /// Length - マルチバイト文字列を付加した場合
+        /// </summary>
+        [Fact]
+        public void Length_MultiByteAppends_ReturnsByteCountNotCharCount()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            builder.Append("あ");
+
+            // Assert
+            Assert.Equal(3L, builder.Length);
+        }
+
+        /// <summary>
+        /// Length - 空文字列を付加した場合
+        /// </summary>
+        [Fact]
+        public void Length_EmptyStringAppend_ReturnsZero()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            builder.Append(string.Empty);
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+        }
+
+        #endregion
+
+        #region Clear
+
+        /// <summary>
+        /// Clear - データが追加された状態で呼び出した場合
+        /// </summary>
+        [Fact]
+        public void Clear_AfterAppend_ResetsLengthAndContent()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+
+            // Act
+            builder.Clear();
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+            Assert.Equal(string.Empty, builder.ToString());
+        }
+
+        /// <summary>
+        /// Clear - 呼び出し後にビルダーを再利用した場合
+        /// </summary>
+        [Fact]
+        public void Clear_ThenAppend_ReusesBuilder()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("First");
+            builder.Clear();
+
+            // Act
+            builder.Append("Second");
+
+            // Assert
+            Assert.Equal(6L, builder.Length);
+            Assert.Equal("Second", builder.ToString());
+        }
+
+        /// <summary>
+        /// Clear - 空の状態で呼び出した場合
+        /// </summary>
+        [Fact]
+        public void Clear_EmptyBuilder_DoesNotThrow()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act & Assert
+            builder.Clear();
+            Assert.Equal(0L, builder.Length);
+        }
+
+        /// <summary>
+        /// Clear - 大量データで.large バッファを使用した後に呼び出した場合
+        /// </summary>
+        [Fact]
+        public void Clear_AfterLargeAppend_ResetsBuilder()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            var large = new string('あ', 2000);
+            builder.Append(large);
+
+            // Act
+            builder.Clear();
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+            Assert.Equal(string.Empty, builder.ToString());
+        }
+
+        /// <summary>
+        /// Clear - 破棄後に呼び出した場合
+        /// </summary>
+        [Fact]
+        public void Clear_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.Clear());
+        }
+
+        #endregion
+
+        #region Append(string)
+
+        /// <summary>
+        /// Append(string) - ASCII 文字列を付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_String_AppendsAsciiText()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            builder.Append("Hello");
+
+            // Assert
+            Assert.Equal("Hello", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - 複数回付加して連結される場合
+        /// </summary>
+        [Fact]
+        public void Append_String_MultipleCalls_Concatenates()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            builder.Append("Hello");
+            builder.Append(", ");
+            builder.Append("World");
+            builder.Append('!');
+
+            // Assert
+            Assert.Equal("Hello, World!", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - マルチバイト文字列を付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_String_AppendsMultiByteText()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            builder.Append("こんにちは");
+
+            // Assert
+            Assert.Equal(15L, builder.Length);
+            Assert.Equal("こんにちは", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - 空文字列を付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_String_Empty_IsNoOp()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+
+            // Act
+            builder.Append(string.Empty);
+
+            // Assert
+            Assert.Equal(5L, builder.Length);
+            Assert.Equal("Hello", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - null を付加した場合は何も追加されない
+        /// </summary>
+        [Fact]
+        public void Append_String_Null_AppendsNothing()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            string? value = null;
+
+            // Act
+            builder.Append(value);
+
+            // Assert
+            Assert.Equal(0L, builder.Length);
+            Assert.Equal(string.Empty, builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - null 許容の文字列変数をキャストせずに付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_String_NullableVariable_NeedsNoCast()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            string? value = "Hello";
+
+            // Act
+            builder.Append(value);
+
+            // Assert
+            Assert.Equal(5L, builder.Length);
+            Assert.Equal("Hello", builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - 大きな文字列を付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_String_LargeText_AppendsAllBytes()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            var text = new string('あ', 200);
+
+            // Act
+            builder.Append(text);
+
+            // Assert
+            Assert.Equal(600L, builder.Length);
+            Assert.Equal(text, builder.ToString());
+        }
+
+        /// <summary>
+        /// Append(string) - 破棄後に付加した場合
+        /// </summary>
+        [Fact]
+        public void Append_String_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.Append("Hello"));
+        }
+
+        #endregion
+
+        #region CopyTo(Span<byte>)
+
+        /// <summary>
+        /// CopyTo - 十分なサイズの転送先にコピーした場合
+        /// </summary>
+        [Fact]
+        public void CopyTo_SufficientDestination_CopiesAllBytes()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+            var destination = new byte[5];
+
+            // Act
+            var written = builder.CopyTo(destination);
+
+            // Assert
+            Assert.Equal(5, written);
+            Assert.Equal("Hello", Encoding.UTF8.GetString(destination));
+        }
+
+        /// <summary>
+        /// CopyTo - 余剰のある転送先にコピーした場合
+        /// </summary>
+        [Fact]
+        public void CopyTo_LargerDestination_CopiesOnlyLengthBytes()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("abc");
+            var destination = new byte[10];
+
+            // Act
+            var written = builder.CopyTo(destination);
+
+            // Assert
+            Assert.Equal(3, written);
+            Assert.Equal("abc", Encoding.UTF8.GetString(destination, 0, written));
+        }
+
+        /// <summary>
+        /// CopyTo - 空のビルダーからコピーした場合
+        /// </summary>
+        [Fact]
+        public void CopyTo_EmptyBuilder_ReturnsZero()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            var written = builder.CopyTo(Span<byte>.Empty);
+
+            // Assert
+            Assert.Equal(0, written);
+        }
+
+        /// <summary>
+        /// CopyTo - 短すぎる転送先にコピーした場合
+        /// </summary>
+        [Fact]
+        public void CopyTo_DestinationTooShort_ThrowsArgumentException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+            var destination = new byte[3];
+
+            // Act & Assert
+            Assert.Throws<ArgumentException>(() => builder.CopyTo(destination));
+        }
+
+        /// <summary>
+        /// CopyTo - 複数回呼び出しても内容が変わらない場合
+        /// </summary>
+        [Fact]
+        public void CopyTo_CalledTwice_IsNotDestructive()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+            var first = new byte[5];
+            var second = new byte[5];
+
+            // Act
+            var firstWritten = builder.CopyTo(first);
+            var secondWritten = builder.CopyTo(second);
+
+            // Assert
+            Assert.Equal(firstWritten, secondWritten);
+            Assert.Equal(first, second);
+        }
+
+        /// <summary>
+        /// CopyTo - 大量データを含む場合
+        /// </summary>
+        [Fact]
+        public void CopyTo_LargeContent_CopiesAllBytes()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            var text = new string('あ', 2000);
+            builder.Append(text);
+            var destination = new byte[(int)builder.Length];
+
+            // Act
+            var written = builder.CopyTo(destination);
+
+            // Assert
+            Assert.Equal((int)builder.Length, written);
+            Assert.Equal(text, Encoding.UTF8.GetString(destination, 0, written));
+        }
+
+        /// <summary>
+        /// CopyTo - 破棄後に呼び出した場合
+        /// </summary>
+        [Fact]
+        public void CopyTo_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.CopyTo(stackalloc byte[1]));
+        }
+
+        #endregion
+
+        #region ToString
+
+        /// <summary>
+        /// ToString - 蓄積されたバイトがデコードされる場合
+        /// </summary>
+        [Fact]
+        public void ToString_AfterAppend_ReturnsDecodedText()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+            builder.Append(" ");
+            builder.Append("世界");
+
+            // Act
+            var result = builder.ToString();
+
+            // Assert
+            Assert.Equal("Hello 世界", result);
+        }
+
+        /// <summary>
+        /// ToString - 複数回呼び出した場合
+        /// </summary>
+        [Fact]
+        public void ToString_CalledTwice_IsNotDestructive()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Append("Hello");
+
+            // Act
+            var first = builder.ToString();
+            var second = builder.ToString();
+
+            // Assert
+            Assert.Equal("Hello", first);
+            Assert.Equal(first, second);
+            Assert.Equal(5L, builder.Length);
+        }
+
+        /// <summary>
+        /// ToString - 空のビルダーの場合
+        /// </summary>
+        [Fact]
+        public void ToString_EmptyBuilder_ReturnsEmptyString()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+
+            // Act
+            var result = builder.ToString();
+
+            // Assert
+            Assert.Equal(string.Empty, result);
+        }
+
+        /// <summary>
+        /// ToString - 大量データの場合
+        /// </summary>
+        [Fact]
+        public void ToString_LargeContent_ReturnsDecodedText()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            var text = new string('あ', 2000);
+            builder.Append(text);
+
+            // Act
+            var result = builder.ToString();
+
+            // Assert
+            Assert.Equal(text, result);
+        }
+
+        /// <summary>
+        /// ToString - 破棄後に呼び出した場合
+        /// </summary>
+        [Fact]
+        public void ToString_AfterDispose_ThrowsObjectDisposedException()
+        {
+            // Arrange
+            var builder = new Utf8StringCloningBuilder();
+            builder.Dispose();
+
+            // Act & Assert
+            Assert.Throws<ObjectDisposedException>(() => builder.ToString());
+        }
+
+        #endregion
+
 
     }
 }

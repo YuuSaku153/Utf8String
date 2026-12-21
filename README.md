@@ -167,12 +167,17 @@ Every operation exists on all three types unless the table says otherwise.
 | --- | --- | :---: | :---: | :---: | --- |
 | Search | `IndexOf`, `LastIndexOf` | ✅ | ✅ | ✅ | `int` |
 | Search any | `IndexOfAny`, `LastIndexOfAny` | ✅ | ✅ | ✅ | `int` |
-| Prefix any | `StartsWithAnyIndex` | ✅ | ✅ | ✅ | `int` |
-| Prefix / suffix | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
 | Contains | `Contains` | ✅ | ✅ | ✅ | `bool` |
+| Prefix any | `StartsWithAny`, `StartsWithAnyIndex` | ✅ | ✅ | ✅ | `bool` / `int` |
+| Suffix any | `EndsWithAny`, `EndsWithAnyIndex` | ✅ | ✅ | ✅ | `bool` / `int` |
+| Prefix / suffix | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
 | Trim | `Trim`, `TrimStart`, `TrimEnd` | ✅ | ✅ | ✅ | same type |
 | Trim affix | `TrimPrefix`, `TrimSuffix` | ✅ | ✅ | ✅ | same type |
 | Split | `Split`, `SplitAny` | ❌ | ✅ | ✅ | enumerator of `Utf8StringSequence` |
+| Pad | `PadLeft`, `PadRight` | ✅ | ✅ | ✅ | same type |
+| Slice | `Slice(int, int)`, `Slice(Range)`, `this[Range]` | ✅ | ✅ | ✅ | same type |
+| Copy out | `CopyTo`, `TryCopyTo` | ✅ | ✅ | ✅ | `void` / `bool` |
+| Rune count | `RuneCount` | ✅ | ✅ | ✅ | `int` |
 | Replace | `Replace` | ✅ | ✅ | ✅ | `Utf8StringSequence` |
 | Case | `AsciiToUpper`, `AsciiToLower` | ✅ | ✅ | ✅ | `Utf8StringMemory` |
 | Null check | `IsNullOrEmpty`, `IsNullOrWhiteSpace` | ✅ | ✅ | ✅ | `bool` |
@@ -220,6 +225,18 @@ Utf8SearchValues words = new(Utf8String.Convert("World"), Utf8String.Convert("C#
 int word = text.IndexOfAny(words);            // 7
 ```
 
+`Contains` follows the same shape as `IndexOf`: it is ordinal when given no comparison, and accepts a
+`StringComparison`, or a `CompareInfo` together with `CompareOptions`:
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+text.Contains("llo"u8);                                                  // True  (ordinal)
+text.Contains("world"u8, StringComparison.OrdinalIgnoreCase);             // True
+text.Contains("WORLD"u8, StringComparison.Ordinal);                       // False
+text.Contains("llo"u8, CultureInfo.InvariantCulture.CompareInfo, CompareOptions.None);   // True
+```
+
 ### Prefix and suffix
 
 ```csharp
@@ -233,6 +250,31 @@ bool firstByte = request.StartsWith((byte)'G');                        // True
 int matched = request.StartsWithAnyIndex(
 	[Utf8String.Convert("GET "), Utf8String.Convert("POST ")],
 	StringComparison.Ordinal);                                        // 0
+```
+
+`StartsWith` / `EndsWith` also provide ordinal overloads that take no `StringComparison` argument, so
+the common case reads naturally:
+
+```csharp
+bool isGet = request.StartsWith("GET "u8);                        // True (ordinal)
+bool isHttp = request.EndsWith("1.1"u8);                          // True (ordinal)
+bool same = request.StartsWith(Utf8String.Convert("GET "));        // True (ordinal)
+```
+
+`StartsWithAny` / `EndsWithAny` answer the yes/no question; the `…AnyIndex` forms report *which* entry
+matched (`-1` when none did). The `…AnyIndex` methods require an explicit `StringComparison`.
+
+```csharp
+Utf8StringMemory[] methods = [Utf8String.Convert("GET "), Utf8String.Convert("POST ")];
+
+bool isKnown = request.StartsWithAny(methods);                     // True
+int which = request.StartsWithAnyIndex(methods, StringComparison.Ordinal);   // 0
+
+Utf8StringMemory file = Utf8String.Convert("report.csv");
+Utf8StringMemory[] extensions = [Utf8String.Convert(".csv"), Utf8String.Convert(".tsv")];
+
+bool isData = file.EndsWithAny(extensions);                        // True
+int kind = file.EndsWithAnyIndex(extensions, StringComparison.Ordinal);      // 0
 ```
 
 ### Trim
@@ -252,9 +294,66 @@ Utf8StringMemory unquoted = quoted.Trim('"');   // "Hello, World!"
 
 // TrimPrefix / TrimSuffix remove whole strings, not character sets
 Utf8StringMemory path = Utf8String.Convert("/api/users");
-Utf8StringMemory tail = path.TrimPrefix("/api"u8.ToArray());     // "/users"
-Utf8StringMemory head = path.TrimSuffix("/users"u8.ToArray());   // "/api"
+Utf8StringMemory tail = path.TrimPrefix("/api"u8);     // "/users"
+Utf8StringMemory head = path.TrimSuffix("/users"u8);   // "/api"
 ```
+
+A single affix is accepted directly — no `Utf8String.Convert` wrapper and no `.ToArray()` copy is needed.
+Passing several affixes at once still uses `params ReadOnlySpan<Utf8StringMemory>`:
+
+```csharp
+Utf8StringMemory namespaced = Utf8String.Convert("System.Text.Json");
+Utf8StringMemory bare = namespaced.TrimPrefix("System."u8);   // "Text.Json"
+```
+
+### Padding
+
+`PadLeft` / `PadRight` grow the value to `totalWidth` **bytes** using a single padding byte (a space by
+default). When the value is already wide enough the source is returned unchanged for
+`Utf8StringSequence`; `Utf8StringSpan` and `Utf8StringMemory` allocate a new buffer.
+
+```csharp
+Utf8StringMemory cell = Utf8String.Convert("42");
+
+Utf8StringMemory left = cell.PadLeft(6);              // "    42"
+Utf8StringMemory right = cell.PadRight(6, (byte)'.'); // "42...."
+```
+
+### Slicing and ranges
+
+All three types accept a `Range`, including from-the-end indexes, and slicing never copies bytes:
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+Utf8StringMemory greeting = text[..5];        // "Hello"
+Utf8StringMemory subject = text[7..];         // "World!"
+Utf8StringMemory tail = text[^6..^1];         // "World"
+Utf8StringMemory same = text.Slice(..);       // the whole value
+```
+
+`Utf8StringSequence` accepts the same syntax and keeps its `Slice(long start, long length)` overload for
+offsets that do not fit in an `int`:
+
+```csharp
+Utf8StringSequence seq = Encoding.UTF8.GetBytes("Hello, World!");
+
+Utf8StringSequence part = seq[7..];           // "World!"
+Utf8StringSequence byLong = seq.Slice(7L, 6L); // long offsets
+```
+
+### Counting runes
+
+`Length` is always a byte count. `RuneCount` decodes just enough to count characters without allocating:
+
+```csharp
+Utf8StringMemory emoji = Utf8String.Convert("😀abc");
+
+emoji.Length;      // 7 bytes
+emoji.RuneCount;   // 4 runes
+```
+
+An invalid or truncated sequence counts as one rune, matching `EnumerateRunes(replaceInvalidSequences: true)`.
 
 ### Split
 
@@ -340,9 +439,38 @@ Span<byte> buffer = stackalloc byte[64];
 Utf8StringSpan result = Utf8String.Format(buffer, $"Hello, {name}!");
 ```
 
-Formatted values must implement `IUtf8SpanFormattable` (all three `Utf8String*` types plus the BCL
-numerics, `DateTime`, `Guid`, …) or be `string`. Alignment right-aligns when positive and left-aligns
-when negative. If the supplied buffer is too small, an `InternalBufferOverflowException` is thrown.
+Alignment right-aligns when positive and left-aligns when negative. If the supplied buffer is too
+small, an `InternalBufferOverflowException` is thrown.
+
+### Supported value types
+
+| Value | Overload selected | Allocation | Notes |
+| --- | --- | --- | --- |
+| Anything implementing `IUtf8SpanFormattable` — the three `Utf8String*` types, the BCL numerics, `char`, `DateTime`, `DateTimeOffset`, `Guid`, … | `AppendFormatted<T> where T : IUtf8SpanFormattable, allows ref struct` | none (pooled scratch only) | Fastest path; `Utf8String*` values additionally accept the prefix specifiers in [section 8](#8-format-specifiers) |
+| `string` | `AppendFormatted(string?)` | none | `null` is skipped entirely |
+| `ReadOnlySpan<char>`, `Span<char>` | `AppendFormatted(ReadOnlySpan<char>)` | none | Alignment counts UTF-16 code units, not bytes; the format string is ignored |
+| `bool` | `AppendFormatted(bool)` | none | Always `True` / `False`; the format string is ignored |
+| Enumerations, `int?` and other nullable value types, and any other reference type | `AppendFormatted(object?)` | **boxes the value** | Rendered with `IFormattable.ToString(format, null)` when available, otherwise `object.ToString()`; `null` is skipped |
+
+```csharp
+object boxed = 254;
+bool flag = true;
+ReadOnlySpan<char> text = "ready";
+DayOfWeek day = DayOfWeek.Friday;
+int? count = null;
+
+Utf8StringMemory s = Utf8String.Format($"{boxed:X}|{flag}|{text}|{day}|{count}");
+// "FE|True|ready|Friday|"
+```
+
+`null` is always skipped rather than rendered as an empty string, matching
+`DefaultInterpolatedStringHandler`. `ReadOnlySpan<byte>` and `byte[]` **cannot** be interpolated —
+there is no overload for them, and adding one would make `byte[]` ambiguous between the span form and
+the `object?` form. Convert first (`Utf8String.Convert(bytes)`, or a `Utf8StringSpan`) or interpolate
+the decoded `string`.
+
+The `object?` path boxes and builds an intermediate `string`. Keep it out of hot loops and prefer a
+type that implements `IUtf8SpanFormattable`.
 
 ## 8. Format specifiers
 
@@ -463,9 +591,10 @@ Two builders, for two very different jobs:
 | --- | --- | --- |
 | Kind | `struct` | `class`, `IDisposable` |
 | Copies bytes? | **No** — links existing segments into a chain | **Yes** — copies into pooled buffers |
-| Append | `Utf8StringMemory`, `Utf8StringSequence` | `byte`, `char`, `Rune`, `Utf8StringSpan`, `Utf8StringSequence` |
-| Result | `AsStringSequence()` | `ToStringSequence()` |
-| `Length` | — | `long` |
+| Append | `Utf8StringMemory`, `Utf8StringSequence`, `string` | `byte`, `char`, `Rune`, `string`, `Utf8StringSpan`, `Utf8StringSequence` |
+| Result | `AsStringSequence()`, `ToString()` | `ToStringSequence()`, `ToString()`, `CopyTo(Span<byte>)` |
+| `Length` | `long` | `long` |
+| Reuse | `Clear()` | `Clear()` |
 | Cleanup | none needed | must be disposed; `ToStringSequence()` disposes it |
 
 Use `Utf8StringBuilder` when you already own the byte buffers and just want to present them as one
@@ -500,6 +629,25 @@ using (Utf8StringCloningBuilder builder = new())
 
 > `ToStringSequence()` finalises and disposes the builder. Calling it again — or appending afterwards —
 > throws `ObjectDisposedException`.
+
+`ToString()` and `CopyTo(Span<byte>)` read the accumulated bytes **without** consuming the builder, and
+`Clear()` returns the pooled buffers so the same instance can be filled again:
+
+```csharp
+using Utf8StringCloningBuilder builder = new();
+
+builder.Append("Hello, ");      // string is encoded for you
+builder.Append("World!");
+
+Console.WriteLine(builder.Length);          // 13
+Console.WriteLine(builder.ToString());      // "Hello, World!"  (repeatable)
+
+Span<byte> buffer = stackalloc byte[(int)builder.Length];
+int written = builder.CopyTo(buffer);       // 13, builder still usable
+
+builder.Clear();
+builder.Append("Again");                    // reuse without reallocating
+```
 
 ## 11. Enumerating bytes, chars and runes
 
@@ -556,32 +704,54 @@ bad.Span.IsUtf8Valid();       // False
 
 Verified against the current build — these are the things that surprise people:
 
-1. **`IndexOf` / `LastIndexOf` / `StartsWith` / `EndsWith` require a `StringComparison`** when the
-   argument is another UTF-8 string value. `text.StartsWith("GET "u8)` does **not** compile; write
-   `text.StartsWith("GET "u8, StringComparison.Ordinal)`. The `byte` / `char` / `Rune` overloads are
-   ordinal and take no comparison argument.
-2. **`Contains` is ordinal only** — there is no `StringComparison` overload.
-3. **`Split` / `SplitAny` do not exist on `Utf8StringSpan`.** Convert to `Utf8StringMemory` or
+1. **`IndexOf` / `LastIndexOf` require a `StringComparison`** when the argument is another UTF-8 string
+   value. `text.IndexOf("World"u8)` does **not** compile; write
+   `text.IndexOf("World"u8, StringComparison.Ordinal)`. The `byte` / `char` / `Rune` overloads are
+   ordinal and take no comparison argument. `StartsWith`, `EndsWith` and `Contains` *do* have overloads
+   that take no comparison and are ordinal.
+2. **`StartsWithAny` / `EndsWithAny` and their `…AnyIndex` forms take `ReadOnlySpan<Utf8StringMemory>`.**
+   A collection expression of `u8` literals such as `[".csv"u8, ".tsv"u8]` will not convert — build an
+   array of `Utf8StringMemory` instead. A `ReadOnlySpan<Utf8StringSpan>` overload cannot be added either:
+   `Utf8StringSpan` is a `ref struct`, and a `ref struct` cannot be a type argument. `…AnyIndex` has no
+   default comparison; pass one explicitly.
+3. **`PadLeft` / `PadRight` count *bytes*, not runes**, and pad with a single `byte`. To pad to a
+   character width, compare against `RuneCount` and pad with a multi-byte character yourself.
+4. **`Split` / `SplitAny` do not exist on `Utf8StringSpan`.** Convert to `Utf8StringMemory` or
    `Utf8StringSequence` first.
-4. **`Split` yields `Utf8StringSequence`**, not `Utf8StringMemory` or `string`.
-5. **`Replace` returns `Utf8StringSequence`**, even when the source is a `Utf8StringMemory`.
-6. **`TrimPrefix` / `TrimSuffix` take `Utf8StringMemory` values**, not `ReadOnlySpan<byte>`.
-   `span.TrimPrefix("GET "u8)` fails; use `span.TrimPrefix(Utf8String.Convert("GET "))` or
-   `span.TrimPrefix("GET "u8.ToArray())`.
-7. **`Utf8StringSpan` is a `ref struct`.** It cannot be boxed, stored in a field, captured by an iterator
-   or lambda, or used as a generic argument where the type parameter does not declare `allows ref struct`.
-   In particular `Console.WriteLine($"{span}")` fails — use `span.ToString()`.
-8. **`new Utf8SearchValues("abc")` is obsolete-as-error.** Use `new Utf8SearchValues('a', 'b', 'c')` or
-   `new Utf8SearchValues(Utf8String.Convert("abc"))`.
-9. **`AsciiToUpper` / `AsciiToLower` only affect ASCII.** Non-ASCII characters pass through unchanged;
-10. **`Utf8StringSequence.Length` is `long`.**
-11. **Comparers other than `Ordinal` cache state internally.** One comparer instance belongs to one collection; see
-    [section 9](#9-comparers-and-dictionary-lookups).
+5. **`Split` yields `Utf8StringSequence`**, not `Utf8StringMemory` or `string`.
+6. **`Replace` returns `Utf8StringSequence`**, even when the source is a `Utf8StringMemory`.
+7. **`Slice(Range)` on `Utf8StringSequence` can only *name* `int` offsets.** The bounds are computed with
+   `long` arithmetic, so sequences longer than 2 GiB slice correctly — but a `Range` endpoint is an `Int32`,
+   so `start..` cannot address a position more than 2 GiB from the front (`^k` counts back from the end and
+   is unaffected). Use `Slice(long start, long length)` when you need a `long` start offset.
+8. **`RuneCount` counts an invalid or truncated sequence as one rune**, matching
+   `EnumerateRunes(replaceInvalidSequences: true)`. It scans the whole value on every call — it is not
+   cached.
+9. **`Utf8StringSpan` is a `ref struct`.** It cannot be boxed, stored in a field, captured by an iterator
+    or lambda, or used as a generic argument where the type parameter does not declare `allows ref struct`.
+    In particular `Console.WriteLine($"{span}")` fails — use `span.ToString()`.
+10. **`new Utf8SearchValues("abc")` is obsolete-as-error.** Use `new Utf8SearchValues('a', 'b', 'c')` or
+    `new Utf8SearchValues(Utf8String.Convert("abc"))`.
+11. **`AsciiToUpper` / `AsciiToLower` only affect ASCII.** Non-ASCII characters pass through unchanged.
+12. **`Utf8StringSequence.Length` is `long`.**
+13. **`ToStringSequence()` consumes a `Utf8StringCloningBuilder`.** Use `ToString()` or
+    `CopyTo(Span<byte>)` when you need to read the value without losing the builder, and `Clear()` to
+    start over.
+14. **`builder.Append(null)` does not compile on `Utf8StringCloningBuilder`.** The `null` literal converts
+    both to `string?` and — through `byte[]` — to `Utf8StringSpan`, so the call is ambiguous (CS0121).
+    Write `Append((string?)null)`; like `StringBuilder`, that appends nothing.
+15. **Comparers other than `Ordinal` cache state internally.** One comparer instance belongs to one collection; see
+     [section 9](#9-comparers-and-dictionary-lookups).
+16. **`byte[]` and `ReadOnlySpan<byte>` cannot be interpolated.** `Utf8String.Format($"…")` has no overload for
+     raw UTF-8 spans, so convert first (`Utf8String.Convert(bytes)`, or a `Utf8StringSpan`) or interpolate the
+     decoded `string`. Anything that falls through to the `object?` overload is boxed — see
+     [Supported value types](#supported-value-types).
 
 ## 15. Repository layout
 
 ```text
 Utf8String.slnx
+├── global.json                        opts `dotnet test` in to the Microsoft Testing Platform runner
 ├── Utf8String/                        the library (net10.0, namespace YuuSaku.Text)
 │   ├── Utf8String/                    Utf8String (Convert / Format / Join / TryFormat),
 │   │                                  builders, Utf8StringComparer, Utf8SearchValues,
@@ -606,8 +776,8 @@ dotnet build Utf8String.slnx
 
 The test project is an [xUnit v3](https://xunit.net/) application that runs on the
 [Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro)
-runner rather than VSTest, so `dotnet test` needs to be opted in. Add a `global.json` next to the
-solution:
+runner rather than VSTest, so `dotnet test` has to be opted in. A `global.json` next to the solution
+already does this:
 
 ```json
 {
@@ -621,8 +791,9 @@ solution:
 dotnet test Utf8String.slnx
 ```
 
-Without the opt-in, `dotnet test` stops with *“Testing with VSTest target is no longer supported by
-Microsoft.Testing.Platform on .NET 10 SDK and later.”* These two commands need no `global.json`:
+Without that opt-in, `dotnet test` stops with *“Testing with VSTest target is no longer supported by
+Microsoft.Testing.Platform on .NET 10 SDK and later.”* These two commands work without any
+`global.json`:
 
 ```bash
 # build and run the whole suite
@@ -792,12 +963,17 @@ stackString = stackString.Slice(0, 5);
 | --- | --- | :---: | :---: | :---: | --- |
 | 検索 | `IndexOf`, `LastIndexOf` | ✅ | ✅ | ✅ | `int` |
 | いずれかを検索 | `IndexOfAny`, `LastIndexOfAny` | ✅ | ✅ | ✅ | `int` |
-| いずれかの接頭辞 | `StartsWithAnyIndex` | ✅ | ✅ | ✅ | `int` |
-| 接頭辞 / 接尾辞 | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
 | 包含 | `Contains` | ✅ | ✅ | ✅ | `bool` |
+| いずれかの接頭辞 | `StartsWithAny`, `StartsWithAnyIndex` | ✅ | ✅ | ✅ | `bool` / `int` |
+| いずれかの接尾辞 | `EndsWithAny`, `EndsWithAnyIndex` | ✅ | ✅ | ✅ | `bool` / `int` |
+| 接頭辞 / 接尾辞 | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
 | トリミング | `Trim`, `TrimStart`, `TrimEnd` | ✅ | ✅ | ✅ | 同一型 |
 | 接頭辞 / 接尾辞除去 | `TrimPrefix`, `TrimSuffix` | ✅ | ✅ | ✅ | 同一型 |
 | 分割 | `Split`, `SplitAny` | ❌ | ✅ | ✅ | `Utf8StringSequence` の列挙子 |
+| 埋め | `PadLeft`, `PadRight` | ✅ | ✅ | ✅ | 同一型 |
+| 切り出し | `Slice(int, int)`, `Slice(Range)`, `this[Range]` | ✅ | ✅ | ✅ | 同一型 |
+| 外へのコピー | `CopyTo`, `TryCopyTo` | ✅ | ✅ | ✅ | `void` / `bool` |
+| 文字数 | `RuneCount` | ✅ | ✅ | ✅ | `int` |
 | 置換 | `Replace` | ✅ | ✅ | ✅ | `Utf8StringSequence` |
 | 大文字 / 小文字 | `AsciiToUpper`, `AsciiToLower` | ✅ | ✅ | ✅ | `Utf8StringMemory` |
 | ヌル判定 | `IsNullOrEmpty`, `IsNullOrWhiteSpace` | ✅ | ✅ | ✅ | `bool` |
@@ -845,6 +1021,18 @@ Utf8SearchValues words = new(Utf8String.Convert("World"), Utf8String.Convert("C#
 int word = text.IndexOfAny(words);            // 7
 ```
 
+`Contains` も `IndexOf` と同じ形です。比較を指定しなければ順序比較になり、`StringComparison`、
+または `CompareInfo` と `CompareOptions` の組み合わせを受け付けます。
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+text.Contains("llo"u8);                                                  // True（順序比較）
+text.Contains("world"u8, StringComparison.OrdinalIgnoreCase);             // True
+text.Contains("WORLD"u8, StringComparison.Ordinal);                       // False
+text.Contains("llo"u8, CultureInfo.InvariantCulture.CompareInfo, CompareOptions.None);   // True
+```
+
 ### 接頭辞と接尾辞
 
 ```csharp
@@ -858,6 +1046,31 @@ bool firstByte = request.StartsWith((byte)'G');                        // True
 int matched = request.StartsWithAnyIndex(
     [Utf8String.Convert("GET "), Utf8String.Convert("POST ")],
     StringComparison.Ordinal);                                        // 0
+```
+
+`StartsWith` / `EndsWith` には `StringComparison` を取らない順序比較のオーバーロードもあるため、
+よくあるケースはそのまま書けます。
+
+```csharp
+bool isGet = request.StartsWith("GET "u8);                        // True（順序比較）
+bool isHttp = request.EndsWith("1.1"u8);                          // True（順序比較）
+bool same = request.StartsWith(Utf8String.Convert("GET "));        // True（順序比較）
+```
+
+`StartsWithAny` / `EndsWithAny` は yes / no を返し、`…AnyIndex` 系は「どれが一致したか」を返します
+（不一致なら `-1`）。`…AnyIndex` は比較を明示する必要があります。
+
+```csharp
+Utf8StringMemory[] methods = [Utf8String.Convert("GET "), Utf8String.Convert("POST ")];
+
+bool isKnown = request.StartsWithAny(methods);                     // True
+int which = request.StartsWithAnyIndex(methods, StringComparison.Ordinal);   // 0
+
+Utf8StringMemory file = Utf8String.Convert("report.csv");
+Utf8StringMemory[] extensions = [Utf8String.Convert(".csv"), Utf8String.Convert(".tsv")];
+
+bool isData = file.EndsWithAny(extensions);                        // True
+int kind = file.EndsWithAnyIndex(extensions, StringComparison.Ordinal);      // 0
 ```
 
 ### トリミング
@@ -877,9 +1090,66 @@ Utf8StringMemory unquoted = quoted.Trim('"');   // "Hello, World!"
 
 // TrimPrefix / TrimSuffix は文字集合ではなく文字列そのものを除去します
 Utf8StringMemory path = Utf8String.Convert("/api/users");
-Utf8StringMemory tail = path.TrimPrefix("/api"u8.ToArray());     // "/users"
-Utf8StringMemory head = path.TrimSuffix("/users"u8.ToArray());   // "/api"
+Utf8StringMemory tail = path.TrimPrefix("/api"u8);     // "/users"
+Utf8StringMemory head = path.TrimSuffix("/users"u8);   // "/api"
 ```
+
+接辞が 1 つなら直接渡せます — `Utf8String.Convert` で包む必要も `.ToArray()` でコピーする必要もありません。
+複数まとめて指定する場合従来どおり `params ReadOnlySpan<Utf8StringMemory>` です。
+
+```csharp
+Utf8StringMemory namespaced = Utf8String.Convert("System.Text.Json");
+Utf8StringMemory bare = namespaced.TrimPrefix("System."u8);   // "Text.Json"
+```
+
+### 埋め
+
+`PadLeft` / `PadRight` は `totalWidth` **バイト**になるまで 1 バイトの埋め文字（既定はスペース）で
+伸ばします。すでに十分な幅がある場合、`Utf8StringSequence` はコピーせず元値をそのまま返します。
+`Utf8StringSpan` と `Utf8StringMemory` は新しいバッファーを割り当てます。
+
+```csharp
+Utf8StringMemory cell = Utf8String.Convert("42");
+
+Utf8StringMemory left = cell.PadLeft(6);              // "    42"
+Utf8StringMemory right = cell.PadRight(6, (byte)'.'); // "42...."
+```
+
+### 切り出しと Range
+
+3 型すべてが `Range` を受け付けます（末尾からの添字も可能）。切り出しはバイトをコピーしません。
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("Hello, World!");
+
+Utf8StringMemory greeting = text[..5];        // "Hello"
+Utf8StringMemory subject = text[7..];         // "World!"
+Utf8StringMemory tail = text[^6..^1];         // "World"
+Utf8StringMemory same = text.Slice(..);       // 全体の値
+```
+
+`Utf8StringSequence` も同じ構文を受け付けます。`int` に収まらないオフセットは
+`Slice(long start, long length)` オーバーロードを使います。
+
+```csharp
+Utf8StringSequence seq = Encoding.UTF8.GetBytes("Hello, World!");
+
+Utf8StringSequence part = seq[7..];            // "World!"
+Utf8StringSequence byLong = seq.Slice(7L, 6L); // long のオフセット
+```
+
+### 文字数を数える
+
+`Length` は常にバイト数です。`RuneCount` はアロケーションせずに文字数だけを数えます。
+
+```csharp
+Utf8StringMemory emoji = Utf8String.Convert("😀abc");
+
+emoji.Length;      // 7 バイト
+emoji.RuneCount;   // 4 文字
+```
+
+不正または途中で切れたシーケンスは 1 文字として数えます（`EnumerateRunes(replaceInvalidSequences: true)` と同じ挙動）。
 
 ### 分割
 
@@ -966,12 +1236,39 @@ Span<byte> buffer = stackalloc byte[64];
 Utf8StringSpan result = Utf8String.Format(buffer, $"Hello, {name}!");
 ```
 
-補間できる値は `IUtf8SpanFormattable` を実装していること（3 種類の `Utf8String*` 型、
-BCL の数値型、`DateTime`、`Guid` など）または `string` です。アライメントは正値で右寄せ、
-負値で左寄せになります。渡したバッファーが小さい場合は `InternalBufferOverflowException` が
-スローされます。
+アライメントは正値で右寄せ、負値で左寄せになります。渡したバッファーが小さい場合は
+`InternalBufferOverflowException` がスローされます。
 
-## 8. 書式指定子
+### 補間できる値の型
+
+| 値 | 選択されるオーバーロード | 割り当て | 備考 |
+| --- | --- | --- | --- |
+| `IUtf8SpanFormattable` を実装する型 — 3 種類の `Utf8String*` 型、BCL の数値型、`char`、`DateTime`、`DateTimeOffset`、`Guid` など | `AppendFormatted<T> where T : IUtf8SpanFormattable, allows ref struct` | なし（プールした作業バッファーのみ） | 最速の経路。`Utf8String*` 型ではさらに 8 章の接頭辞書式指定子が使えます |
+| `string` | `AppendFormatted(string?)` | なし | `null` は完全にスキップされます |
+| `ReadOnlySpan<char>`、`Span<char>` | `AppendFormatted(ReadOnlySpan<char>)` | なし | アライメントはバイト数ではなく UTF-16 コード単位で数えます。書式文字列は無視されます |
+| `bool` | `AppendFormatted(bool)` | なし | 常に `True` / `False` です。書式文字列は無視されます |
+| 列挙体、`int?` などの Null 許容値型、その他の参照型 | `AppendFormatted(object?)` | **値をボックス化します** | 利用可能なら `IFormattable.ToString(format, null)`、それ以外は `object.ToString()` を使用。`null` はスキップされます |
+
+```csharp
+object boxed = 254;
+bool flag = true;
+ReadOnlySpan<char> text = "ready";
+DayOfWeek day = DayOfWeek.Friday;
+int? count = null;
+
+Utf8StringMemory s = Utf8String.Format($"{boxed:X}|{flag}|{text}|{day}|{count}");
+// "FE|True|ready|Friday|"
+```
+
+`null` は空文字列として出力されるのではなく常にスキップされます。これは
+`DefaultInterpolatedStringHandler` と同じ挙動です。`ReadOnlySpan<byte>` と `byte[]` は
+**補間できません**。対応するオーバーロードが存在しないためで、追加すると `byte[]` が
+スパン形式と `object?` 形式のどちらに束縛するか曖昧になります。先に
+（`Utf8String.Convert(bytes)` や `Utf8StringSpan` へ）変換するか、デコードした `string` を
+補間してください。
+
+`object?` の経路はボックス化を行い、中間の `string` を生成します。ホットパスでは避け、
+`IUtf8SpanFormattable` を実装する型を優先してください。
 
 補間される値が `Utf8String*` 型のとき、書式文字列は **接頭辞** で始めることができます。
 接頭辞は UTF-8 バイトを別の型として解析し、その型で再フォーマットします。接頭辞の照合は
@@ -1091,9 +1388,10 @@ set.Add(Utf8String.Convert("a"));
 | --- | --- | --- |
 | 種別 | `struct` | `class`、`IDisposable` |
 | バイトをコピーする？ | **しない** — 既存セグメントを連結して鎖にする | **する** — プールしたバッファーへコピー |
-| Append | `Utf8StringMemory`、`Utf8StringSequence` | `byte`、`char`、`Rune`、`Utf8StringSpan`、`Utf8StringSequence` |
-| 結果の取得 | `AsStringSequence()` | `ToStringSequence()` |
-| `Length` | — | `long` |
+| Append | `Utf8StringMemory`、`Utf8StringSequence`、`string` | `byte`、`char`、`Rune`、`string`、`Utf8StringSpan`、`Utf8StringSequence` |
+| 結果の取得 | `AsStringSequence()`、`ToString()` | `ToStringSequence()`、`ToString()`、`CopyTo(Span<byte>)` |
+| `Length` | `long` | `long` |
+| 再利用 | `Clear()` | `Clear()` |
 | 後始末 | 不要 | 破棄が必要。`ToStringSequence()` で破棄される |
 
 バイト列をすでに所有していて、それを 1 つの文字列として見せたいだけ（ヘッダーと本文など）なら
@@ -1128,6 +1426,25 @@ using (Utf8StringCloningBuilder builder = new())
 
 > `ToStringSequence()` はビルダーを確定させて破棄します。再度呼び出したり、その後に Append すると
 > `ObjectDisposedException` がスローされます。
+
+`ToString()` と `CopyTo(Span<byte>)` はビルダーを**消費せずに**蓄積済みのバイトを読み出せます。
+`Clear()` はプールへバッファーを返して状態をリセットするため、同じインスタンスをもう一度使えます。
+
+```csharp
+using Utf8StringCloningBuilder builder = new();
+
+builder.Append("Hello, ");      // string はその場でエンコードされます
+builder.Append("World!");
+
+Console.WriteLine(builder.Length);          // 13
+Console.WriteLine(builder.ToString());      // "Hello, World!"（何度でも）
+
+Span<byte> buffer = stackalloc byte[(int)builder.Length];
+int written = builder.CopyTo(buffer);       // 13。ビルダーは引き続き使えます
+
+builder.Clear();
+builder.Append("Again");                    // 再確保せずに再利用
+```
 
 ## 11. バイト・char・Rune の列挙
 
@@ -1187,33 +1504,53 @@ bad.Span.IsUtf8Valid();       // False
 
 現在のビルドで実際に確認済みの、つまずきやすい点です。
 
-1. **`IndexOf` / `LastIndexOf` / `StartsWith` / `EndsWith` は `StringComparison` が必須**です。
-   引数が別の UTF-8 文字列値の場合に限ります。`text.StartsWith("GET "u8)` は **コンパイルされません**。
-   `text.StartsWith("GET "u8, StringComparison.Ordinal)` と書いてください。
+1. **`IndexOf` / `LastIndexOf` は `StringComparison` が必須**です。引数が別の UTF-8 文字列値の場合に
+   限ります。`text.IndexOf("World"u8)` は **コンパイルされません**。
+   `text.IndexOf("World"u8, StringComparison.Ordinal)` と書いてください。
    `byte` / `char` / `Rune` のオーバーロードは順序比較で、比較引数を取りません。
-2. **`Contains` は順序比較のみ** — `StringComparison` を取るオーバーロードはありません。
-3. **`Split` / `SplitAny` は `Utf8StringSpan` には存在しません。**
+   `StartsWith`、`EndsWith`、`Contains` には比較を取らず順序比較になるオーバーロードが**あります**。
+2. **`StartsWithAny` / `EndsWithAny` と `…AnyIndex` 系が受け取るのは `ReadOnlySpan<Utf8StringMemory>`**
+   です。`[".csv"u8, ".tsv"u8]` のような `u8` リテラルのコレクション式は変換できないため、
+   `Utf8StringMemory` の配列を作ってください。`ReadOnlySpan<Utf8StringSpan>` のオーバーロードは
+   追加できません（`Utf8StringSpan` は `ref struct` で、型引数に指定できないため）。
+   `…AnyIndex` に比較の既定値はないので明示的に渡します。
+3. **`PadLeft` / `PadRight` が数えるのは文字数ではなく *バイト数** です。埋めも 1 バイトです。
+   文字幅に揃えたい場合は `RuneCount` と比較し、マルチバイト文字での埋めは自身で実装してください。
+4. **`Split` / `SplitAny` は `Utf8StringSpan` には存在しません。**
    先に `Utf8StringMemory` または `Utf8StringSequence` へ変換してください。
-4. **`Split` が返すのは `Utf8StringSequence`** です（`Utf8StringMemory` でも `string` でもありません）。
-5. **`Replace` の戻り値は `Utf8StringSequence`** です。元が `Utf8StringMemory` でもそうです。
-6. **`TrimPrefix` / `TrimSuffix` は `Utf8StringMemory` の値を受け取ります**（`ReadOnlySpan<byte>` ではありません）。
-   `span.TrimPrefix("GET "u8)` は失敗し、`span.TrimPrefix(Utf8String.Convert("GET "))` または
-   `span.TrimPrefix("GET "u8.ToArray())` が正解です。
-7. **`Utf8StringSpan` は `ref struct` です。** ボックス化、フィールドへの格納、イテレーターや
+5. **`Split` が返すのは `Utf8StringSequence`** です（`Utf8StringMemory` でも `string` でもありません）。
+6. **`Replace` の戻り値は `Utf8StringSequence`** です。元が `Utf8StringMemory` でもそうです。
+7. **`Utf8StringSequence` の `Slice(Range)` が *指定できる* オフセットは `int` まで**です。境界の計算自体は
+   `long` の演算で行うので 2 GiB を超えるシーケンスでも正しくスライスできますが、`Range` の端点は `Int32` のため
+   `start..` で先頭から 2 GiB を超えた位置は指定できません（`^k` は末尾からの指定なので影響を受けません）。
+   `long` の開始オフセットが必要なら `Slice(long start, long length)` を使ってください。
+8. **`RuneCount` は不正または途中で切れたシーケンスを 1 文字として数えます**
+   （`EnumerateRunes(replaceInvalidSequences: true)` と同じ）。毎回全体を走査し、キャッシュはしません。
+9. **`Utf8StringSpan` は `ref struct` です。** ボックス化、フィールドへの格納、イテレーターや
    ラムダによる捕捉、`allows ref struct` を宣言していない型パラメーターへの指定はできません。
    特に `Console.WriteLine($"{span}")` は失敗するので `span.ToString()` を使ってください。
-8. **`new Utf8SearchValues("abc")` はエラー扱いの obsolete です。**
-   `new Utf8SearchValues('a', 'b', 'c')` または `new Utf8SearchValues(Utf8String.Convert("abc"))` を
-   使ってください。
-9. **`AsciiToUpper` / `AsciiToLower` が扱うのは ASCII だけ**です。ASCII 以外の文字はそのまま通過します。
-10. **`Utf8StringSequence.Length` は `long` です。**
-11. **`Ordinal` 以外の比較子は内部に状態をキャッシュします。** 一つの比較子インスタンスは一つのコレクション専用に使って
-    ください（[9 章](#9-比較子と辞書検索)参照）。
+10. **`new Utf8SearchValues("abc")` はエラー扱いの obsolete です。**
+    `new Utf8SearchValues('a', 'b', 'c')` または `new Utf8SearchValues(Utf8String.Convert("abc"))` を
+    使ってください。
+11. **`AsciiToUpper` / `AsciiToLower` が扱うのは ASCII だけ**です。ASCII 以外の文字はそのまま通過します。
+12. **`Utf8StringSequence.Length` は `long` です。**
+13. **`ToStringSequence()` は `Utf8StringCloningBuilder` を消費します。** ビルダーを残したまま読みたい場合は
+    `ToString()` または `CopyTo(Span<byte>)` を、最初からやり直したい場合は `Clear()` を使ってください。
+14. **`builder.Append(null)` は `Utf8StringCloningBuilder` ではコンパイルできません。** `null` リテラルが
+    `string?` と（`byte[]` 経由の）`Utf8StringSpan` の両方に変換できるため、呼び出しが曖昧になります（CS0121）。
+        `Append((string?)null)` と書いてください。`StringBuilder` と同じく何も追加されません。
+    15. **`Ordinal` 以外の比較子は内部に状態をキャッシュします。** 一つの比較子インスタンスは一つのコレクション専用に使って
+         ください（[9 章](#9-比較子と辞書検索)参照）。
+    16. **`byte[]` と `ReadOnlySpan<byte>` は補間できません。** `Utf8String.Format($"…")` に生の UTF-8 スパン用の
+         オーバーロードが無いため、先に（`Utf8String.Convert(bytes)` や `Utf8StringSpan` へ）変換するか、デコードした
+         `string` を補間してください。`object?` のオーバーロードに落ちる値はボックス化されます
+         （[補間できる値の型](#補間できる値の型)参照）。
 
 ## 15. リポジトリ構成
 
 ```text
 Utf8String.slnx
+├── global.json                        `dotnet test` を Microsoft Testing Platform ランナーに切り替える設定
 ├── Utf8String/                        ライブラリ本体（net10.0、名前空間 YuuSaku.Text）
 │   ├── Utf8String/                    Utf8String（Convert / Format / Join / TryFormat）、
 │   │                                  各種ビルダー、Utf8StringComparer、Utf8SearchValues、
@@ -1239,7 +1576,7 @@ dotnet build Utf8String.slnx
 テストプロジェクトは VSTest ではなく
 [Microsoft Testing Platform](https://learn.microsoft.com/dotnet/core/testing/microsoft-testing-platform-intro)
 ランナーで動作する [xUnit v3](https://xunit.net/) アプリケーションです。そのため `dotnet test` は
-オプトインが必要で、ソリューションと同じ場所に `global.json` を置きます。
+オプトインが必要で、ソリューションと同じ場所に `global.json` が同梱されています。
 
 ```json
 {
@@ -1253,7 +1590,7 @@ dotnet build Utf8String.slnx
 dotnet test Utf8String.slnx
 ```
 
-オプトインしないと、`dotnet test` は *“Testing with VSTest target is no longer supported by
+このオプトインがないと、`dotnet test` は *“Testing with VSTest target is no longer supported by
 Microsoft.Testing.Platform on .NET 10 SDK and later.”* で停止します。`global.json` を使わずに
 実行する方法は次の 2 つです。
 

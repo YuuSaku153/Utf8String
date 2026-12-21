@@ -68,7 +68,15 @@ namespace YuuSaku.Text
             return source.EndsWith(buffer.Slice(0, bytesWritten));
         }
 
-        private static bool EndsWith(in this Utf8StringSequence self, in Utf8StringSequence value)
+        /// <summary>
+        /// Determines whether the end of this Utf8StringSequence matches the specified Utf8StringSequence using an ordinal comparison.<br/>
+        /// この Utf8StringSequence の末尾が、指定された Utf8StringSequence と序数比較で一致するかを確認します。
+        /// </summary>
+        /// <param name="self">The Utf8StringSequence to test. / 検証対象の Utf8StringSequence。</param>
+        /// <param name="value">The Utf8StringSequence to compare to the end of this Utf8StringSequence. / この Utf8StringSequence の末尾と比較する Utf8StringSequence。</param>
+        /// <returns>true if value matches the end of this Utf8StringSequence; otherwise, false.<br/>
+        /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
+        internal static bool EndsWith(in this Utf8StringSequence self, in Utf8StringSequence value)
         {
             if (value.IsEmpty)
             {
@@ -83,7 +91,15 @@ namespace YuuSaku.Text
             return self.Slice(offset, value.Length).SequenceEqual(value);
         }
 
-        private static bool EndsWith(in this Utf8StringSequence source, in Utf8StringSpan value)
+        /// <summary>
+        /// Determines whether the end of this Utf8StringSequence matches the specified Utf8StringSpan using an ordinal comparison.<br/>
+        /// この Utf8StringSequence の末尾が、指定された Utf8StringSpan と序数比較で一致するかを確認します。
+        /// </summary>
+        /// <param name="source">The Utf8StringSequence to test. / 検証対象の Utf8StringSequence。</param>
+        /// <param name="value">The Utf8StringSpan to compare to the end of this Utf8StringSequence. / この Utf8StringSequence の末尾と比較する Utf8StringSpan。</param>
+        /// <returns>true if value matches the end of this Utf8StringSequence; otherwise, false.<br/>
+        /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
+        internal static bool EndsWith(in this Utf8StringSequence source, in Utf8StringSpan value)
         {
             if (value.IsEmpty)
             {

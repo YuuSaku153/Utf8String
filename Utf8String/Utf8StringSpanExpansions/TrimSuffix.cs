@@ -16,6 +16,24 @@ namespace YuuSaku.Text
     public static partial class Utf8StringSpanExpansions
     {
         /// <summary>
+        /// Removes the specified suffix from the end of the Utf8StringSpan. <br/>
+        /// 指定されたサフィックスを Utf8StringSpan の末尾から削除します。
+        /// </summary>
+        /// <param name="source">The Utf8StringSpan instance to trim. / 対象の Utf8StringSpan インスタンス。</param>
+        /// <param name="value">The suffix to remove from the end. / 末尾から削除するサフィックス。</param>
+        /// <returns>The Utf8StringSpan with the suffix removed, or the original if no match. <br/>
+        /// サフィックスが削除された Utf8StringSpan、または一致しない場合は元の値。</returns>
+        public static Utf8StringSpan TrimSuffix(in this Utf8StringSpan source, in Utf8StringSpan value)
+        {
+            if (value.Length == 0 || source.Length < value.Length)
+            {
+                return source;
+            }
+
+            return source.Slice(source.Length - value.Length, value.Length).Equals(value) ? source.Slice(0, source.Length - value.Length) : source;
+        }
+
+        /// <summary>
         /// Removes the specified suffix strings from the end of the Utf8StringSpan.<br/>
         /// Checks suffixes in descending order of length and removes the first matching one.<br/>
         /// 指定されたサフィックス文字列を Utf8StringSpan の末尾から削除します。<br/>

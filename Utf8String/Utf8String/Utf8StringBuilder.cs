@@ -22,6 +22,12 @@ namespace YuuSaku.Text
         private Utf8StringSequenceSegment? StartSegment { get; set; }
 
         /// <summary>
+        /// Gets the total number of UTF-8 bytes appended so far.<br/>
+        /// これまでに追加された UTF-8 バイトの総数。
+        /// </summary>
+        public long Length { get; private set; }
+
+        /// <summary>
         /// Gets the complete <see cref="Utf8StringSequence"/> built by this builder.<br/>
         /// このビルダーによって構築された完全な <see cref="Utf8StringSequence"/> を取得します。
         /// </summary>
@@ -46,6 +52,36 @@ namespace YuuSaku.Text
         {
             StartSegment = null;
             EndSegment = null;
+            Length = 0;
+        }
+
+        /// <summary>
+        /// Removes all appended segments from the builder.<br/>
+        /// 追加されたすべてのセグメントをビルダーから削除します。
+        /// </summary>
+        public void Clear()
+        {
+            StartSegment = null;
+            EndSegment = null;
+            Length = 0;
+        }
+
+        /// <summary>
+        /// Appends the UTF-8 encoding of the specified string as a newly allocated segment.<br/>
+        /// 指定された文字列の UTF-8 エンコードを新しいセグメントとして割り付けて追加します。
+        /// </summary>
+        /// <param name="value">The string to encode and append. <see langword="null" /> or an empty string appends nothing.<br/>
+        /// エンコードして追加する文字列。<see langword="null" /> または空文字列の場合は何も追加されません。</param>
+        public void Append(string? value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return;
+            }
+
+            var bytes = new byte[Encoding.UTF8.GetByteCount(value)];
+            Encoding.UTF8.GetBytes(value, bytes);
+            Append(new Utf8StringMemory(bytes));
         }
 
         /// <summary>
@@ -67,6 +103,8 @@ namespace YuuSaku.Text
                 {
                     EndSegment = EndSegment.Append(memory);
                 }
+
+                Length += memory.Length;
             }
         }
 
@@ -95,6 +133,13 @@ namespace YuuSaku.Text
                 }
             }
         }
+
+        /// <summary>
+        /// Decodes the appended bytes as UTF-8 without consuming the builder.<br/>
+        /// ビルダーを消費せずに、追加されたバイトを UTF-8 としてデコードします。
+        /// </summary>
+        /// <returns>The decoded string. / デコードされた文字列。</returns>
+        public override string ToString() => AsStringSequence().ToString();
 
     }
 }

@@ -301,7 +301,26 @@ namespace YuuSaku.Text
         /// true の場合、位置が自動的に進められます。</param>
         /// <returns>true if a memory block was retrieved; otherwise, false.<br/>
         /// メモリブロックが取得された場合は true。それ以外は false。</returns>
-        public bool TryGet(ref SequencePosition position, out ReadOnlyMemory<byte> memory, bool advance = true) => TryGet(ref position, out memory, advance);
+        public bool TryGet(ref SequencePosition position, out Utf8StringMemory memory, bool advance = true)
+        {
+            SequencePosition original = position;
+
+            if (!_source.TryGet(ref position, out var outmemory))
+            {
+                memory = outmemory;
+                position = original;
+                return false;
+            }
+
+            memory = outmemory;
+
+            if (!advance)
+            {
+                position = original;
+            }
+
+            return true;
+        }
 
         /// <summary>
         /// Gets the byte offset from the start of the sequence to the specified position.<br/>
