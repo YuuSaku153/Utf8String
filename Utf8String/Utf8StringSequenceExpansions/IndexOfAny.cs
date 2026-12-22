@@ -211,7 +211,7 @@ namespace YuuSaku.Text
         /// 検索対象の値。</param>
         /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
         /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static long IndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues)
         {
             return source.IndexOfAny(searchValues, out _);
@@ -239,6 +239,55 @@ namespace YuuSaku.Text
                         trimBytesPos += length;
 
                         if (reader.IsNext(charcter))
+                        {
+                            return reader.Consumed;
+                        }
+                    }
+                }
+                reader.Advance(1);
+            }
+            hitIndex = -1;
+            return -1;
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any value in the specified search values within the UTF-8 string sequence.<br/>
+        /// 指定された検索値内の任意の値の最初の出現を UTF-8 文字列シーケンス内で検索します。
+        /// </summary>
+        /// <param name="source">The UTF-8 string sequence to search.<br/>
+        /// 検索対象の UTF-8 文字列シーケンス。</param>
+        /// <param name="searchValues">The values to search for.<br/>
+        /// 検索対象の値。</param>
+        /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
+        /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static long IndexOfAny(in this Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues)
+        {
+            return source.IndexOfAny(searchValues, out _);
+        }
+
+        internal static long IndexOfAny(in this Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues, out int hitIndex)
+        {
+            if (searchValues.Length <= 0)
+            {
+                hitIndex = -1;
+                return -1;
+            }
+
+            var startBytes = searchValues.StartBytes;
+            var reader = new SequenceReader<byte>(source);
+
+            while (reader.TryAdvanceToAny(startBytes, advancePastDelimiter: false))
+            {
+                hitIndex = -1;
+
+                for (int i = 0; i < searchValues.Length; i++)
+                {
+                    var length = searchValues[i].Length;
+                    hitIndex++;
+                    if (reader.Length >= length)
+                    {
+                        if (reader.IsNext(searchValues[i]))
                         {
                             return reader.Consumed;
                         }

@@ -19,7 +19,7 @@ namespace YuuSaku.Text
         /// <param name="value">The Utf8StringMemory to compare to the beginning of this Utf8StringSequence. / この Utf8StringSequence の先頭と比較する Utf8StringMemory。</param>
         /// <returns>true if value matches the beginning of this Utf8StringSequence; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool StartsWith(in this Utf8StringSequence source, in Utf8StringMemory value)
         {
             return source.StartsWith(value, StringComparison.Ordinal);
@@ -33,7 +33,7 @@ namespace YuuSaku.Text
         /// <param name="value">The Utf8StringMemory to compare to the end of this Utf8StringSequence. / この Utf8StringSequence の末尾と比較する Utf8StringMemory。</param>
         /// <returns>true if value matches the end of this Utf8StringSequence; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringSequence source, in Utf8StringMemory value)
         {
             return source.EndsWith(value, StringComparison.Ordinal);

@@ -581,6 +581,94 @@ namespace Utf8String.Tests
             Assert.Throws<EncoderFallbackException>(() => source.SplitAny(separators));
         }
 
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - ソースが区切り文字で始まる場合、先頭に空エントリを返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanChar_LeadingSeparator_ReturnsLeadingEmptyEntry()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes(",a,b"));
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "", "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - ソースが区切り文字で終わる場合、末尾に空エントリを返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanChar_TrailingSeparator_ReturnsTrailingEmptyEntry()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes("a,b,"));
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - TrimEntries を指定した場合、各エントリの前後の空白を除去して返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanChar_TrimEntriesWithWhitespaceAroundEntries_ReturnsTrimmedEntries()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes(" a , b "));
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - 空白のみのソースに TrimEntries を指定した場合、空エントリを一つ返す (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanChar_WhitespaceOnlySourceWithTrimEntries_ReturnsSingleEmptyEntry()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes("   "));
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries));
+
+            // Assert
+            Assert.Equal(new[] { "" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - 同じ列挙を二回実行した場合、同じサブ文字列を返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanChar_EnumerateTwice_ReturnsSameSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes("a,b,c"));
+            var separators = new[] { ',' };
+            var enumerable = source.SplitAny(separators);
+
+            // Act
+            var first = ToStringArray(enumerable);
+            var second = ToStringArray(enumerable);
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, first);
+            Assert.Equal(first, second);
+        }
+
         #endregion
 
         #region Utf8StringRunesSplitAnyEnumerable SplitAny(in this Utf8StringMemory source, scoped in ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
@@ -770,6 +858,77 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.Equal(new[] { "", "" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - ソースの先頭と末尾が区切り Rune の場合、両側に空エントリを返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanRune_LeadingAndTrailingSeparators_ReturnsEmptyEntriesOnBothSides()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes(",a,"));
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "", "a", "" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - TrimEntries を指定した場合、各エントリの前後の空白を除去して返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanRune_TrimEntriesWithWhitespaceAroundEntries_ReturnsTrimmedEntries()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes(" a , b "));
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - 空白のみのソースに TrimEntries を指定した場合、空エントリを一つ返す (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanRune_WhitespaceOnlySourceWithTrimEntries_ReturnsSingleEmptyEntry()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes("   "));
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries));
+
+            // Assert
+            Assert.Equal(new[] { "" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - 同じ列挙を二回実行した場合、同じサブ文字列を返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndReadOnlySpanRune_EnumerateTwice_ReturnsSameSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes("a,b,c"));
+            var separators = new[] { new Rune(',') };
+            var enumerable = source.SplitAny(separators);
+
+            // Act
+            var first = ToStringArray(enumerable);
+            var second = ToStringArray(enumerable);
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, first);
+            Assert.Equal(first, second);
         }
 
         #endregion

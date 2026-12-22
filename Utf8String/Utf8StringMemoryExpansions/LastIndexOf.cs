@@ -23,7 +23,7 @@ namespace YuuSaku.Text
         /// <param name="value">The byte value to locate. / 検索するバイト値。</param>
         /// <returns>The zero-based index of the first occurrence, or -1 if not found. <br/>
         /// 最後の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, byte value)
         {
             return source._source.Span.LastIndexOf(value);
@@ -70,7 +70,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the search. / 検索のルールを指定する列挙値のいずれか。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSequence value, StringComparison comparisonType)
         {
             return source.Span.LastIndexOf(value, comparisonType);
@@ -85,7 +85,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the search. / 検索のルールを指定する列挙値のいずれか。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, StringComparison comparisonType)
         {
             return source.Span.LastIndexOf(value, comparisonType);
@@ -100,7 +100,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the search. / 検索のルールを指定する列挙値のいずれか。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.Span.LastIndexOf(value.Span, comparisonType);
@@ -123,7 +123,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the search. / 検索のルールを指定する列挙値のいずれか。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.LastIndexOf(value, out matchLength, comparisonType);
@@ -147,7 +147,7 @@ namespace YuuSaku.Text
         /// <exception cref="ArgumentOutOfRangeException">value length exceeds int.MaxValue. / value の長さが int.MaxValue を超えています。</exception>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.LastIndexOf(value, out matchLength, comparisonType);
@@ -170,7 +170,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the search. / 検索のルールを指定する列挙値のいずれか。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.LastIndexOf(value.Span, out matchLength, comparisonType);
@@ -194,7 +194,7 @@ namespace YuuSaku.Text
         /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.LastIndexOf(value, out matchLength, compareInfo, options);
@@ -219,7 +219,7 @@ namespace YuuSaku.Text
         /// <exception cref="ArgumentOutOfRangeException">value length exceeds int.MaxValue. / value の長さが int.MaxValue を超えています。</exception>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.LastIndexOf(value, out matchLength, compareInfo, options);
@@ -243,7 +243,7 @@ namespace YuuSaku.Text
         /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.LastIndexOf(value.Span, out matchLength, compareInfo, options);

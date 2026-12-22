@@ -23,7 +23,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies how the strings will be compared. / 文字列の比較方法を指定する列挙値の 1 つ。</param>
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringSpan source, in Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.IndexOf(value, comparisonType) >= 0;
@@ -39,7 +39,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies how the strings will be compared. / 文字列の比較方法を指定する列挙値の 1 つ。</param>
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringSpan source, in Utf8StringSequence value, StringComparison comparisonType)
         {
             return source.IndexOf(value, comparisonType) >= 0;
@@ -55,7 +55,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies how the strings will be compared. / 文字列の比較方法を指定する列挙値の 1 つ。</param>
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringSpan source, in Utf8StringSpan value, StringComparison comparisonType)
         {
             return source.IndexOf(value, comparisonType) >= 0;
@@ -71,7 +71,7 @@ namespace YuuSaku.Text
         /// <param name="options">One of the enumeration values that specifies the comparison options. / 比較オプションを指定する列挙値の 1 つ。</param>
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringSpan source, in Utf8StringMemory value, CompareInfo compareInfo, CompareOptions options)
         {
             return source.IndexOf(value, out _, compareInfo, options) >= 0;
@@ -87,7 +87,7 @@ namespace YuuSaku.Text
         /// <param name="options">One of the enumeration values that specifies the comparison options. / 比較オプションを指定する列挙値の 1 つ。</param>
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringSpan source, in Utf8StringSequence value, CompareInfo compareInfo, CompareOptions options)
         {
             return source.IndexOf(value, out _, compareInfo, options) >= 0;
@@ -103,7 +103,7 @@ namespace YuuSaku.Text
         /// <param name="options">One of the enumeration values that specifies the comparison options. / 比較オプションを指定する列挙値の 1 つ。</param>
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringSpan source, in Utf8StringSpan value, CompareInfo compareInfo, CompareOptions options)
         {
             return source.IndexOf(value, out _, compareInfo, options) >= 0;

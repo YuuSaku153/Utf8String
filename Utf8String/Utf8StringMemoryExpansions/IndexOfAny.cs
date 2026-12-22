@@ -25,7 +25,7 @@ namespace YuuSaku.Text
         /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
         /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int IndexOfAny(in this Utf8StringMemory source, SearchValues<byte> anyOf)
         {
             return source.Span.IndexOfAny(anyOf);
@@ -41,7 +41,7 @@ namespace YuuSaku.Text
         /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
         /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<byte> anyOf)
         {
             return source.Span.IndexOfAny(anyOf);
@@ -120,7 +120,7 @@ namespace YuuSaku.Text
             return source.IndexOfAny(bytesArray, lengthOfBytesArray, out _);
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static int IndexOfAny(in this Utf8StringMemory source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
         {
             return source.Span.IndexOfAny(anyBytesArray, bytesArrayLength, out hitIndex);
@@ -136,14 +136,36 @@ namespace YuuSaku.Text
         /// 検索対象の値。</param>
         /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
         /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int IndexOfAny(in this Utf8StringMemory source, Utf8SearchValues searchValues)
         {
             return source.Span.IndexOfAny(searchValues, out _);
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static int IndexOfAny(in this Utf8StringMemory source, Utf8SearchValues searchValues, out int hitIndex)
+        {
+            return source.Span.IndexOfAny(searchValues, out hitIndex);
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any value in the specified search values within the UTF-8 string memory.<br/>
+        /// 指定された検索値内の任意の値の最初の出現を UTF-8 文字列メモリ内で検索します。
+        /// </summary>
+        /// <param name="source">The UTF-8 string memory to search.<br/>
+        /// 検索対象の UTF-8 文字列メモリ。</param>
+        /// <param name="searchValues">The values to search for.<br/>
+        /// 検索対象の値。</param>
+        /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
+        /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int IndexOfAny(in this Utf8StringMemory source, scoped in Utf8StringMultiSpan searchValues)
+        {
+            return source.Span.IndexOfAny(searchValues, out _);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int IndexOfAny(in this Utf8StringMemory source, scoped in Utf8StringMultiSpan searchValues, out int hitIndex)
         {
             return source.Span.IndexOfAny(searchValues, out hitIndex);
         }

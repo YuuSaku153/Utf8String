@@ -21,7 +21,7 @@ namespace YuuSaku.Text
         /// <param name="source">The Utf8StringSequence to evaluate. / 評価する Utf8StringSequence。</param>
         /// <returns>true if the value is null or empty; otherwise, false. <br/>
         /// 値が null または空の場合は true、それ以外の場合は false。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsNullOrEmpty(in this Utf8StringSequence source)
         {
             return source.IsEmpty;
@@ -34,7 +34,7 @@ namespace YuuSaku.Text
         /// <param name="source">The Utf8StringSequence to evaluate. / 評価する Utf8StringSequence。</param>
         /// <returns>true if the value is null or empty; otherwise, false. <br/>
         /// 値が null または空の場合は true、それ以外の場合は false。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsNullOrEmpty(in this Utf8StringSequence? source)
         {
             return source?.IsEmpty ?? true;

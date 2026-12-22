@@ -129,8 +129,6 @@ namespace YuuSaku.Text
             var startBytes = buffer.Span;
             var startBytesLen = 0;
             var trimBytesPos = 0;
-            var index = 0;
-            var sliced = source._source;
 
             foreach (var length in bytesArrayLength)
             {
@@ -147,27 +145,33 @@ namespace YuuSaku.Text
 
             startBytes = startBytes.Slice(0, startBytesLen);
 
-            while ((index = sliced.LastIndexOfAny(startBytes)) >= 0)
+            var index = 0;
+            var sliced = source._source;
+            var limit = sliced.Length;
+
+            while (limit > 0)
             {
-                sliced = sliced.Slice(index);
+                index = sliced.Slice(0, limit).LastIndexOfAny(startBytes);
+                if (index < 0)
+                {
+                    break;
+                }
+
+                var candidate = sliced.Slice(index);
                 trimBytesPos = 0;
                 hitIndex = -1;
 
                 foreach (var length in bytesArrayLength)
                 {
-                    hitIndex++;
-                    if (sliced.Length >= length)
+                    if (candidate.Length >= length && candidate.Slice(0, length).SequenceEqual(anyBytesArray.Slice(trimBytesPos, length)))
                     {
-                        var charcter = anyBytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
-
-                        if (sliced.Slice(0, length).SequenceEqual(charcter))
-                        {
-                            return index;
-                        }
+                        return index;
                     }
+                    trimBytesPos += length;
+                    hitIndex++;
                 }
-                sliced = source.Slice(0, index);
+
+                limit = index;
             }
             hitIndex = -1;
             return -1;
@@ -180,7 +184,7 @@ namespace YuuSaku.Text
         /// <param name="source">The <see cref="Utf8StringSpan"/> instance to search.<br/><see cref="Utf8StringSpan"/> インスタンス。</param>
         /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
         /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOfAny(in this Utf8StringSpan source, Utf8SearchValues searchValues)
         {
             return source.LastIndexOfAny(searchValues, out _);
@@ -194,28 +198,83 @@ namespace YuuSaku.Text
             var trimBytesPos = 0;
             var index = 0;
             var sliced = source._source;
+            var limit = sliced.Length;
 
-            while ((index = sliced.LastIndexOfAny(searchBytes)) >= 0)
+            while (limit > 0)
             {
-                sliced = sliced.Slice(index);
+                index = sliced.Slice(0, limit).LastIndexOfAny(searchBytes);
+                if (index < 0)
+                {
+                    break;
+                }
+
+                var candidate = sliced.Slice(index);
                 trimBytesPos = 0;
                 hitIndex = -1;
 
                 foreach (var length in lengthOfBytesArray)
                 {
-                    hitIndex++;
-                    if (sliced.Length >= length)
+                    if (candidate.Length >= length && candidate.Slice(0, length).SequenceEqual(bytesArray.Slice(trimBytesPos, length)))
                     {
-                        var charcter = bytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
+                        return index;
+                    }
+                    trimBytesPos += length;
+                    hitIndex++;
+                }
 
-                        if (sliced.Slice(0, length).SequenceEqual(charcter))
-                        {
-                            return index;
-                        }
+                limit = index;
+            }
+            hitIndex = -1;
+            return -1;
+        }
+
+        /// <summary>
+        /// Searches for the last occurrence of any of the specified search values within the <see cref="Utf8StringSpan"/>.<br/>
+        /// <see cref="Utf8StringSpan"/> の中に、指定された検索値のいずれかが最後に出現する位置を検索します。
+        /// </summary>
+        /// <param name="source">The <see cref="Utf8StringSpan"/> instance to search.<br/><see cref="Utf8StringSpan"/> インスタンス。</param>
+        /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
+        /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int LastIndexOfAny(in this Utf8StringSpan source, Utf8StringMultiSpan searchValues)
+        {
+            return source.LastIndexOfAny(searchValues, out _);
+        }
+
+        internal static int LastIndexOfAny(in this Utf8StringSpan source, Utf8StringMultiSpan searchValues, out int hitIndex)
+        {
+            if (searchValues.Length <= 0)
+            {
+                hitIndex = -1;
+                return -1;
+            }
+
+            var startBytes = searchValues.StartBytes;
+            var sliced = source._source;
+            var limit = sliced.Length;
+
+            while (limit > 0)
+            {
+                var index = sliced.Slice(0, limit).LastIndexOfAny(startBytes);
+                if (index < 0)
+                {
+                    break;
+                }
+
+                var candidate = sliced.Slice(index);
+                hitIndex = -1;
+
+                for (int i = 0; i < searchValues.Length; i++)
+                {
+                    var length = searchValues[i].Length;
+                    if (candidate.Length >= length && candidate.Slice(0, length).SequenceEqual(searchValues[i]))
+                    {
+                        hitIndex = i;
+                        return index;
                     }
                 }
-                sliced = source.Slice(0, index);
+
+                limit = index;
             }
             hitIndex = -1;
             return -1;

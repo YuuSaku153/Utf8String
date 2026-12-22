@@ -24,7 +24,7 @@ namespace YuuSaku.Text
         /// true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringMemory source, byte value)
         {
             return source.IndexOf(value) >= 0;
@@ -42,7 +42,7 @@ namespace YuuSaku.Text
         /// </returns>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringMemory source, char value)
         {
             return source.IndexOf(value) >= 0;
@@ -58,7 +58,7 @@ namespace YuuSaku.Text
         /// true if the Rune is found; otherwise, false.<br/>
         /// Runeが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringMemory source, Rune value)
         {
             return source.IndexOf(value) >= 0;
@@ -74,7 +74,7 @@ namespace YuuSaku.Text
         /// true if the Utf8StringMemory is found; otherwise, false.<br/>
         /// Utf8StringMemoryが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringMemory source, in Utf8StringSequence value)
         {
             return source.IndexOf(value, StringComparison.Ordinal) >= 0;
@@ -90,7 +90,7 @@ namespace YuuSaku.Text
         /// true if the Utf8StringSpan is found; otherwise, false.<br/>
         /// Utf8StringSpanが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringMemory source, in Utf8StringSpan value)
         {
             return source.IndexOf(value, StringComparison.Ordinal) >= 0;
@@ -106,7 +106,7 @@ namespace YuuSaku.Text
         /// true if the Utf8StringMemory is found; otherwise, false.<br/>
         /// Utf8StringMemoryが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool Contains(in this Utf8StringMemory source, in Utf8StringMemory value)
         {
             return source.IndexOf(value, StringComparison.Ordinal) >= 0;

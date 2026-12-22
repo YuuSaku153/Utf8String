@@ -222,7 +222,7 @@ namespace YuuSaku.Text
         /// <param name="source">The <see cref="Utf8StringSequence"/> instance to search.<br/><see cref="Utf8StringSequence"/> インスタンス。</param>
         /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
         /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static long LastIndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues)
         {
             return source.LastIndexOfAny(searchValues, out _);
@@ -254,6 +254,64 @@ namespace YuuSaku.Text
                         trimBytesPos += length;
 
                         if (reader.IsNext(charcter))
+                        {
+                            lastHitIndex = hitIndex;
+                            lastIndex = reader.Consumed;
+                            reader.Advance(length);
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (!found)
+                {
+                    reader.Advance(1);
+                }
+            }
+            hitIndex = lastHitIndex;
+            return lastIndex;
+        }
+
+        /// <summary>
+        /// Searches for the last occurrence of any of the specified search values within the <see cref="Utf8StringSequence"/>.<br/>
+        /// <see cref="Utf8StringSequence"/> の中に、指定された検索値のいずれかが最後に出現する位置を検索します。
+        /// </summary>
+        /// <param name="source">The <see cref="Utf8StringSequence"/> instance to search.<br/><see cref="Utf8StringSequence"/> インスタンス。</param>
+        /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
+        /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static long LastIndexOfAny(in this Utf8StringSequence source, Utf8StringMultiSpan searchValues)
+        {
+            return source.LastIndexOfAny(searchValues, out _);
+        }
+
+        private static long LastIndexOfAny(in this Utf8StringSequence source, Utf8StringMultiSpan searchValues, out int hitIndex)
+        {
+            if (searchValues.Length <= 0)
+            {
+                hitIndex = -1;
+                return -1;
+            }
+
+            var startBytes = searchValues.StartBytes;
+            var reader = new SequenceReader<byte>(source);
+            var found = true;
+            var lastHitIndex = -1;
+            long lastIndex = -1;
+
+            while (reader.TryAdvanceToAny(startBytes, advancePastDelimiter: false))
+            {
+                hitIndex = -1;
+                found = false;
+
+                for (int i = 0; i < searchValues.Length; i++)
+                {
+                    var length = searchValues[i].Length;
+                    hitIndex++;
+                    if (reader.Length >= length)
+                    {
+                        if (reader.IsNext(searchValues[i]))
                         {
                             lastHitIndex = hitIndex;
                             lastIndex = reader.Consumed;

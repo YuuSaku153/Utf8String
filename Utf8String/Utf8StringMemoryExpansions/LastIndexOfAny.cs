@@ -25,7 +25,7 @@ namespace YuuSaku.Text
         /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
         /// 指定されたバイト値のいずれかの最後の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOfAny(in this Utf8StringMemory source, SearchValues<byte> anyOf)
         {
             return source.Span.LastIndexOfAny(anyOf);
@@ -41,7 +41,7 @@ namespace YuuSaku.Text
         /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
         /// 指定されたバイト値のいずれかの最後の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<byte> anyOf)
         {
             return source.Span.LastIndexOfAny(anyOf);
@@ -120,7 +120,7 @@ namespace YuuSaku.Text
             return source.LastIndexOfAny(bytesArray, lengthOfBytesArray, out _);
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static int LastIndexOfAny(in this Utf8StringMemory source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
         {
             return source.Span.LastIndexOfAny(anyBytesArray, bytesArrayLength, out hitIndex);
@@ -133,14 +133,33 @@ namespace YuuSaku.Text
         /// <param name="source">The <see cref="Utf8StringMemory"/> instance to search.<br/><see cref="Utf8StringMemory"/> インスタンス。</param>
         /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
         /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOfAny(in this Utf8StringMemory source, Utf8SearchValues searchValues)
         {
             return source.Span.LastIndexOfAny(searchValues, out _);
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static int LastIndexOfAny(in this Utf8StringMemory source, Utf8SearchValues searchValues, out int hitIndex)
+        {
+            return source.Span.LastIndexOfAny(searchValues, out hitIndex);
+        }
+
+        /// <summary>
+        /// Searches for the last occurrence of any of the specified search values within the <see cref="Utf8StringMemory"/>.<br/>
+        /// <see cref="Utf8StringMemory"/> の中に、指定された検索値のいずれかが最後に出現する位置を検索します。
+        /// </summary>
+        /// <param name="source">The <see cref="Utf8StringMemory"/> instance to search.<br/><see cref="Utf8StringMemory"/> インスタンス。</param>
+        /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
+        /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static int LastIndexOfAny(in this Utf8StringMemory source, Utf8StringMultiSpan searchValues)
+        {
+            return source.Span.LastIndexOfAny(searchValues, out _);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static int LastIndexOfAny(in this Utf8StringMemory source, Utf8StringMultiSpan searchValues, out int hitIndex)
         {
             return source.Span.LastIndexOfAny(searchValues, out hitIndex);
         }

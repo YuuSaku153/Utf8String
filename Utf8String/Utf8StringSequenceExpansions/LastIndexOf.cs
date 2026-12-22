@@ -155,7 +155,7 @@ namespace YuuSaku.Text
         /// <exception cref="ArgumentOutOfRangeException">source length exceeds int.MaxValue. / source の長さが int.MaxValue を超えています。</exception>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringSequence source, in Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.LastIndexOf(value.Span, comparisonType);
@@ -261,7 +261,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">One of the enumeration values that specifies the rules for the search. / 検索のルールを指定する列挙値のいずれか。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringSequence source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.LastIndexOf(value.Span, out matchLength, comparisonType);
@@ -369,7 +369,7 @@ namespace YuuSaku.Text
         /// <param name="options">The System.Globalization.CompareOptions to use during the search. / 検索中に使用する System.Globalization.CompareOptions。</param>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOf(in this Utf8StringSequence source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.LastIndexOf(value.Span, out matchLength, compareInfo, options);

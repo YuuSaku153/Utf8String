@@ -2577,5 +2577,652 @@ namespace Utf8String.Tests
 
         #endregion
 
+        #region long LastIndexOfAny(in this Utf8StringSequence source, Utf8StringMultiSpan searchValues)
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が末尾にのみ存在する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_ValueAtEndOnly_ReturnsLastIndex()
+        {
+            // Arrange
+            var sequence = ToSequence("abcdef");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("de"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が先頭にのみ存在する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_ValueAtStartOnly_ReturnsZero()
+        {
+            // Arrange
+            var sequence = ToSequence("abcdef");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("ab"), ToSpan("xy"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が中央に存在する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_ValueInMiddle_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = ToSequence("xxabcyy");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"), ToSpan("qrs"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一の検索値が複数回出現する場合、最後の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MultipleOccurrences_ReturnsLastOccurrence()
+        {
+            // Arrange
+            var sequence = ToSequence("abcabcabc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "abc" は 0, 3, 6 に出現し、最後は 6
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数の検索値のうち最も後ろの出現位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MultipleSearchValues_ReturnsLastPositionAcrossValues()
+        {
+            // Arrange
+            var sequence = ToSequence("zzabzzcd");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("ab"), ToSpan("cd"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "ab" = 位置 2、"cd" = 位置 6 のうち最後は 6
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が 1 つだけの場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SingleSearchValue_Found()
+        {
+            // Arrange
+            var sequence = ToSequence("hello");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("ll"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数バイトの UTF-8 文字列を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MultiByteUtf8String_Found()
+        {
+            // Arrange
+            var sequence = ToSequence("Hello 世界");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("世界"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "Hello " は 6 バイト
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：4 バイトの絵文字を含む検索値で最後の出現を返す場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_FourByteEmoji_ReturnsLastOccurrence()
+        {
+            // Arrange
+            var sequence = ToSequence("😀😁🐰😂😃");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("😁"), ToSpan("😂😃"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "😁" = 位置 4、"😂😃" = 位置 12 のうち最後は 12
+            Assert.Equal(12, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：ASCII と複数バイト文字が混在する検索値で最後の出現を返す場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MixedAsciiAndMultiByte_ReturnsLastOccurrence()
+        {
+            // Arrange
+            var sequence = ToSequence("ab😀cd");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("😀"), ToSpan("cd"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "😀" = 位置 2、"cd" = 位置 6 のうち最後は 6
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：同一の検索値を重複指定した場合に最後の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_DuplicateSearchValues_ReturnsLastOccurrence()
+        {
+            // Arrange
+            var sequence = ToSequence("abab");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("ab"), ToSpan("ab"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：上限の 16 個の検索値を指定し最後の検索値が一致する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SixteenSearchValues_LastValueFound_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = ToSequence("hello Gx");
+            var searchValues = new Utf8StringMultiSpan(
+                ToSpan("0x"), ToSpan("1x"), ToSpan("2x"), ToSpan("3x"),
+                ToSpan("4x"), ToSpan("5x"), ToSpan("6x"), ToSpan("7x"),
+                ToSpan("8x"), ToSpan("Ax"), ToSpan("Bx"), ToSpan("Cx"),
+                ToSpan("Dx"), ToSpan("Ex"), ToSpan("Fx"), ToSpan("Gx"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：同一位置に一致する長さの異なる検索値を指定した場合に位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_OverlappingValuesAtSamePosition_ReturnsPosition()
+        {
+            // Arrange
+            var sequence = ToSequence("abcd");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"), ToSpan("abcd"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：先頭バイトが同一で長さが異なる検索値のうち短い方が一致する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SameStartByteShorterValueMatches_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = ToSequence("aXbaXc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("a"), ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 位置 3 の "a" は "abc" には一致しないが "a" には一致する
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 否定系：検索値が 1 つも存在しない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_ValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("x"), ToSpan("y"), ToSpan("z"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 否定系：空のシーケンスを検索対象にした場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_EmptySequence_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Array.Empty<byte>());
+            var searchValues = new Utf8StringMultiSpan(ToSpan("a"), ToSpan("b"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 否定系：検索値が 1 つも設定されていない（default）場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_EmptySearchValues_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var searchValues = default(Utf8StringMultiSpan);
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 否定系：検索値の先頭バイトが一致しても後続が一致しない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_StartByteMatchesButRemainderDiffers_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = ToSequence("aXb");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 否定系：すべての検索値がソースより長い場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_AllSearchValuesLongerThanSource_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = ToSequence("ab");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abcd"), ToSpan("abef"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 否定系：単一バイトのソースで一致しない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SingleByteNoMatch_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = ToSequence("a");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("b"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：単一バイトのソースと検索値が一致する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SingleByteSourceAndValue_ReturnsZero()
+        {
+            // Arrange
+            var sequence = ToSequence("a");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("a"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：ソースの最終バイトが一致する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MatchAtLastByteOfSource_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("c"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：ソースと検索値が完全に一致する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SourceEqualsSearchValue_ReturnsZero()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：末尾に先頭バイトだけが残って後続バイトが不足する場合、前方の完全一致を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_StartByteAtEndWithInsufficientRemainingBytes_ReturnsEarlierMatch()
+        {
+            // Arrange
+            var sequence = ToSequence("abca");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 位置 3 の "a" は残り 1 バイトで "abc" に一致しないため、位置 0 を返す
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：末尾が検索値の部分一致の場合、前方の完全一致を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_PartialMatchAtEnd_ReturnsEarlierFullMatch()
+        {
+            // Arrange
+            var sequence = ToSequence("xxabcab");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値の長さ上限（255 バイト）が一致する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MaxSearchValueLength255Bytes_Found()
+        {
+            // Arrange
+            var searchValue = new string('a', 255);
+            var sequence = ToSequence("z" + searchValue);
+            var searchValues = new Utf8StringMultiSpan(ToSpan(searchValue));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：一致がセグメント境界をまたぐ場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MatchSpanningSegmentBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("abca", "bc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 連結結果 "abcabc" の最後の "abc" は位置 3
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：一致が 3 つのセグメントをまたぐ場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MatchSpanningThreeSegments_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("ab", "cd", "ef");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("bcde"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：先頭と末尾のセグメントに一致がある場合、最後の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MatchInFirstAndLastSegments_ReturnsLastOccurrence()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("ab", "cd", "ab");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("ab"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：空のセグメントを含むシーケンスでも位置がずれない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_EmptySegmentInSequence_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("ab", string.Empty, "c");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 否定系：複数セグメントのシーケンスに検索値が存在しない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MultiSegmentValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("ab", "cd", "ef");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("xyz"), ToSpan("qa"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 異常系：空の検索値を指定した場合、検索値の構築時に ArgumentOutOfRangeException がスローされる
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_EmptySearchValue_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var exception = default(ArgumentOutOfRangeException);
+
+            // Act
+            // Utf8StringMultiSpan は空のスパンを保持できないため、LastIndexOfAny に渡す検索値の生成時点で拒否される
+            try
+            {
+                var searchValues = new Utf8StringMultiSpan(ToSpan(string.Empty));
+                sequence.LastIndexOfAny(searchValues);
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.Equal("span0", exception!.ParamName);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 異常系：検索値の長さ上限（255 バイト）を超える検索値を指定した場合、ArgumentOutOfRangeException がスローされる
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SearchValueLongerThan255Bytes_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var tooLong = new string('a', 256);
+            var exception = default(ArgumentOutOfRangeException);
+
+            // Act
+            try
+            {
+                var searchValues = new Utf8StringMultiSpan(ToSpan(tooLong));
+                sequence.LastIndexOfAny(searchValues);
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.Equal("span0", exception!.ParamName);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 異常系：複数の検索値のうち 2 番目が空の場合、ArgumentOutOfRangeException がスローされる
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SecondSearchValueEmpty_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var exception = default(ArgumentOutOfRangeException);
+
+            // Act
+            try
+            {
+                var searchValues = new Utf8StringMultiSpan(ToSpan("ab"), ToSpan(string.Empty));
+                sequence.LastIndexOfAny(searchValues);
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.Equal("span1", exception!.ParamName);
+        }
+
+        /// <summary>
+        /// 文字列から単一セグメントの UTF-8 <see cref="Utf8StringSequence"/> を生成するヘルパー
+        /// </summary>
+        private static Utf8StringSequence ToSequence(string value)
+        {
+            return new Utf8StringSequence(Encoding.UTF8.GetBytes(value));
+        }
+
+        /// <summary>
+        /// 各要素を 1 セグメントとする UTF-8 <see cref="Utf8StringSequence"/> を生成するヘルパー
+        /// </summary>
+        private static Utf8StringSequence ToMultiSegmentSequence(params string[] segments)
+        {
+            var first = new Utf8StringSequenceSegment(ToMemory(segments[0]));
+            var last = first;
+
+            for (int i = 1; i < segments.Length; i++)
+            {
+                last = last.Append(ToMemory(segments[i]));
+            }
+
+            return new Utf8StringSequence(first, 0, last, last.StringMemory.Length);
+        }
+
+        /// <summary>
+        /// 文字列から UTF-8 の <see cref="Utf8StringMemory"/> を生成するヘルパー
+        /// </summary>
+        private static Utf8StringMemory ToMemory(string value)
+        {
+            return new Utf8StringMemory(Encoding.UTF8.GetBytes(value));
+        }
+
+        /// <summary>
+        /// 文字列から UTF-8 の <see cref="Utf8StringSpan"/> を生成するヘルパー
+        /// </summary>
+        private static Utf8StringSpan ToSpan(string value)
+        {
+            return new Utf8StringSpan(Encoding.UTF8.GetBytes(value));
+        }
+
+        #endregion
+
     }
 }

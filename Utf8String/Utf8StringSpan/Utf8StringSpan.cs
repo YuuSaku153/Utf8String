@@ -128,7 +128,7 @@ namespace YuuSaku.Text
         /// 取得するバイトの 0 始まりインデックス。</param>
         /// <returns>The byte at the specified index. <br/>
         /// 指定したインデックスのバイト。</returns>
-        public byte this[int index] => _source[index];
+        public ref readonly byte this[int index] => ref _source[index];
         /// <summary>
         /// Gets an empty <see cref="Utf8StringSpan" /> instance.<br/>
         /// 空の <see cref="Utf8StringSpan" /> インスタンスを取得します。

@@ -79,7 +79,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSequence value, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value, comparisonType);
@@ -96,7 +96,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSpan value, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value, comparisonType);
@@ -113,7 +113,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value.Span, comparisonType);
@@ -134,7 +134,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value, out matchLength, comparisonType);
@@ -155,7 +155,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value, out matchLength, comparisonType);
@@ -176,7 +176,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value.Span, out matchLength, comparisonType);
@@ -198,7 +198,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.EndsWith(value, out matchLength, compareInfo, options);
@@ -220,7 +220,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.EndsWith(value, out matchLength, compareInfo, options);
@@ -242,7 +242,7 @@ namespace YuuSaku.Text
         /// true if the end of self matches value; otherwise, false.<br/>
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.EndsWith(value.Span, out matchLength, compareInfo, options);

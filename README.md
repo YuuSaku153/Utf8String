@@ -13,11 +13,9 @@ of `string`.
 データを一貫して UTF-8 のまま扱うため、ソケット・パイプ・ファイル・シリアライザなどから
 読み込む処理で `string` との間のエンコード/デコードのコストを避けられます。
 
-**[English](#en)** · **[日本語](#ja)**
+**[English](#english)** · **[日本語](#日本語)**
 
 ---
-
-<a id="en"></a>
 
 # English
 
@@ -173,7 +171,7 @@ Every operation exists on all three types unless the table says otherwise.
 | Prefix / suffix | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
 | Trim | `Trim`, `TrimStart`, `TrimEnd` | ✅ | ✅ | ✅ | same type |
 | Trim affix | `TrimPrefix`, `TrimSuffix` | ✅ | ✅ | ✅ | same type |
-| Split | `Split`, `SplitAny` | ❌ | ✅ | ✅ | enumerator of `Utf8StringSequence` |
+| Split | `Split`, `SplitAny` | ✅ | ✅ | ✅ | enumerator of `Utf8StringSpan` / `Utf8StringSequence` |
 | Pad | `PadLeft`, `PadRight` | ✅ | ✅ | ✅ | same type |
 | Slice | `Slice(int, int)`, `Slice(Range)`, `this[Range]` | ✅ | ✅ | ✅ | same type |
 | Copy out | `CopyTo`, `TryCopyTo` | ✅ | ✅ | ✅ | `void` / `bool` |
@@ -224,6 +222,32 @@ int position = text.IndexOfAny(separators);   // 5
 Utf8SearchValues words = new(Utf8String.Convert("World"), Utf8String.Convert("C#"));
 int word = text.IndexOfAny(words);            // 7
 ```
+
+`Utf8StringMultiSpan` is the stack-only alternative. Hand it up to 16 `"…"u8` literals directly: it keeps
+a reference per value rather than the bytes themselves, so nothing is built or copied.
+
+```csharp
+Utf8StringSpan request = "GET /index.html HTTP/1.1"u8;
+
+Utf8StringMultiSpan targets = new("POST"u8, "HTTP/1.1"u8, "/index.html"u8);
+
+int hit = request.IndexOfAny(targets);   // 4 → "/index.html"
+```
+
+`Utf8StringMemory` and `Utf8StringSequence` take the same argument, and the result is the byte offset of
+whichever value matches first (`long` on `Utf8StringSequence`). No value may be longer than 255 bytes,
+because each length is stored as a single byte.
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("the quick brown fox");
+Utf8StringSequence sequence = text;
+
+Utf8StringMultiSpan animals = new("cat"u8, "fox"u8, "dog"u8);
+
+int memoryHit = text.IndexOfAny(animals);         // 16
+long sequenceHit = sequence.IndexOfAny(animals);  // 16
+```
+
 
 `Contains` follows the same shape as `IndexOf`: it is ordinal when given no comparison, and accepts a
 `StringComparison`, or a `CompareInfo` together with `CompareOptions`:
@@ -357,8 +381,9 @@ An invalid or truncated sequence counts as one rune, matching `EnumerateRunes(re
 
 ### Split
 
-`Split` and `SplitAny` return **enumerators**, not arrays, so splitting allocates nothing up front. Each
-item is a `Utf8StringSequence`.
+`Split` and `SplitAny` return **enumerators**, not arrays, so splitting allocates nothing up front. On
+`Utf8StringMemory` and `Utf8StringSequence` each item is a `Utf8StringSequence`; on `Utf8StringSpan` each
+item is a `Utf8StringSpan`, so a stack-only parse never leaves the stack.
 
 ```csharp
 Utf8StringMemory csv = Utf8String.Convert("apple,banana,cherry");
@@ -377,9 +402,62 @@ foreach (Utf8StringSequence field in mixed.SplitAny(separators))
 }
 ```
 
-`Split` accepts `byte`, `char`, `Rune` or `Utf8StringMemory` separators. `SplitAny` accepts
-`ReadOnlyMemory<byte>`, `ReadOnlySpan<char>`, `ReadOnlySpan<Rune>`,
-`ReadOnlySpan<Utf8StringMemory>` or `Utf8SearchValues`. All of them take `StringSplitOptions`.
+| Source | `Split` separators | `SplitAny` separators | Items |
+| --- | --- | --- | --- |
+| `Utf8StringMemory`, `Utf8StringSequence` | `byte`, `char`, `Rune`, `Utf8StringMemory` | `ReadOnlyMemory<byte>`, `ReadOnlySpan<char>`, `ReadOnlySpan<Rune>`, `ReadOnlySpan<Utf8StringMemory>`, `Utf8SearchValues` | `Utf8StringSequence` |
+| `Utf8StringSpan` | `byte`, `char`, `Rune`, `Utf8StringSpan` | `ReadOnlySpan<byte>`, `Utf8StringMultiSpan`, `Utf8SearchValues` | `Utf8StringSpan` |
+
+All of them take `StringSplitOptions`; `RemoveEmptyEntries` and `TrimEntries` are both honoured.
+
+The `Utf8StringSpan` separator sets are byte-shaped because a `ReadOnlySpan<Utf8StringSpan>` cannot exist
+— a `ref struct` cannot be a type argument. `Utf8StringMultiSpan` fills that gap: it holds up to 16
+`Utf8StringSpan` separators inline, the stack-only equivalent of a `ReadOnlySpan<Utf8StringMemory>`.
+
+```csharp
+Utf8StringSpan text = "apple,banana;cherry"u8;
+
+foreach (Utf8StringSpan field in text.Split((byte)',', StringSplitOptions.RemoveEmptyEntries))
+{
+	Console.WriteLine(field.ToString());   // apple / banana;cherry
+}
+
+foreach (Utf8StringSpan field in text.SplitAny(new Utf8StringMultiSpan(","u8, ";"u8)))
+{
+	Console.WriteLine(field.ToString());   // apple / banana / cherry
+}
+```
+
+Separators are not limited to single characters — pass any mix of `"…"u8` literals, up to 16 of them:
+
+```csharp
+Utf8StringSpan row = "apple;banana::cherry||date"u8;
+
+Utf8StringMultiSpan separators = new(";"u8, "::"u8, "||"u8);
+
+foreach (Utf8StringSpan field in row.SplitAny(separators, StringSplitOptions.RemoveEmptyEntries))
+{
+	Console.WriteLine(field.ToString());   // apple / banana / cherry / date
+}
+```
+
+`StringSplitOptions` applies as usual, so `TrimEntries` also cleans up padding around a multi-character
+separator:
+
+```csharp
+Utf8StringSpan list = "red , green::blue"u8;
+
+foreach (Utf8StringSpan field in list.SplitAny(new Utf8StringMultiSpan(" , "u8, "::"u8), StringSplitOptions.TrimEntries))
+{
+	Console.WriteLine(field.ToString());   // red / green / blue
+}
+```
+
+The whole matched separator is consumed. When several values match at the same position, the one listed
+**first** in the set wins, so put `"::"` before `":"` if you want both in one set.
+
+The `Utf8StringSpan` enumerators are `ref struct`s: they work in a `foreach` but do not implement
+`IEnumerable<Utf8StringSpan>`, so LINQ (`ToList()`, `Select`, …) is not available — use the
+`Utf8StringMemory` overloads when you need that.
 
 ### Replace and case conversion
 
@@ -716,9 +794,13 @@ Verified against the current build — these are the things that surprise people
    default comparison; pass one explicitly.
 3. **`PadLeft` / `PadRight` count *bytes*, not runes**, and pad with a single `byte`. To pad to a
    character width, compare against `RuneCount` and pad with a multi-byte character yourself.
-4. **`Split` / `SplitAny` do not exist on `Utf8StringSpan`.** Convert to `Utf8StringMemory` or
-   `Utf8StringSequence` first.
-5. **`Split` yields `Utf8StringSequence`**, not `Utf8StringMemory` or `string`.
+4. **`Split` / `SplitAny` yield `Utf8StringSpan` on `Utf8StringSpan`** and `Utf8StringSequence` on
+   `Utf8StringMemory` / `Utf8StringSequence` — never `Utf8StringMemory` or `string`.
+5. **The `Utf8StringSpan` split enumerators are `ref struct`s** and do not implement
+   `IEnumerable<Utf8StringSpan>`, so LINQ is unavailable on them. Their `SplitAny` takes
+   `ReadOnlySpan<byte>`, `Utf8StringMultiSpan` (up to 16 separators) or `Utf8SearchValues` — there is no
+   `ReadOnlySpan<char>` / `ReadOnlySpan<Rune>` overload, and a `Utf8StringMultiSpan` holding no separator
+   throws `ArgumentOutOfRangeException`.
 6. **`Replace` returns `Utf8StringSequence`**, even when the source is a `Utf8StringMemory`.
 7. **`Slice(Range)` on `Utf8StringSequence` can only *name* `int` offsets.** The bounds are computed with
    `long` arithmetic, so sequences longer than 2 GiB slice correctly — but a `Range` endpoint is an `Int32`,
@@ -808,8 +890,6 @@ Utf8String.Tests/bin/Debug/net10.0/Utf8String.Tests.exe --filter AsciiToUpper
 MIT © 2026 Yuuya Sakurai. See [LICENSE](LICENSE).
 
 ---
-
-<a id="ja"></a>
 
 # 日本語
 
@@ -969,7 +1049,7 @@ stackString = stackString.Slice(0, 5);
 | 接頭辞 / 接尾辞 | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
 | トリミング | `Trim`, `TrimStart`, `TrimEnd` | ✅ | ✅ | ✅ | 同一型 |
 | 接頭辞 / 接尾辞除去 | `TrimPrefix`, `TrimSuffix` | ✅ | ✅ | ✅ | 同一型 |
-| 分割 | `Split`, `SplitAny` | ❌ | ✅ | ✅ | `Utf8StringSequence` の列挙子 |
+| 分割 | `Split`, `SplitAny` | ✅ | ✅ | ✅ | `Utf8StringSpan` / `Utf8StringSequence` の列挙子 |
 | 埋め | `PadLeft`, `PadRight` | ✅ | ✅ | ✅ | 同一型 |
 | 切り出し | `Slice(int, int)`, `Slice(Range)`, `this[Range]` | ✅ | ✅ | ✅ | 同一型 |
 | 外へのコピー | `CopyTo`, `TryCopyTo` | ✅ | ✅ | ✅ | `void` / `bool` |
@@ -1019,6 +1099,31 @@ int position = text.IndexOfAny(separators);   // 5
 
 Utf8SearchValues words = new(Utf8String.Convert("World"), Utf8String.Convert("C#"));
 int word = text.IndexOfAny(words);            // 7
+```
+
+`Utf8StringMultiSpan` はスタック専用の代替手段です。`"…"u8` リテラルを最大 16 個そのまま渡せます。
+保持するのは各値への参照だけでバイト列そのものは保持しないため、生成もコピーも発生しません。
+
+```csharp
+Utf8StringSpan request = "GET /index.html HTTP/1.1"u8;
+
+Utf8StringMultiSpan targets = new("POST"u8, "HTTP/1.1"u8, "/index.html"u8);
+
+int hit = request.IndexOfAny(targets);   // 4 → "/index.html"
+```
+
+`Utf8StringMemory` と `Utf8StringSequence` も同じ引数を受け付けます。返るのは最初に一致した値の
+バイトオフセットです（`Utf8StringSequence` では `long`）。長さを 1 バイトで保存しているため、
+いずれの値も 255 バイト以下である必要があります。
+
+```csharp
+Utf8StringMemory text = Utf8String.Convert("the quick brown fox");
+Utf8StringSequence sequence = text;
+
+Utf8StringMultiSpan animals = new("cat"u8, "fox"u8, "dog"u8);
+
+int memoryHit = text.IndexOfAny(animals);         // 16
+long sequenceHit = sequence.IndexOfAny(animals);  // 16
 ```
 
 `Contains` も `IndexOf` と同じ形です。比較を指定しなければ順序比較になり、`StringComparison`、
@@ -1154,7 +1259,8 @@ emoji.RuneCount;   // 4 文字
 ### 分割
 
 `Split` と `SplitAny` は配列ではなく **列挙子** を返すため、分割の時点でアロケーションは発生しません。
-各要素は `Utf8StringSequence` です。
+`Utf8StringMemory` と `Utf8StringSequence` では各要素が `Utf8StringSequence`、`Utf8StringSpan` では
+`Utf8StringSpan` になるので、スタック上の解析はスタックから出ません。
 
 ```csharp
 Utf8StringMemory csv = Utf8String.Convert("apple,banana,cherry");
@@ -1173,10 +1279,63 @@ foreach (Utf8StringSequence field in mixed.SplitAny(separators))
 }
 ```
 
-`Split` は `byte`・`char`・`Rune`・`Utf8StringMemory` を区切りとして受け付けます。
-`SplitAny` は `ReadOnlyMemory<byte>`・`ReadOnlySpan<char>`・`ReadOnlySpan<Rune>`・
-`ReadOnlySpan<Utf8StringMemory>`・`Utf8SearchValues` を受け付けます。いずれも `StringSplitOptions` を
-指定できます。
+| 呼び出し元 | `Split` の区切り | `SplitAny` の区切り | 要素の型 |
+| --- | --- | --- | --- |
+| `Utf8StringMemory` / `Utf8StringSequence` | `byte`・`char`・`Rune`・`Utf8StringMemory` | `ReadOnlyMemory<byte>`・`ReadOnlySpan<char>`・`ReadOnlySpan<Rune>`・`ReadOnlySpan<Utf8StringMemory>`・`Utf8SearchValues` | `Utf8StringSequence` |
+| `Utf8StringSpan` | `byte`・`char`・`Rune`・`Utf8StringSpan` | `ReadOnlySpan<byte>`・`Utf8StringMultiSpan`・`Utf8SearchValues` | `Utf8StringSpan` |
+
+いずれも `StringSplitOptions`（`RemoveEmptyEntries` と `TrimEntries` の両方）を指定できます。
+
+`Utf8StringSpan` 版の区切り集合がバイト形式なのは、`ReadOnlySpan<Utf8StringSpan>` が作れないためです
+（`ref struct` は型引数に指定できません）。その代わりが `Utf8StringMultiSpan` で、最大 16 個の
+`Utf8StringSpan` をインラインで保持する `ReadOnlySpan<Utf8StringMemory>` 相当の型です。
+
+```csharp
+Utf8StringSpan text = "apple,banana;cherry"u8;
+
+foreach (Utf8StringSpan field in text.Split((byte)',', StringSplitOptions.RemoveEmptyEntries))
+{
+    Console.WriteLine(field.ToString());   // apple / banana;cherry
+}
+
+foreach (Utf8StringSpan field in text.SplitAny(new Utf8StringMultiSpan(","u8, ";"u8)))
+{
+    Console.WriteLine(field.ToString());   // apple / banana / cherry
+}
+```
+
+区切りは 1 文字に限定されません。`"…"u8` リテラルなら、最大 16 個まで好きな組み合わせで渡せます。
+
+```csharp
+Utf8StringSpan row = "apple;banana::cherry||date"u8;
+
+Utf8StringMultiSpan separators = new(";"u8, "::"u8, "||"u8);
+
+foreach (Utf8StringSpan field in row.SplitAny(separators, StringSplitOptions.RemoveEmptyEntries))
+{
+    Console.WriteLine(field.ToString());   // apple / banana / cherry / date
+}
+```
+
+
+`StringSplitOptions` はいつもどおり効きます。`TrimEntries` を使えば複数文字の区切りの前後にある
+空白も取り除けます。
+
+```csharp
+Utf8StringSpan list = "red , green::blue"u8;
+
+foreach (Utf8StringSpan field in list.SplitAny(new Utf8StringMultiSpan(" , "u8, "::"u8), StringSplitOptions.TrimEntries))
+{
+    Console.WriteLine(field.ToString());   // red / green / blue
+}
+```
+
+マッチした区切りはまとめて消費されます。同じ位置で複数の値がマッチする場合は、集合で **先に並べた** 方が
+優先されます。`"::"` と `":"` を同じ集合に入れるなら `"::"` を先に置いてください。
+
+`Utf8StringSpan` 版の列挙子は `ref struct` です。`foreach` では使えますが
+`IEnumerable<Utf8StringSpan>` は実装していないため LINQ（`ToList()` や `Select` など）は使えません。
+必要な場合は `Utf8StringMemory` 版を使ってください。
 
 ### 置換と大文字 / 小文字変換
 
@@ -1516,9 +1675,14 @@ bad.Span.IsUtf8Valid();       // False
    `…AnyIndex` に比較の既定値はないので明示的に渡します。
 3. **`PadLeft` / `PadRight` が数えるのは文字数ではなく *バイト数** です。埋めも 1 バイトです。
    文字幅に揃えたい場合は `RuneCount` と比較し、マルチバイト文字での埋めは自身で実装してください。
-4. **`Split` / `SplitAny` は `Utf8StringSpan` には存在しません。**
-   先に `Utf8StringMemory` または `Utf8StringSequence` へ変換してください。
-5. **`Split` が返すのは `Utf8StringSequence`** です（`Utf8StringMemory` でも `string` でもありません）。
+4. **`Split` / `SplitAny` の要素は、`Utf8StringSpan` に対しては `Utf8StringSpan`**、
+   `Utf8StringMemory` / `Utf8StringSequence` に対しては `Utf8StringSequence` です
+   （`Utf8StringMemory` でも `string` でもありません）。
+5. **`Utf8StringSpan` 版の分割列挙子は `ref struct`** で、`IEnumerable<Utf8StringSpan>` を実装しないため
+   LINQ は使えません。`SplitAny` が受け取るのは `ReadOnlySpan<byte>`・`Utf8StringMultiSpan`
+   （最大 16 個）・`Utf8SearchValues` だけで、`ReadOnlySpan<char>` / `ReadOnlySpan<Rune>` の
+   オーバーロードはありません。区切りを 1 つも保持しない `Utf8StringMultiSpan` では
+   `ArgumentOutOfRangeException` がスローされます。
 6. **`Replace` の戻り値は `Utf8StringSequence`** です。元が `Utf8StringMemory` でもそうです。
 7. **`Utf8StringSequence` の `Slice(Range)` が *指定できる* オフセットは `int` まで**です。境界の計算自体は
    `long` の演算で行うので 2 GiB を超えるシーケンスでも正しくスライスできますが、`Range` の端点は `Int32` のため
