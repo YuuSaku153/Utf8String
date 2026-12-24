@@ -162,7 +162,6 @@ namespace YuuSaku.Text
             var startBytesLen = 0;
             var trimBytesPos = 0;
             var reader = new SequenceReader<byte>(source);
-            var found = true;
             var lastHitIndex = -1;
             long lastIndex = -1;
 
@@ -185,31 +184,27 @@ namespace YuuSaku.Text
             {
                 hitIndex = -1;
                 trimBytesPos = 0;
-                found = false;
 
                 foreach (var length in bytesArrayLength)
                 {
                     hitIndex++;
+
                     if (reader.Length >= length)
                     {
-                        var charcter = anyBytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
+                        var value = anyBytesArray.Slice(trimBytesPos, length);
 
-                        if (reader.IsNext(charcter))
+                        if (reader.IsNext(value))
                         {
                             lastHitIndex = hitIndex;
                             lastIndex = reader.Consumed;
-                            reader.Advance(length);
-                            found = true;
                             break;
                         }
                     }
+
+                    trimBytesPos += length;
                 }
 
-                if (!found)
-                {
-                    reader.Advance(1);
-                }
+                reader.Advance(1);
             }
             hitIndex = lastHitIndex;
             return lastIndex;
@@ -235,7 +230,6 @@ namespace YuuSaku.Text
             var bytesArray = searchValues.BytesArray;
             var lengthOfBytesArray = searchValues.LengthOfBytesArray;
             var reader = new SequenceReader<byte>(source);
-            var found = true;
             var lastHitIndex = -1;
             long lastIndex = -1;
 
@@ -243,31 +237,26 @@ namespace YuuSaku.Text
             {
                 hitIndex = -1;
                 trimBytesPos = 0;
-                found = false;
 
                 foreach (var length in lengthOfBytesArray)
                 {
                     hitIndex++;
                     if (reader.Length >= length)
                     {
-                        var charcter = bytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
+                        var value = bytesArray.Slice(trimBytesPos, length);
 
-                        if (reader.IsNext(charcter))
+                        if (reader.IsNext(value))
                         {
                             lastHitIndex = hitIndex;
                             lastIndex = reader.Consumed;
-                            reader.Advance(length);
-                            found = true;
                             break;
                         }
                     }
+
+                    trimBytesPos += length;
                 }
 
-                if (!found)
-                {
-                    reader.Advance(1);
-                }
+                reader.Advance(1);
             }
             hitIndex = lastHitIndex;
             return lastIndex;
@@ -296,14 +285,12 @@ namespace YuuSaku.Text
 
             var startBytes = searchValues.StartBytes;
             var reader = new SequenceReader<byte>(source);
-            var found = true;
             var lastHitIndex = -1;
             long lastIndex = -1;
 
             while (reader.TryAdvanceToAny(startBytes, advancePastDelimiter: false))
             {
                 hitIndex = -1;
-                found = false;
 
                 for (int i = 0; i < searchValues.Length; i++)
                 {
@@ -315,17 +302,12 @@ namespace YuuSaku.Text
                         {
                             lastHitIndex = hitIndex;
                             lastIndex = reader.Consumed;
-                            reader.Advance(length);
-                            found = true;
                             break;
                         }
                     }
                 }
 
-                if (!found)
-                {
-                    reader.Advance(1);
-                }
+                reader.Advance(1);
             }
             hitIndex = lastHitIndex;
             return lastIndex;

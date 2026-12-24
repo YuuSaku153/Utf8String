@@ -166,13 +166,14 @@ namespace YuuSaku.Text
                     if (sliced.Length >= length)
                     {
                         var charcter = anyBytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
 
                         if (sliced.Slice(0, length).SequenceEqual(charcter))
                         {
                             return position;
                         }
                     }
+
+                    trimBytesPos += length;
                 }
                 sliced = sliced.Slice(1);
                 position++;
@@ -220,13 +221,14 @@ namespace YuuSaku.Text
                     if (sliced.Length >= length)
                     {
                         var charcter = bytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
 
                         if (sliced.Slice(0, length).SequenceEqual(charcter))
                         {
                             return position;
                         }
                     }
+
+                    trimBytesPos += length;
                 }
                 sliced = sliced.Slice(1);
                 position++;

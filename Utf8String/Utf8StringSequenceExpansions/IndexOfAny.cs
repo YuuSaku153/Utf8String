@@ -187,13 +187,14 @@ namespace YuuSaku.Text
                     if (reader.Length >= length)
                     {
                         var charcter = anyBytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
 
                         if (reader.IsNext(charcter))
                         {
                             return reader.Consumed;
                         }
                     }
+
+                    trimBytesPos += length;
                 }
                 reader.Advance(1);
             }
@@ -236,13 +237,14 @@ namespace YuuSaku.Text
                     if (reader.Length >= length)
                     {
                         var charcter = bytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
 
                         if (reader.IsNext(charcter))
                         {
                             return reader.Consumed;
                         }
                     }
+
+                    trimBytesPos += length;
                 }
                 reader.Advance(1);
             }
