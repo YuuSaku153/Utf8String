@@ -98,7 +98,7 @@ namespace YuuSaku.Text
         /// <param name="value">The Utf8StringSpan to compare to the beginning of this Utf8StringSequence. / この Utf8StringSequence の先頭と比較する Utf8StringSpan。</param>
         /// <returns>true if value matches the beginning of this Utf8StringSequence; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
-        internal static bool StartsWith(in this Utf8StringSequence source, in Utf8StringSpan value)
+        internal static bool StartsWith(in this Utf8StringSequence source, scoped in Utf8StringSpan value)
         {
             if (value.IsEmpty)
             {
@@ -161,8 +161,8 @@ namespace YuuSaku.Text
 
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount(checked((int)source.Length));
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount(checked((int)value.Length));
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
                 return charsA.Span.Slice(0, lenA).StartsWith(charsB.Span.Slice(0, lenB), comparisonType);
@@ -182,7 +182,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSequence source, in Utf8StringSpan value, StringComparison comparisonType)
+        public static bool StartsWith(in this Utf8StringSequence source, scoped in Utf8StringSpan value, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -199,8 +199,8 @@ namespace YuuSaku.Text
 
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount(checked((int)source.Length));
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount(value.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
                 return charsA.Span.Slice(0, lenA).StartsWith(charsB.Span.Slice(0, lenB), comparisonType);
@@ -266,8 +266,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)source.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)value.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
             if (compareInfo.IsPrefix(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options, out matchLength))
@@ -297,7 +297,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSequence source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool StartsWith(in this Utf8StringSequence source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -314,8 +314,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)source.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount(value.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
             if (compareInfo.IsPrefix(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options, out matchLength))
@@ -414,7 +414,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSequence source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static bool StartsWith(in this Utf8StringSequence source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 

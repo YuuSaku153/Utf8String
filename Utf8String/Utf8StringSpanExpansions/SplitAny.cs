@@ -26,7 +26,7 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that yields the substrings. / サブ文字列を生成する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpanBytesSplitAnyEnumerable SplitAny(in this Utf8StringSpan source, ReadOnlySpan<byte> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSpanBytesSplitAnyEnumerable SplitAny(this in Utf8StringSpan source, ReadOnlySpan<byte> separators, StringSplitOptions options = StringSplitOptions.None)
         {
             return new Utf8StringSpanBytesSplitAnyEnumerable(source, separators, options);
         }
@@ -42,7 +42,7 @@ namespace YuuSaku.Text
         /// <exception cref="ArgumentOutOfRangeException">Thrown when any separators has a length of zero or less.<br/>
         /// separators の長さが 0 以下である場合、スローされます。</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpanStringsSplitAnyEnumerable SplitAny(in this Utf8StringSpan source, scoped in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSpanStringsSplitAnyEnumerable SplitAny(this in Utf8StringSpan source, scoped in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(separators.Length, nameof(separators));
             return new Utf8StringSpanStringsSplitAnyEnumerable(source, separators, options);
@@ -57,7 +57,7 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpanSearchValuesSplitEnumerable SplitAny(in this Utf8StringSpan source, Utf8SearchValues separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSpanSearchValuesSplitEnumerable SplitAny(this in Utf8StringSpan source, Utf8SearchValues separators, StringSplitOptions options = StringSplitOptions.None)
         {
             return new Utf8StringSpanSearchValuesSplitEnumerable(source, separators, options);
         }

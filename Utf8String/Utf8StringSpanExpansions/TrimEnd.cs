@@ -21,7 +21,7 @@ namespace YuuSaku.Text
         /// </summary>
         /// <returns>The trimmed Utf8StringMemory. / 切り詰められた Utf8StringMemory。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpan TrimEnd(in this Utf8StringSpan source)
+        public static Utf8StringSpan TrimEnd(this Utf8StringSpan source)
         {
             return source.TrimEnd(Utf8String.WhiteSpacesSearchValues);
         }
@@ -34,7 +34,7 @@ namespace YuuSaku.Text
         /// <param name="trimString">The string to remove from the end. / 末尾から削除する文字列。</param>
         /// <returns>The trimmed Utf8StringSpan. / 切り詰められた Utf8StringSpan。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpan TrimEnd(in this Utf8StringSpan source, scoped in Utf8StringMemory trimString)
+        public static Utf8StringSpan TrimEnd(this Utf8StringSpan source, scoped in Utf8StringMemory trimString)
         {
             return source.TrimEndSingle(trimString.Span);
         }
@@ -47,7 +47,7 @@ namespace YuuSaku.Text
         /// <param name="trimString">The string to remove from the end. / 末尾から削除する文字列。</param>
         /// <returns>The trimmed Utf8StringSpan. / 切り詰められた Utf8StringSpan。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpan TrimEnd(in this Utf8StringSpan source, scoped in Utf8StringSpan trimString)
+        public static Utf8StringSpan TrimEnd(this Utf8StringSpan source, scoped in Utf8StringSpan trimString)
         {
             return source.TrimEndSingle(trimString);
         }
@@ -60,7 +60,7 @@ namespace YuuSaku.Text
         /// <param name="trimStrings">The strings to remove from the end. / 末尾から削除する文字列。</param>
         /// <returns>The trimmed Utf8StringSpan. / 切り詰められた Utf8StringSpan。</returns>
         [SkipLocalsInit]
-        public static Utf8StringSpan TrimEnd(in this Utf8StringSpan source, params scoped ReadOnlySpan<Utf8StringMemory> trimStrings)
+        public static Utf8StringSpan TrimEnd(this Utf8StringSpan source, params scoped ReadOnlySpan<Utf8StringMemory> trimStrings)
         {
             long maxByteCountLong = 0;
             for (int i = 0; i < trimStrings.Length; i++)
@@ -68,8 +68,8 @@ namespace YuuSaku.Text
                 maxByteCountLong += trimStrings[i].Length;
             }
             var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(trimStrings.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(trimStrings.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateUtf8Strings(trimStrings, ref bytesArray, ref lengthOfBytesArray);
@@ -84,7 +84,7 @@ namespace YuuSaku.Text
         /// <param name="trimBytes">A span containing the byte values to remove from the end. / 末尾から削除するバイト値を含むスパン。</param>
         /// <returns>The trimmed Utf8StringSpan with trailing matching bytes removed. / 末尾の一致するバイトが削除された Utf8StringSpan。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpan TrimEnd(in this Utf8StringSpan source, scoped in ReadOnlySpan<byte> trimBytes)
+        public static Utf8StringSpan TrimEnd(this Utf8StringSpan source, scoped in ReadOnlySpan<byte> trimBytes)
         {
             return source._source.TrimEnd(trimBytes);
         }
@@ -99,11 +99,11 @@ namespace YuuSaku.Text
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
         [SkipLocalsInit]
-        public static Utf8StringSpan TrimEnd(in this Utf8StringSpan source, params scoped ReadOnlySpan<char> trimChars)
+        public static Utf8StringSpan TrimEnd(this Utf8StringSpan source, params scoped ReadOnlySpan<char> trimChars)
         {
             var maxByteCount = Encoding.UTF8.GetMaxByteCount(trimChars.Length);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(trimChars.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(trimChars.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateCharsToUtf8(trimChars, ref bytesArray, ref lengthOfBytesArray);
@@ -118,11 +118,11 @@ namespace YuuSaku.Text
         /// <param name="trimRunes">The runes to remove from the end. / 末尾から削除する Rune。</param>
         /// <returns>The trimmed Utf8StringSpan. / 切り詰められた Utf8StringSpan。</returns>
         [SkipLocalsInit]
-        public static Utf8StringSpan TrimEnd(in this Utf8StringSpan source, params scoped ReadOnlySpan<Rune> trimRunes)
+        public static Utf8StringSpan TrimEnd(this Utf8StringSpan source, params scoped ReadOnlySpan<Rune> trimRunes)
         {
             var maxByteCount = checked(trimRunes.Length * 4);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(trimRunes.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(trimRunes.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateRunesToUtf8(trimRunes, ref bytesArray, ref lengthOfBytesArray);
@@ -178,7 +178,7 @@ namespace YuuSaku.Text
                 return source;
             }
 
-            using var buffer = new AllocBytes(trimBytesArray.Length, stackalloc byte[128]);
+            using var buffer = new BytesAllocator(trimBytesArray.Length, stackalloc byte[128]);
             var startBytes = buffer.Span;
             var startBytesLen = 0;
             var trimBytesPos = 0;

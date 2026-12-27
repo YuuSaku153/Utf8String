@@ -68,8 +68,8 @@ namespace YuuSaku.Text
                 maxByteCountLong += trimStrings[i].Length;
             }
             var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(trimStrings.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(trimStrings.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateUtf8Strings(trimStrings, ref bytesArray, ref lengthOfBytesArray);
@@ -87,7 +87,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static Utf8StringSequence TrimEnd(in this Utf8StringSequence source, scoped in ReadOnlySpan<byte> trimBytes)
         {
-            using var buffer = new AllocInts(trimBytes.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer = new IntsAllocator(trimBytes.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var lengthOfBytesArray = buffer.Span;
             lengthOfBytesArray.Fill(1);
             return source.TrimEndMulti(trimBytes, lengthOfBytesArray);
@@ -106,8 +106,8 @@ namespace YuuSaku.Text
         public static Utf8StringSequence TrimEnd(in this Utf8StringSequence source, params scoped ReadOnlySpan<char> trimChars)
         {
             var maxByteCount = Encoding.UTF8.GetMaxByteCount(trimChars.Length);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(trimChars.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(trimChars.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateCharsToUtf8(trimChars, ref bytesArray, ref lengthOfBytesArray);
@@ -125,8 +125,8 @@ namespace YuuSaku.Text
         public static Utf8StringSequence TrimEnd(in this Utf8StringSequence source, params scoped ReadOnlySpan<Rune> trimRunes)
         {
             var maxByteCount = checked(trimRunes.Length * 4);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(trimRunes.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(trimRunes.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateRunesToUtf8(trimRunes, ref bytesArray, ref lengthOfBytesArray);
@@ -194,7 +194,7 @@ namespace YuuSaku.Text
                 maxLength = Math.Max(maxLength, length);
             }
 
-            using var buffer = new AllocBytes(trimBytesArray.Length, stackalloc byte[128]);
+            using var buffer = new BytesAllocator(trimBytesArray.Length, stackalloc byte[128]);
             var startBytes = buffer.Span;
             var startBytesLen = 0;
             var trimBytesPos = 0;

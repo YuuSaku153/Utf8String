@@ -24,7 +24,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based index of the first occurrence, or -1 if not found. <br/>
         /// 最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringSpan source, byte value)
+        public static int IndexOf(this Utf8StringSpan source, byte value)
         {
             return source._source.IndexOf(value);
         }
@@ -39,7 +39,7 @@ namespace YuuSaku.Text
         /// 文字の最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。</returns>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        public static int IndexOf(in this Utf8StringSpan source, char value)
+        public static int IndexOf(this Utf8StringSpan source, char value)
         {
             var buffer = (stackalloc byte[4]);
             int bytesWritten = Utf8String.GetUtf8Bytes(new ReadOnlySpan<char>(in value), buffer);
@@ -54,14 +54,14 @@ namespace YuuSaku.Text
         /// <param name="value">The Rune to search for. / 検索する Rune。</param>
         /// <returns>The zero-based index of the first occurrence of the Rune, or -1 if not found. <br/>
         /// Rune の最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。</returns>
-        public static int IndexOf(in this Utf8StringSpan source, Rune value)
+        public static int IndexOf(this Utf8StringSpan source, Rune value)
         {
             var buffer = (stackalloc byte[4]);
             int bytesWritten = value.EncodeToUtf8(buffer);
             return source.IndexOf(buffer.Slice(0, bytesWritten));
         }
 
-        internal static int IndexOf(in this Utf8StringSpan source, Utf8StringSequence value)
+        internal static int IndexOf(this Utf8StringSpan source, Utf8StringSequence value)
         {
             if (value.IsEmpty)
             {
@@ -101,7 +101,7 @@ namespace YuuSaku.Text
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static int IndexOf(in this Utf8StringSpan source, in Utf8StringSpan value)
+        internal static int IndexOf(this Utf8StringSpan source, scoped in Utf8StringSpan value)
         {
             return source._source.IndexOf(value);
         }
@@ -116,7 +116,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. <br/>
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringMemory value, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, in Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.IndexOf(value.Span, comparisonType);
         }
@@ -131,7 +131,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. /
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringSequence value, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, in Utf8StringSequence value, StringComparison comparisonType)
         {
             if (comparisonType == StringComparison.Ordinal)
             {
@@ -146,8 +146,8 @@ namespace YuuSaku.Text
 
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount(source.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount(checked((int)value.Length));
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
                 var index = charsA.Span.Slice(0, lenA).IndexOf(charsB.Span.Slice(0, lenB), comparisonType);
@@ -169,7 +169,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. /
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringSpan value, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, scoped in Utf8StringSpan value, StringComparison comparisonType)
         {
             if (comparisonType == StringComparison.Ordinal)
             {
@@ -184,8 +184,8 @@ namespace YuuSaku.Text
 
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount(source.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount(value.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
                 var index = charsA.Span.Slice(0, lenA).IndexOf(charsB.Span.Slice(0, lenB), comparisonType);
@@ -211,7 +211,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. <br/>
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.IndexOf(value.Span, out matchLength, comparisonType);
         }
@@ -231,7 +231,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. /
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value.Length, int.MaxValue, nameof(value));
 
@@ -268,7 +268,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. /
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             if (comparisonType == StringComparison.Ordinal)
             {
@@ -308,7 +308,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. <br/>
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.IndexOf(value.Span, out matchLength, compareInfo, options);
         }
@@ -333,7 +333,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. /
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(this Utf8StringSpan source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value.Length, int.MaxValue, nameof(value));
 
@@ -345,8 +345,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount(source.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)value.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
             var index = compareInfo.IndexOf(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options, out matchLength);
@@ -381,7 +381,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。
         /// </returns>
         [SkipLocalsInit]
-        public static int IndexOf(in this Utf8StringSpan source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(this Utf8StringSpan source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             if (value.IsEmpty)
             {
@@ -391,8 +391,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount(source.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount(value.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
             var index = compareInfo.IndexOf(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options, out matchLength);

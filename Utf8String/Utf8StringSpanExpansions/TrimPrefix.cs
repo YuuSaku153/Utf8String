@@ -22,7 +22,7 @@ namespace YuuSaku.Text
         /// <param name="value">The prefix to remove from the beginning. / 先頭から削除するプレフィックス。</param>
         /// <returns>The Utf8StringSpan with the prefix removed, or the original if no match. <br/>
         /// プレフィックスが削除された Utf8StringSpan、または一致しない場合は元の値。</returns>
-        public static Utf8StringSpan TrimPrefix(in this Utf8StringSpan source, in Utf8StringSpan value)
+        public static Utf8StringSpan TrimPrefix(this Utf8StringSpan source, scoped in Utf8StringSpan value)
         {
             if (value.Length == 0 || source.Length < value.Length)
             {
@@ -41,7 +41,7 @@ namespace YuuSaku.Text
         /// <param name="source">The Utf8StringSpan instance to trim. / 対象となる Utf8StringSpan インスタンス。</param>
         /// <param name="trimStrings">The prefix strings to remove from the beginning. / 先頭から削除するプレフィックス文字列。</param>
         /// <returns>The Utf8StringSpan with the specified prefixes removed. / 指定されたプレフィックスが削除された Utf8StringSpan。</returns>
-        public static Utf8StringSpan TrimPrefix(in this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> trimStrings)
+        public static Utf8StringSpan TrimPrefix(this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> trimStrings)
         {
             int max = int.MinValue;
             int next = int.MinValue;

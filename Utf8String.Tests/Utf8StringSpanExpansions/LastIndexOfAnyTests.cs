@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Qwen (AI)
+﻿// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Buffers;
@@ -1111,6 +1111,266 @@ namespace Utf8String.Tests
             var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("あ"));
             var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("x"));
             var anyOf = new Utf8SearchValues(new[] { search1, search2 });
+
+            // Act
+            var result = span.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は "abcあいう" 中に存在せず、"あ" はバイト位置 3 に出現する
+            Assert.Equal(3, result);
+        }
+
+        #endregion
+
+        #region int LastIndexOfAny(this Utf8StringSpan self, Utf8SearchValues searchValues) - Utf8SearchValues(scoped in Utf8StringMultiSpan values)
+
+        /// <summary>
+        /// LastIndexOfAny - 検索値が見つからない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_SearchValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(new byte[] { (byte)'x' })));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 先頭に検索値が存在する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ValueAtStartOnly_ReturnsZero()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(new byte[] { (byte)'a' })));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 末尾に検索値が存在する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ValueAtEndOnly_ReturnsLastIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(new byte[] { (byte)'c' })));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 中央に検索値が存在する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ValueInMiddle_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'d', (byte)'e' };
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(new byte[] { (byte)'c' })));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 複数の検索値のうち最後の出現位置を返す場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_MultipleSearchValues_ReturnsLastOccurrence()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'d', (byte)'b', (byte)'e' };
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(new byte[] { (byte)'b' }),
+                new Utf8StringMemory(new byte[] { (byte)'x' })
+            ));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 'b' がインデックス 1 と 4 に存在し、最後の出現は 4
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：文字列長さが 1 の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_SingleCharacter_ReturnsZero()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a' };
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(new byte[] { (byte)'a' })));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 日本語文字（3 バイト）が存在する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_MultibyteJapanese_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("abc あいう");
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Encoding.UTF8.GetBytes("う"))));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "abc " = 4 バイト、"あ" = 3 バイト、"い" = 3 バイト、"う" = 3 バイト
+            // "う" の開始位置は 4 + 3 + 3 = 10
+            Assert.Equal(10, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 4 バイト絵文字が存在する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_MultibyteEmoji4Byte_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("abc😀def");
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Encoding.UTF8.GetBytes("😀"))));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "abc" = 3 バイト、"😀" = 4 バイト
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 複数の検索値でマルチバイト文字を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_MultipleMultibyteValues_ReturnsLastOccurrence()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("abc あいうえお");
+            var span = new Utf8StringSpan(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("あ")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("う")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("お"))
+            ));
+
+            // Act
+            var result = span.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "あ" = 位置 4、"う" = 位置 10、"お" = 位置 16
+            Assert.Equal(16, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：長い検索値がソースに残っていない場合、後続の短い検索値の位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_LongerValueCannotMatch_ShorterValueMatchesAtEnd_ReturnsShorterValueIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("hello");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("lll"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("o"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "lll" は "hello" 中に存在しないため、末尾の "o" の位置 4 が返る
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 バイトの検索値と 1 バイトの検索値を指定し、3 バイトの検索値がソース中に存在しない場合、1 バイトの検索値の位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ThreeByteAndOneByteValue_ThreeByteValueAbsent_ReturnsOneByteValueIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("xa");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("あい"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "あい" (6 バイト) は "xa" 中に存在しないため、"a" の位置 1 が返る
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値がソース中で先頭バイトを共有しながら重複して現れる場合、最後の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_OverlappingValueInSource_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("ababa");
+            var span = new Utf8StringSpan(input);
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Encoding.UTF8.GetBytes("aba"))));
+
+            // Act
+            var result = span.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "ababa" の 0 番目と 2 番目に "aba" が重複して出現するため、最後の位置 2 が返る
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 バイトの検索値と 1 バイトの検索値を指定し、両方がソース中に存在する場合、最後に出現した位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ThreeByteAndOneByteValue_BothPresent_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("abcあいう");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("あ"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("x"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
 
             // Act
             var result = span.LastIndexOfAny(anyOf);

@@ -23,7 +23,7 @@ namespace YuuSaku.Text
         /// <param name="value">The suffix to remove from the end. / 末尾から削除するサフィックス。</param>
         /// <returns>The Utf8StringSpan with the suffix removed, or the original if no match. <br/>
         /// サフィックスが削除された Utf8StringSpan、または一致しない場合は元の値。</returns>
-        public static Utf8StringSpan TrimSuffix(in this Utf8StringSpan source, in Utf8StringSpan value)
+        public static Utf8StringSpan TrimSuffix(this Utf8StringSpan source, scoped in Utf8StringSpan value)
         {
             if (value.Length == 0 || source.Length < value.Length)
             {
@@ -43,7 +43,7 @@ namespace YuuSaku.Text
         /// <param name="trimStrings">The suffix strings to remove from the end. / 末尾から削除するサフィックス文字列。</param>
         /// <returns>The Utf8StringSpan with the suffix removed, or the original if no match. <br/>
         /// サフィックスが削除された Utf8StringSpan、または一致しない場合は元の値。</returns>
-        public static Utf8StringSpan TrimSuffix(in this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> trimStrings)
+        public static Utf8StringSpan TrimSuffix(this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> trimStrings)
         {
             int max = int.MinValue;
             int next = int.MinValue;

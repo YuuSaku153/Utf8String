@@ -96,7 +96,7 @@ namespace YuuSaku.Text
         /// Utf8StringMemory の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringMemory source, in Utf8StringSpan value, StringComparison comparisonType)
+        public static bool StartsWith(in this Utf8StringMemory source, scoped in Utf8StringSpan value, StringComparison comparisonType)
         {
             return source.Span.StartsWith(value, comparisonType);
         }
@@ -157,7 +157,7 @@ namespace YuuSaku.Text
         /// Utf8StringMemory の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool StartsWith(in this Utf8StringMemory source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.StartsWith(value, out matchLength, compareInfo, options);
         }
@@ -221,7 +221,7 @@ namespace YuuSaku.Text
         /// Utf8StringMemory の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static bool StartsWith(in this Utf8StringMemory source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.StartsWith(value, out matchLength, comparisonType);
         }

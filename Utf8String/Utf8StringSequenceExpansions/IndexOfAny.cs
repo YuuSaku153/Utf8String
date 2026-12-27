@@ -89,8 +89,8 @@ namespace YuuSaku.Text
         public static long IndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<char> anyOf)
         {
             var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -111,8 +111,8 @@ namespace YuuSaku.Text
         public static long IndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<Rune> anyOf)
         {
             var maxByteCount = checked(anyOf.Length * 4);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -138,8 +138,8 @@ namespace YuuSaku.Text
                 maxByteCountLong += anyOf[i].Length;
             }
             var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -155,7 +155,7 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            using var buffer = new AllocBytes(bytesArrayLength.Length, stackalloc byte[128]);
+            using var buffer = new BytesAllocator(bytesArrayLength.Length, stackalloc byte[128]);
             var startBytes = buffer.Span;
             var startBytesLen = 0;
             var trimBytesPos = 0;
@@ -184,7 +184,7 @@ namespace YuuSaku.Text
                 foreach (var length in bytesArrayLength)
                 {
                     hitIndex++;
-                    if (reader.Length >= length)
+                    if (reader.Remaining >= length)
                     {
                         var charcter = anyBytesArray.Slice(trimBytesPos, length);
 
@@ -234,7 +234,7 @@ namespace YuuSaku.Text
                 foreach (var length in lengthOfBytesArray)
                 {
                     hitIndex++;
-                    if (reader.Length >= length)
+                    if (reader.Remaining >= length)
                     {
                         var charcter = bytesArray.Slice(trimBytesPos, length);
 
@@ -287,7 +287,7 @@ namespace YuuSaku.Text
                 {
                     var length = searchValues[i].Length;
                     hitIndex++;
-                    if (reader.Length >= length)
+                    if (reader.Remaining >= length)
                     {
                         if (reader.IsNext(searchValues[i]))
                         {

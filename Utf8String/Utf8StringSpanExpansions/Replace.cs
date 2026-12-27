@@ -25,7 +25,7 @@ namespace YuuSaku.Text
         /// <returns>A new UTF-8 string sequence with all occurrences replaced. <br/>
         /// すべての出現が置換された新しい UTF-8 文字列シーケンス。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSequence Replace(in this Utf8StringSpan source, scoped in Utf8StringSpan oldValue, scoped in Utf8StringSpan newValue)
+        public static Utf8StringSequence Replace(this Utf8StringSpan source, scoped in Utf8StringSpan oldValue, scoped in Utf8StringSpan newValue)
         {
             source.Replace(oldValue, newValue, out var result);
             return result ?? new Utf8StringSequence(source.ToArray());

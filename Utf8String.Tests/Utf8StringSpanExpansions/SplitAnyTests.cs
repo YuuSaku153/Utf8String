@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Yuuya Sakurai
+﻿// Copyright (c) 2026 Yuuya Sakurai
 // SPDX-License-Identifier: MIT
 // See LICENSE file in the project root for full license information.
 // このソースコードは、プロジェクトのルートディレクトリにある
@@ -1166,6 +1166,125 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.Equal("values", exception.ParamName);
+        }
+
+        #endregion
+
+        #region SplitAny(in this Utf8StringSpan source, Utf8SearchValues separators - Utf8SearchValues(scoped in Utf8StringMultiSpan values)
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 単一の区切り値が登録された Utf8SearchValues を指定した場合、その位置で区切る (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndUtf8SearchValuesFromMultiSpan_SingleSeparatorPresent_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = ToSpan("a,b");
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 複数の区切り値が登録された Utf8SearchValues を指定した場合、いずれにも一致する位置で区切る (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndUtf8SearchValuesFromMultiSpan_MultipleSeparatorsPresent_ReturnsSubstringsSplitAtEach()
+        {
+            // Arrange
+            var source = ToSpan("aXXb--c");
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToMemory("XX"), ToMemory("--")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 区切り値の先頭バイトが一致しても後続が一致しない場合、分割しない (否定系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndUtf8SearchValuesFromMultiSpan_SeparatorStartByteMatchesButRemainderDiffers_ReturnsWholeSourceAsSingleEntry()
+        {
+            // Arrange
+            var source = ToSpan("a-x-b");
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToMemory("--")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a-x-b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 先頭バイトが共通の複数の区切り値を登録した場合、双方で区切る (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndUtf8SearchValuesFromMultiSpan_SeparatorsSharingStartByte_ReturnsSubstringsSplitAtEach()
+        {
+            // Arrange
+            var source = ToSpan("aXXbXYc");
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToMemory("XX"), ToMemory("XY")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 複数文字の区切り値に一致した場合、区切り値全体が消費される (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndUtf8SearchValuesFromMultiSpan_MultiCharacterSeparatorPresent_WholeSeparatorIsConsumed()
+        {
+            // Arrange
+            var source = ToSpan("a--b");
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToMemory("--")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - マルチバイト UTF-8 区切り値を指定した場合、正しくデコードされたサブ文字列を返す (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndUtf8SearchValuesFromMultiSpan_MultiByteSeparator_ReturnsCorrectlyDecodedSubstrings()
+        {
+            // Arrange
+            var source = ToSpan("あいう");
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToMemory("い")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "あ", "う" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 長さゼロの区切り値は Utf8StringMultiSpan の構築時点で拒否されるため、空の区切り値では分割できない (異常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndUtf8SearchValuesFromMultiSpan_ZeroLengthSeparator_ReturnsArgumentOutOfRangeExceptionAtSeparatorConstruction()
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentOutOfRangeException>(() => new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Array.Empty<byte>()))));
+
+            // Assert
+            Assert.Equal("span0", exception.ParamName);
         }
 
         #endregion

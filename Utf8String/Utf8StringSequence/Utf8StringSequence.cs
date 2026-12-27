@@ -453,7 +453,7 @@ namespace YuuSaku.Text
             var position = 0;
             var length = checked((int)Length);
             var reader = new SequenceReader<byte>(this.Slice(0, length));
-            using var buffer = new AllocBytes(length, stackalloc byte[AllocBytes.BytesStackAllocLength]);
+            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
             while (!reader.End)
             {
                 var span = reader.UnreadSpan;

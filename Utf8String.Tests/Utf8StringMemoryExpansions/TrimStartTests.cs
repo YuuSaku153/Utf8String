@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Qwen (AI)
+﻿// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Buffers;
@@ -938,6 +938,174 @@ namespace Utf8String.Tests
             var input = new byte[] { (byte)'A', (byte)'B', (byte)'C' };
             var memory = new Utf8StringMemory(input);
             var trimValues = new Utf8SearchValues([new Utf8StringMemory([ (byte)'X' ])]);
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal("ABC", Encoding.UTF8.GetString(result.Span));
+        }
+
+        #endregion
+
+        #region Utf8StringMemory TrimStart(this Utf8StringMemory self, Utf8SearchValues trimValues) - Utf8SearchValues(scoped in Utf8StringMultiSpan values)
+
+        /// <summary>
+        /// TrimStart - 空の Utf8StringMemory を Utf8SearchValues でトリムした場合
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_EmptyMemory_ReturnsOriginal()
+        {
+            // Arrange
+            var memory = new Utf8StringMemory(Array.Empty<byte>());
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory([ (byte)' ' ])));
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal(0, result.Length);
+        }
+
+        /// <summary>
+        /// TrimStart - 先頭に削除対象のバイトが存在する場合
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_LeadingMatch_RemovesAllLeadingBytes()
+        {
+            // Arrange
+            var input = new byte[] { (byte)' ', (byte)' ', (byte)'H', (byte)'e', (byte)'l', (byte)'l', (byte)'o' };
+            var memory = new Utf8StringMemory(input);
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory([ (byte)' ' ])));
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal("Hello", Encoding.UTF8.GetString(result.Span));
+        }
+
+        /// <summary>
+        /// TrimStart - 先頭に複数の異なる削除対象バイトが存在する場合
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_LeadingMultipleValues_RemovesAllMatchingBytes()
+        {
+            // Arrange
+            var input = new byte[] { (byte)' ', (byte)'\t', (byte)' ', (byte)'H', (byte)'e', (byte)'l', (byte)'l', (byte)'o' };
+            var memory = new Utf8StringMemory(input);
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory([ (byte)' ' ]),
+                new Utf8StringMemory([ (byte)'\t' ])
+            ));
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal("Hello", Encoding.UTF8.GetString(result.Span));
+        }
+
+        /// <summary>
+        /// TrimStart - 先頭に一致しないバイトが存在する場合
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_NoLeadingMatch_ReturnsOriginal()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'H', (byte)'e', (byte)'l', (byte)'l', (byte)'o' };
+            var memory = new Utf8StringMemory(input);
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory([ (byte)' ' ])));
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal("Hello", Encoding.UTF8.GetString(result.Span));
+        }
+
+        /// <summary>
+        /// TrimStart - 先頭から全て削除対象の場合
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_AllMatch_RemovesAllBytes()
+        {
+            // Arrange
+            var input = new byte[] { (byte)' ', (byte)' ', (byte)' ' };
+            var memory = new Utf8StringMemory(input);
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory([ (byte)' ' ])));
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal(0, result.Length);
+        }
+
+        /// <summary>
+        /// TrimStart - 多バイト文字（日本語）の先頭削除
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_MultibyteJapanese_RemovesLeadingJapanese()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("こんにちは世界");
+            var memory = new Utf8StringMemory(input);
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Encoding.UTF8.GetBytes("こ"))));
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal("んにちは世界", Encoding.UTF8.GetString(result.Span));
+        }
+
+        /// <summary>
+        /// TrimStart - 多バイト文字（絵文字）の先頭削除
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_MultibyteEmoji_RemovesLeadingEmoji()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂");
+            var memory = new Utf8StringMemory(input);
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Encoding.UTF8.GetBytes("😀"))));
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal("😁😂", Encoding.UTF8.GetString(result.Span));
+        }
+
+        /// <summary>
+        /// TrimStart - 境界値：1 バイトのみで一致する場合
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_SingleByteMatch_RemovesSingleByte()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'A', (byte)'B', (byte)'C' };
+            var memory = new Utf8StringMemory(input);
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory([ (byte)'A' ])));
+
+            // Act
+            var result = memory.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal("BC", Encoding.UTF8.GetString(result.Span));
+        }
+
+        /// <summary>
+        /// TrimStart - 境界値：1 バイトのみで不一致の場合
+        /// </summary>
+        [Fact]
+        public void TrimStart_Utf8StringMemory_Utf8SearchValuesFromMultiSpan_SingleByteNoMatch_ReturnsOriginal()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'A', (byte)'B', (byte)'C' };
+            var memory = new Utf8StringMemory(input);
+            var trimValues = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory([ (byte)'X' ])));
 
             // Act
             var result = memory.TrimStart(trimValues);

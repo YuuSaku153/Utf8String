@@ -20,7 +20,7 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="source">The Utf8StringSpan instance to convert. / 変換する Utf8StringSpan インスタンス。</param>
         /// <returns>A new Utf8StringMemory with all ASCII uppercase characters converted to lowercase. / ASCII 大文字がすべて小文字に変換された新しい Utf8StringMemory。</returns>
-        public static Utf8StringMemory AsciiToLower(scoped in this Utf8StringSpan source)
+        public static Utf8StringMemory AsciiToLower(this Utf8StringSpan source)
         {
             byte[] destination = new byte[source.Length];
             Ascii.ToLower(source, destination, out _);

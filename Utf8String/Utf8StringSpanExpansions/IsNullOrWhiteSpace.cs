@@ -23,7 +23,7 @@ namespace YuuSaku.Text
         /// true if value is null or contains only white-space characters; otherwise, false.<br/>
         /// value が null または空白文字のみを含む場合は true、それ以外は false。
         /// </returns>
-        public static bool IsNullOrWhiteSpace(in this Utf8StringSpan source)
+        public static bool IsNullOrWhiteSpace(this Utf8StringSpan source)
         {
             foreach (var c in source.EnumerateChars())
             {

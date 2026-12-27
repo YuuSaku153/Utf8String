@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Qwen (AI)
+﻿// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Collections.Generic;
@@ -1245,6 +1245,183 @@ namespace Utf8String.Tests
             // Arrange
             var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(","));
             var separators = new Utf8SearchValues(new[] { ToUtf8StringMemory(",") });
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "", "" }, result);
+        }
+
+        #endregion
+
+        #region SplitAny(in this Utf8StringSequence source, Utf8SearchValues separators - Utf8SearchValues(scoped in Utf8StringMultiSpan values)
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 複数の区切り値を含む Utf8SearchValues を指定した場合、いずれにも一致する位置で区切る
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_MultipleSeparatorsPresent_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("aXXb--c"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory("XX"), ToUtf8StringMemory("--")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 単一の区切り値しか含まない Utf8SearchValues を指定した場合、その位置で区切る
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_SingleSeparatorPresent_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 区切り値が一つも存在しない場合、ソース全体を単一エントリとして返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "abc" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 区切り値が連続する場合、間に空エントリを返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_ConsecutiveSeparators_ReturnsEmptyEntryBetween()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,,b"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - RemoveEmptyEntries を指定した場合、空エントリを除いて返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_RemoveEmptyEntriesWithConsecutiveSeparators_ReturnsNonEmptyEntriesOnly()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(",a,,b,"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - TrimEntries と RemoveEmptyEntries を同時に指定した場合、空白のみのエントリを除いて返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_TrimEntriesAndRemoveEmptyEntriesWithWhitespaceOnlyEntry_ReturnsNonEmptyEntriesOnly()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(" a ,   , b "));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - マルチバイト UTF-8 内容を含むソースを区切った場合、正しくデコードされたサブ文字列を返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_MultiByteSeparator_ReturnsCorrectlyDecodedSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a日b日c"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory("日")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 複数セグメントからなるシーケンスを区切った場合、セグメント境界を跨いで正しく分割する
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_MultiSegmentSequence_ReturnsSubstrings()
+        {
+            // Arrange
+            var segment1 = new Utf8StringSequenceSegment(new Utf8StringMemory(Encoding.UTF8.GetBytes("ab,")));
+            var segment2 = segment1.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("cd,")));
+            var segment3 = segment2.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("ef")));
+            var source = new Utf8StringSequence(segment1, 0, segment3, segment3.Memory.Length);
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "ab", "cd", "ef" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 空のシーケンスを指定した場合、何も生成しない (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_EmptySequence_ReturnsNoEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Array.Empty<byte>());
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - ソースが区切り値のみの場合、空エントリを二つ返す (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSequenceAndUtf8SearchValuesFromMultiSpan_SourceIsSeparatorOnly_ReturnsTwoEmptyEntries()
+        {
+            // Arrange
+            var source = new Utf8StringSequence(Encoding.UTF8.GetBytes(","));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
 
             // Act
             var result = ToStringArray(source.SplitAny(separators));

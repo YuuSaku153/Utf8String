@@ -26,7 +26,7 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最後の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOfAny(in this Utf8StringSpan source, SearchValues<byte> anyOf)
+        public static int LastIndexOfAny(this Utf8StringSpan source, SearchValues<byte> anyOf)
         {
             return source._source.LastIndexOfAny(anyOf);
         }
@@ -42,7 +42,7 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最後の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOfAny(in this Utf8StringSpan source, params ReadOnlySpan<byte> anyOf)
+        public static int LastIndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<byte> anyOf)
         {
             return source._source.LastIndexOfAny(anyOf);
         }
@@ -59,11 +59,11 @@ namespace YuuSaku.Text
         /// </returns>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        public static int LastIndexOfAny(in this Utf8StringSpan source, params ReadOnlySpan<char> anyOf)
+        public static int LastIndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<char> anyOf)
         {
             var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -80,11 +80,11 @@ namespace YuuSaku.Text
         /// The zero-based index of the first occurrence of any of the specified Runes, if found; otherwise, -1.<br/>
         /// 指定された Rune のいずれかが見つかった場合は、その最後の出現位置のゼロベースのインデックス。見つからない場合は -1。
         /// </returns>
-        public static int LastIndexOfAny(in this Utf8StringSpan source, params ReadOnlySpan<Rune> anyOf)
+        public static int LastIndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<Rune> anyOf)
         {
             var maxByteCount = checked(anyOf.Length * 4);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -101,7 +101,7 @@ namespace YuuSaku.Text
         /// The zero-based index of the first occurrence of any of the specified Runes, if found; otherwise, -1.<br/>
         /// 指定された Rune のいずれかが見つかった場合は、その最後の出現位置のゼロベースのインデックス。見つからない場合は -1。
         /// </returns>
-        public static int LastIndexOfAny(in this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> anyOf)
+        public static int LastIndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
             long maxByteCountLong = 0;
             for (int i = 0; i < anyOf.Length; i++)
@@ -109,15 +109,15 @@ namespace YuuSaku.Text
                 maxByteCountLong += anyOf[i].Length;
             }
             var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);
             return source.LastIndexOfAny(bytesArray, lengthOfBytesArray, out _);
         }
 
-        internal static int LastIndexOfAny(in this Utf8StringSpan source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
+        internal static int LastIndexOfAny(this Utf8StringSpan source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
         {
             if (bytesArrayLength.Length <= 0)
             {
@@ -125,7 +125,7 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            using var buffer = new AllocBytes(bytesArrayLength.Length, stackalloc byte[128]);
+            using var buffer = new BytesAllocator(bytesArrayLength.Length, stackalloc byte[128]);
             var startBytes = buffer.Span;
             var startBytesLen = 0;
             var trimBytesPos = 0;
@@ -185,12 +185,12 @@ namespace YuuSaku.Text
         /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
         /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOfAny(in this Utf8StringSpan source, Utf8SearchValues searchValues)
+        public static int LastIndexOfAny(this Utf8StringSpan source, Utf8SearchValues searchValues)
         {
             return source.LastIndexOfAny(searchValues, out _);
         }
 
-        internal static int LastIndexOfAny(in this Utf8StringSpan source, Utf8SearchValues searchValues, out int hitIndex)
+        internal static int LastIndexOfAny(this Utf8StringSpan source, Utf8SearchValues searchValues, out int hitIndex)
         {
             var searchBytes = searchValues.SearchBytes;
             var bytesArray = searchValues.BytesArray;
@@ -236,12 +236,12 @@ namespace YuuSaku.Text
         /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
         /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOfAny(in this Utf8StringSpan source, Utf8StringMultiSpan searchValues)
+        public static int LastIndexOfAny(this Utf8StringSpan source, Utf8StringMultiSpan searchValues)
         {
             return source.LastIndexOfAny(searchValues, out _);
         }
 
-        internal static int LastIndexOfAny(in this Utf8StringSpan source, Utf8StringMultiSpan searchValues, out int hitIndex)
+        internal static int LastIndexOfAny(this Utf8StringSpan source, Utf8StringMultiSpan searchValues, out int hitIndex)
         {
             if (searchValues.Length <= 0)
             {

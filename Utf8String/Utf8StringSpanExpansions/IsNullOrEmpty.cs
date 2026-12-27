@@ -22,7 +22,7 @@ namespace YuuSaku.Text
         /// <returns>true if the value is null or empty; otherwise, false. <br/>
         /// 値が null または空の場合は true、それ以外の場合は false。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsNullOrEmpty(in this Utf8StringSpan source)
+        public static bool IsNullOrEmpty(this Utf8StringSpan source)
         {
             return source.IsEmpty;
         }

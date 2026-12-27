@@ -220,7 +220,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(in this Utf8StringMemory source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.IndexOf(value, out matchLength, compareInfo, options);
         }

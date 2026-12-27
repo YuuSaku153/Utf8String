@@ -63,8 +63,8 @@ namespace YuuSaku.Text
         public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<char> anyOf)
         {
             var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -85,8 +85,8 @@ namespace YuuSaku.Text
         public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Rune> anyOf)
         {
             var maxByteCount = checked(anyOf.Length * 4);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -112,8 +112,8 @@ namespace YuuSaku.Text
                 maxByteCountLong += anyOf[i].Length;
             }
             var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);

@@ -162,7 +162,7 @@ namespace YuuSaku.Text
             }
 
             int maxByteCount = Encoding.UTF8.GetMaxByteCount(value.Length);
-            using var bytes = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
+            using var bytes = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
             int bytesWriten = Encoding.UTF8.GetBytes(value, bytes.Span);
             Append(bytes.Span.Slice(0, bytesWriten));
         }

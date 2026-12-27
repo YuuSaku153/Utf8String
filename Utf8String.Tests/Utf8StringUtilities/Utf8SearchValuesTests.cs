@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Qwen (AI)
+﻿// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Buffers;
@@ -124,6 +124,125 @@ namespace Utf8String.Tests
 
             // Act
             var searchValues = new Utf8SearchValues(memory1, memory2, memory3);
+
+            // Assert
+            Assert.NotNull(searchValues);
+            Assert.Equal(3, searchValues.BytesArray.Length);
+            Assert.Equal(3, searchValues.LengthOfBytesArray.Length);
+            Assert.Equal(1, searchValues.LengthOfBytesArray[0]);
+            Assert.Equal(1, searchValues.LengthOfBytesArray[1]);
+            Assert.Equal(1, searchValues.LengthOfBytesArray[2]);
+        }
+
+        #endregion
+
+        #region Utf8SearchValues(scoped in Utf8StringMultiSpan values)
+
+        /// <summary>
+        /// Utf8StringMultiSpan コンストラクタ - 単一の Utf8StringMemory を指定した場合
+        /// </summary>
+        [Fact]
+        public void Constructor_Utf8StringMultiSpan_SingleValue_CreatesInstance()
+        {
+            // Arrange
+            var memory = new Utf8StringMemory(new byte[] { (byte)'a', (byte)'b', (byte)'c' });
+
+            // Act
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(memory));
+
+            // Assert
+            Assert.NotNull(searchValues);
+            Assert.Equal(3, searchValues.BytesArray.Length);
+            Assert.Equal(1, searchValues.LengthOfBytesArray.Length);
+            Assert.Equal(3, searchValues.LengthOfBytesArray[0]);
+        }
+
+        /// <summary>
+        /// Utf8StringMultiSpan コンストラクタ - 複数の Utf8StringMemory を指定した場合
+        /// </summary>
+        [Fact]
+        public void Constructor_Utf8StringMultiSpan_MultipleValues_CreatesInstance()
+        {
+            // Arrange
+            var memory1 = new Utf8StringMemory(new byte[] { (byte)'a', (byte)'b' });
+            var memory2 = new Utf8StringMemory(new byte[] { (byte)'c', (byte)'d', (byte)'e' });
+            var memory3 = new Utf8StringMemory(new byte[] { (byte)'f' });
+
+            // Act
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(memory1, memory2, memory3));
+
+            // Assert
+            Assert.NotNull(searchValues);
+            Assert.Equal(6, searchValues.BytesArray.Length);
+            Assert.Equal(3, searchValues.LengthOfBytesArray.Length);
+            Assert.Equal((byte)'a', searchValues.BytesArray[0]);
+            Assert.Equal((byte)'b', searchValues.BytesArray[1]);
+            Assert.Equal((byte)'c', searchValues.BytesArray[2]);
+            Assert.Equal((byte)'d', searchValues.BytesArray[3]);
+            Assert.Equal((byte)'e', searchValues.BytesArray[4]);
+            Assert.Equal((byte)'f', searchValues.BytesArray[5]);
+            Assert.Equal(2, searchValues.LengthOfBytesArray[0]);
+            Assert.Equal(3, searchValues.LengthOfBytesArray[1]);
+            Assert.Equal(1, searchValues.LengthOfBytesArray[2]);
+        }
+
+        /// <summary>
+        /// Utf8StringMultiSpan コンストラクタ - 空の Utf8StringMultiSpan を指定した場合
+        /// </summary>
+        [Fact]
+        public void Constructor_Utf8StringMultiSpan_EmptyMultiSpan_ThrowsArgumentOutOfRangeException()
+        {
+            // Act & Assert
+            Assert.Throws<ArgumentOutOfRangeException>(() => new Utf8SearchValues(default(Utf8StringMultiSpan)));
+        }
+
+        /// <summary>
+        /// Utf8StringMultiSpan コンストラクタ - 長さが 0 の Utf8StringMemory を含む場合
+        /// </summary>
+        [Fact]
+        public void Constructor_Utf8StringMultiSpan_ContainsEmptyMemory_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            var memory1 = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var emptyMemory = new Utf8StringMemory(Array.Empty<byte>());
+            var memory2 = new Utf8StringMemory(new byte[] { (byte)'b' });
+
+            // Act & Assert
+            Assert.Throws<ArgumentOutOfRangeException>(() => new Utf8SearchValues(new Utf8StringMultiSpan(memory1, emptyMemory, memory2)));
+        }
+
+        /// <summary>
+        /// Utf8StringMultiSpan コンストラクタ - 境界値として単一バイトを指定した場合
+        /// </summary>
+        [Fact]
+        public void Constructor_Utf8StringMultiSpan_SingleByteValue_CreatesInstance()
+        {
+            // Arrange
+            var memory = new Utf8StringMemory(new byte[] { (byte)'x' });
+
+            // Act
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(memory));
+
+            // Assert
+            Assert.NotNull(searchValues);
+            Assert.Equal(1, searchValues.BytesArray.Length);
+            Assert.Equal(1, searchValues.LengthOfBytesArray.Length);
+            Assert.Equal((byte)'x', searchValues.BytesArray[0]);
+        }
+
+        /// <summary>
+        /// Utf8StringMultiSpan コンストラクタ - 複数の単一バイトを指定した場合
+        /// </summary>
+        [Fact]
+        public void Constructor_Utf8StringMultiSpan_MultipleSingleByteValues_CreatesInstance()
+        {
+            // Arrange
+            var memory1 = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var memory2 = new Utf8StringMemory(new byte[] { (byte)'b' });
+            var memory3 = new Utf8StringMemory(new byte[] { (byte)'c' });
+
+            // Act
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(memory1, memory2, memory3));
 
             // Assert
             Assert.NotNull(searchValues);

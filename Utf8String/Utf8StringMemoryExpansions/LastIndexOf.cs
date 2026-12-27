@@ -86,7 +86,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, StringComparison comparisonType)
+        public static int LastIndexOf(in this Utf8StringMemory source, scoped in Utf8StringSpan value, StringComparison comparisonType)
         {
             return source.Span.LastIndexOf(value, comparisonType);
         }
@@ -148,7 +148,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static int LastIndexOf(in this Utf8StringMemory source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.LastIndexOf(value, out matchLength, comparisonType);
         }
@@ -220,7 +220,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int LastIndexOf(in this Utf8StringMemory source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.LastIndexOf(value, out matchLength, compareInfo, options);
         }

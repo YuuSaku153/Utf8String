@@ -25,7 +25,7 @@ namespace YuuSaku.Text
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(in this Utf8StringSpan source, byte value)
+        public static bool Contains(this Utf8StringSpan source, byte value)
         {
             return source.IndexOf(value) >= 0;
         }
@@ -43,7 +43,7 @@ namespace YuuSaku.Text
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(in this Utf8StringSpan source, char value)
+        public static bool Contains(this Utf8StringSpan source, char value)
         {
             return source.IndexOf(value) >= 0;
         }
@@ -59,7 +59,7 @@ namespace YuuSaku.Text
         /// Runeが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(in this Utf8StringSpan source, Rune value)
+        public static bool Contains(this Utf8StringSpan source, Rune value)
         {
             return source.IndexOf(value) >= 0;
         }
@@ -75,7 +75,7 @@ namespace YuuSaku.Text
         /// Utf8StringMemoryが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(in this Utf8StringSpan source, in Utf8StringMemory value)
+        public static bool Contains(this Utf8StringSpan source, in Utf8StringMemory value)
         {
             return source.IndexOf(value, StringComparison.Ordinal) >= 0;
         }
@@ -91,7 +91,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequenceが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(in this Utf8StringSpan source, in Utf8StringSequence value)
+        public static bool Contains(this Utf8StringSpan source, in Utf8StringSequence value)
         {
             return source.IndexOf(value) >= 0;
         }
@@ -107,7 +107,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpanが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(in this Utf8StringSpan source, in Utf8StringSpan value)
+        public static bool Contains(this Utf8StringSpan source, scoped in Utf8StringSpan value)
         {
             return source.IndexOf(value) >= 0;
         }

@@ -61,6 +61,32 @@ namespace YuuSaku.Text
         }
 
         /// <summary>
+        /// Converts a span of Utf8StringMemory objects into a byte array and records each string's byte length.<br/>
+        /// Utf8StringMemory オブジェクトのスパンをバイト配列に変換し、各文字列のバイト長を記録します。
+        /// </summary>
+        /// <param name="strings">The span of Utf8StringMultiSpan objects to convert.<br/>
+        /// 変換する Utf8StringMemory オブジェクトのスパン。</param>
+        /// <param name="bytesArray">The destination byte array buffer.<br/>
+        /// 変換先のバイト配列バッファ。</param>
+        /// <param name="lengthOfBytesArray">The array to store each string's byte length.<br/>
+        /// 各文字列のバイト長を格納する配列。</param>
+        internal static void ConcatenateUtf8Strings(scoped in Utf8StringMultiSpan strings, ref Span<byte> bytesArray, ref Span<int> lengthOfBytesArray)
+        {
+            var position = 0;
+
+            for (int i = 0; i < strings.Length; i++)
+            {
+                var charcter = strings[i];
+                var slice = bytesArray.Slice(position, charcter.Length);
+                charcter.CopyTo(slice);
+                lengthOfBytesArray[i] = charcter.Length;
+                position += charcter.Length;
+            }
+
+            bytesArray = bytesArray.Slice(0, position);
+        }
+
+        /// <summary>
         /// Converts a span of characters into a UTF-8 encoded byte array and records each character's byte length.<br/>
         /// 文字のスパンを UTF-8 エンコードされたバイト配列に変換し、各文字のバイト長を記録します。
         /// </summary>

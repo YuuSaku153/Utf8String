@@ -134,8 +134,8 @@ namespace YuuSaku.Text
             {
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)left.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)right.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(left, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(right, charsB.Span);
                 return charsA.Span.Slice(0, lenA).CompareTo(charsB.Span.Slice(0, lenB), comparisonType);
@@ -168,8 +168,8 @@ namespace YuuSaku.Text
             {
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)left.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount(right.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(left, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(right, charsB.Span);
                 return charsA.Span.Slice(0, lenA).CompareTo(charsB.Span.Slice(0, lenB), comparisonType);
@@ -202,8 +202,8 @@ namespace YuuSaku.Text
             {
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount(left.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)right.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(left, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(right, charsB.Span);
                 return charsA.Span.Slice(0, lenA).CompareTo(charsB.Span.Slice(0, lenB), comparisonType);
@@ -233,8 +233,8 @@ namespace YuuSaku.Text
             {
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount(left.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount(right.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(left, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(right, charsB.Span);
                 return charsA.Span.Slice(0, lenA).CompareTo(charsB.Span.Slice(0, lenB), comparisonType);
@@ -263,8 +263,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)left.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)right.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(left, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(right, charsB.Span);
             return compareInfo.Compare(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options);
@@ -291,8 +291,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)left.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount(right.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(left, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(right, charsB.Span);
             return compareInfo.Compare(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options);
@@ -319,8 +319,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount(left.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)right.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(left, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(right, charsB.Span);
             return compareInfo.Compare(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options);
@@ -344,8 +344,8 @@ namespace YuuSaku.Text
             ArgumentNullException.ThrowIfNull(compareInfo, nameof(left));
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount(left.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount(right.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(left, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(right, charsB.Span);
             return compareInfo.Compare(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options);

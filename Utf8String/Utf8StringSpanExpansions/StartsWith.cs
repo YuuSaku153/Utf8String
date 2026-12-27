@@ -26,7 +26,7 @@ namespace YuuSaku.Text
         /// 最初のバイトが指定された値と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringSpan source, byte value)
+        public static bool StartsWith(this Utf8StringSpan source, byte value)
         {
             return source._source.StartsWith(value);
         }
@@ -43,7 +43,7 @@ namespace YuuSaku.Text
         /// </returns>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        public static bool StartsWith(in this Utf8StringSpan source, char value)
+        public static bool StartsWith(this Utf8StringSpan source, char value)
         {
             var buffer = (stackalloc byte[4]);
             int bytesWritten = Utf8String.GetUtf8Bytes(new ReadOnlySpan<char>(in value), buffer);
@@ -60,7 +60,7 @@ namespace YuuSaku.Text
         /// true if the Utf8StringSpan starts with the specified Rune; otherwise, false.<br/>
         /// Utf8StringSpan が指定された Rune で始まる場合は true、そうでない場合は false。
         /// </returns>
-        public static bool StartsWith(in this Utf8StringSpan source, Rune value)
+        public static bool StartsWith(this Utf8StringSpan source, Rune value)
         {
             var buffer = (stackalloc byte[4]);
             int bytesWritten = value.EncodeToUtf8(buffer);
@@ -75,7 +75,7 @@ namespace YuuSaku.Text
         /// <param name="value">The Utf8StringSequence to compare to the beginning of this Utf8StringSpan. / この Utf8StringSpan の先頭と比較する Utf8StringSequence。</param>
         /// <returns>true if value matches the beginning of this Utf8StringSpan; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
-        internal static bool StartsWith(in this Utf8StringSpan source, in Utf8StringSequence value)
+        internal static bool StartsWith(this Utf8StringSpan source, in Utf8StringSequence value)
         {
             if (value.IsEmpty)
             {
@@ -97,7 +97,7 @@ namespace YuuSaku.Text
         /// <param name="value">The Utf8StringSpan to compare to the beginning of this Utf8StringSpan. / この Utf8StringSpan の先頭と比較する Utf8StringSpan。</param>
         /// <returns>true if value matches the beginning of this Utf8StringSpan; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
-        internal static bool StartsWith(in this Utf8StringSpan source, in Utf8StringSpan value)
+        internal static bool StartsWith(this Utf8StringSpan source, scoped in Utf8StringSpan value)
         {
             if (value.IsEmpty)
             {
@@ -123,7 +123,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringMemory value, StringComparison comparisonType)
+        public static bool StartsWith(this Utf8StringSpan source, in Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.StartsWith(value.Span, comparisonType);
         }
@@ -141,7 +141,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringSequence value, StringComparison comparisonType)
+        public static bool StartsWith(this Utf8StringSpan source, in Utf8StringSequence value, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value.Length, int.MaxValue, nameof(value));
 
@@ -158,8 +158,8 @@ namespace YuuSaku.Text
 
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount(source.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)value.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
                 return charsA.Span.Slice(0, lenA).StartsWith(charsB.Span.Slice(0, lenB), comparisonType);
@@ -178,7 +178,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringSpan value, StringComparison comparisonType)
+        public static bool StartsWith(this Utf8StringSpan source, scoped in Utf8StringSpan value, StringComparison comparisonType)
         {
             if (comparisonType == StringComparison.Ordinal)
             {
@@ -193,8 +193,8 @@ namespace YuuSaku.Text
 
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount(source.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount(value.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
                 return charsA.Span.Slice(0, lenA).StartsWith(charsB.Span.Slice(0, lenB), comparisonType);
@@ -218,7 +218,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool StartsWith(this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.StartsWith(value.Span, out matchLength, compareInfo, options);
         }
@@ -241,7 +241,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool StartsWith(this Utf8StringSpan source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value.Length, int.MaxValue, nameof(value));
 
@@ -258,8 +258,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount(source.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)value.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
             if (compareInfo.IsPrefix(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options, out matchLength))
@@ -288,7 +288,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool StartsWith(this Utf8StringSpan source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             if (value.IsEmpty)
             {
@@ -303,8 +303,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount(source.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount(value.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
             if (compareInfo.IsPrefix(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options, out matchLength))
@@ -332,7 +332,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
+        public static bool StartsWith(this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.StartsWith(value.Span, out matchLength, comparisonType);
         }
@@ -354,7 +354,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
+        public static bool StartsWith(this Utf8StringSpan source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(value.Length, int.MaxValue, nameof(value));
 
@@ -400,7 +400,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static bool StartsWith(this Utf8StringSpan source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             if (comparisonType == StringComparison.Ordinal)
             {

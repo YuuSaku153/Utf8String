@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Qwen (AI)
+﻿// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Collections.Generic;
@@ -1360,6 +1360,61 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.Equal(new[] { "", "" }, result);
+        }
+
+        #endregion
+
+        #region SplitAny(in this Utf8StringMemory source, Utf8SearchValues separators - Utf8SearchValues(scoped in Utf8StringMultiSpan values)
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 複数の区切り値を含む Utf8SearchValues を指定した場合、いずれにも一致する位置で区切る
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndUtf8SearchValuesFromMultiSpan_MultipleSeparatorsPresent_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes("aXXb--c"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory("XX"), ToUtf8StringMemory("--")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - 単一の区切り値しか含まない Utf8SearchValues を指定した場合、その位置で区切る
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndUtf8SearchValuesFromMultiSpan_SingleSeparatorPresent_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes("a,b"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory(",")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(Utf8SearchValues) - マルチバイトの区切り値を指定した場合、正しくデコードされたサブ文字列を返す
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringMemoryAndUtf8SearchValuesFromMultiSpan_MultiByteSeparator_ReturnsCorrectlyDecodedSubstrings()
+        {
+            // Arrange
+            var source = new Utf8StringMemory(Encoding.UTF8.GetBytes("あいう"));
+            var separators = new Utf8SearchValues(new Utf8StringMultiSpan(ToUtf8StringMemory("い")));
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "あ", "う" }, result);
         }
 
         #endregion

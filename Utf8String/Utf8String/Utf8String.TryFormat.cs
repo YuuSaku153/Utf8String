@@ -142,7 +142,7 @@ namespace YuuSaku.Text
             }
             else if (format.StartsWith("DateTime:", StringComparison.OrdinalIgnoreCase))
             {
-                using var buffer = new AllocChars(source.Length, stackalloc char[128]);
+                using var buffer = new CharsAllocator(source.Length, stackalloc char[128]);
                 var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces;
                 var value = DateTime.Parse(buffer.Span.Slice(0, written), provider, style);
@@ -150,7 +150,7 @@ namespace YuuSaku.Text
             }
             else if (format.StartsWith("DateTimeOffset:", StringComparison.OrdinalIgnoreCase))
             {
-                using var buffer = new AllocChars(source.Length, stackalloc char[128]);
+                using var buffer = new CharsAllocator(source.Length, stackalloc char[128]);
                 var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces;
                 var value = DateTimeOffset.Parse(buffer.Span.Slice(0, written), provider, style);
@@ -158,7 +158,7 @@ namespace YuuSaku.Text
             }
             else if (format.StartsWith("DateTimeL:", StringComparison.OrdinalIgnoreCase))
             {
-                using var buffer = new AllocChars(source.Length, stackalloc char[128]);
+                using var buffer = new CharsAllocator(source.Length, stackalloc char[128]);
                 var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal;
                 var value = DateTime.Parse(buffer.Span.Slice(0, written), provider, style);
@@ -166,7 +166,7 @@ namespace YuuSaku.Text
             }
             else if (format.StartsWith("DateTimeOffsetL:", StringComparison.OrdinalIgnoreCase))
             {
-                using var buffer = new AllocChars(source.Length, stackalloc char[128]);
+                using var buffer = new CharsAllocator(source.Length, stackalloc char[128]);
                 var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeLocal;
                 var value = DateTimeOffset.Parse(buffer.Span.Slice(0, written), provider, style);
@@ -174,7 +174,7 @@ namespace YuuSaku.Text
             }
             else if (format.StartsWith("DateTimeU:", StringComparison.OrdinalIgnoreCase))
             {
-                using var buffer = new AllocChars(source.Length, stackalloc char[128]);
+                using var buffer = new CharsAllocator(source.Length, stackalloc char[128]);
                 var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
                 var value = DateTime.Parse(buffer.Span.Slice(0, written), provider, style);
@@ -182,7 +182,7 @@ namespace YuuSaku.Text
             }
             else if (format.StartsWith("DateTimeOffsetU:", StringComparison.OrdinalIgnoreCase))
             {
-                using var buffer = new AllocChars(source.Length, stackalloc char[128]);
+                using var buffer = new CharsAllocator(source.Length, stackalloc char[128]);
                 var written = Encoding.UTF8.GetChars(source, buffer.Span);
                 var style = DateTimeStyles.AllowWhiteSpaces | DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal;
                 var value = DateTimeOffset.Parse(buffer.Span.Slice(0, written), provider, style);
@@ -232,7 +232,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static bool TryFormat(Utf8StringSequence source, Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
-            using var buffer = new AllocBytes(destination.Length, stackalloc byte[512]);
+            using var buffer = new BytesAllocator(destination.Length, stackalloc byte[512]);
             if (TryFormat(source, buffer.Span, out var bytesWritten, format, provider))
             {
                 charsWritten = Encoding.UTF8.GetChars(buffer.Span.Slice(0, bytesWritten), destination);
@@ -273,7 +273,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static bool TryFormat(Utf8StringSpan source, Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider)
         {
-            using var buffer = new AllocBytes(destination.Length, stackalloc byte[512]);
+            using var buffer = new BytesAllocator(destination.Length, stackalloc byte[512]);
             if (TryFormat(source, buffer.Span, out var bytesWritten, format, provider))
             {
                 charsWritten = Encoding.UTF8.GetChars(buffer.Span.Slice(0, bytesWritten), destination);

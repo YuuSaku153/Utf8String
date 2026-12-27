@@ -111,7 +111,7 @@ namespace YuuSaku.Text
             return lastIndex;
         }
 
-        private static long LastIndexOf(in this Utf8StringSequence source, in Utf8StringSpan value)
+        private static long LastIndexOf(in this Utf8StringSequence source, scoped in Utf8StringSpan value)
         {
             if (value.IsEmpty)
             {
@@ -190,8 +190,8 @@ namespace YuuSaku.Text
 
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)source.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)value.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
                 var index = charsA.Span.Slice(0, lenA).LastIndexOf(charsB.Span.Slice(0, lenB), comparisonType);
@@ -214,7 +214,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int LastIndexOf(in this Utf8StringSequence source, in Utf8StringSpan value, StringComparison comparisonType)
+        public static int LastIndexOf(in this Utf8StringSequence source, scoped in Utf8StringSpan value, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -231,8 +231,8 @@ namespace YuuSaku.Text
 
                 int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)source.Length);
                 int maxCharCountB = Encoding.UTF8.GetMaxCharCount(value.Length);
-                using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-                using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+                using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
                 int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
                 var index = charsA.Span.Slice(0, lenA).LastIndexOf(charsB.Span.Slice(0, lenB), comparisonType);
@@ -328,7 +328,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int LastIndexOf(in this Utf8StringSequence source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static int LastIndexOf(in this Utf8StringSequence source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -408,8 +408,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)source.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount((int)value.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
             var index = compareInfo.LastIndexOf(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options, out matchLength);
@@ -443,7 +443,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最後の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int LastIndexOf(in this Utf8StringSequence source, in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int LastIndexOf(in this Utf8StringSequence source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -455,8 +455,8 @@ namespace YuuSaku.Text
 
             int maxCharCountA = Encoding.UTF8.GetMaxCharCount((int)source.Length);
             int maxCharCountB = Encoding.UTF8.GetMaxCharCount(value.Length);
-            using var charsA = new AllocChars(maxCharCountA, stackalloc char[AllocChars.CharsStackAllocLength]);
-            using var charsB = new AllocChars(maxCharCountB, stackalloc char[AllocChars.CharsStackAllocLength]);
+            using var charsA = new CharsAllocator(maxCharCountA, stackalloc char[CharsAllocator.CharsStackAllocLength]);
+            using var charsB = new CharsAllocator(maxCharCountB, stackalloc char[CharsAllocator.CharsStackAllocLength]);
             int lenA = Encoding.UTF8.GetChars(source, charsA.Span);
             int lenB = Encoding.UTF8.GetChars(value, charsB.Span);
             var index = compareInfo.LastIndexOf(charsA.Span.Slice(0, lenA), charsB.Span.Slice(0, lenB), options, out matchLength);

@@ -48,7 +48,7 @@ namespace YuuSaku.Text
         /// <returns>true if value matches the beginning of this Utf8StringMemory; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringMemory source, in Utf8StringSpan value)
+        public static bool StartsWith(in this Utf8StringMemory source, scoped in Utf8StringSpan value)
         {
             return source.StartsWith(value, StringComparison.Ordinal);
         }

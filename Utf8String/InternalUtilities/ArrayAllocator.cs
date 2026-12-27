@@ -16,10 +16,10 @@ namespace YuuSaku.Text
     /// Allocates from stack (small), ArrayPool (medium), or native memory (large).
     /// Thresholds: stack &lt; 1MB &lt; ArrayPool &lt; native memory
     /// </summary>
-    internal ref struct AllocChars : IDisposable
+    internal ref struct CharsAllocator : IDisposable
     {
-        /// <summary>Stack allocation threshold: 1024 chars </summary>
-        public const int CharsStackAllocLength = 1024 / sizeof(char);
+        /// <summary>Stack allocation threshold: 512 chars </summary>
+        public const int CharsStackAllocLength = 512 / sizeof(char);
 
         /// <summary>ArrayPool vs native memory threshold: 1MB worth of chars</summary>
         private const int CharsPoolSharedThreshold = 1024 * 1024 / sizeof(char);
@@ -39,15 +39,14 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="length">Number of characters to allocate</param>
         /// <param name="stackBuffer">Stack buffer hint (used if large enough)</param>
-        public AllocChars(int length, Span<char> stackBuffer)
+        public CharsAllocator(int length, Span<char> stackBuffer)
         {
-            if (length > CharsPoolSharedThreshold)
+            if (length < CharsStackAllocLength)
             {
-                // Large allocation: use native memory
-                _native = AllocNativeMemory(length);
-                Span = _native;
+                // Small allocation: use provided stack buffer
+                Span = stackBuffer;
             }
-            else if (stackBuffer.Length < length)
+            if (length < CharsPoolSharedThreshold)
             {
                 // Medium allocation: use ArrayPool
                 _arrayPool = ArrayPool<char>.Shared.Rent(length);
@@ -55,8 +54,9 @@ namespace YuuSaku.Text
             }
             else
             {
-                // Small allocation: use provided stack buffer
-                Span = stackBuffer;
+                // Large allocation: use native memory
+                _native = AllocNativeMemory(length);
+                Span = _native;
             }
 
             // Ensure Span is exactly the requested length
@@ -68,7 +68,7 @@ namespace YuuSaku.Text
         /// Strategy: ArrayPool for medium, native memory for large.
         /// </summary>
         /// <param name="length">Number of characters to allocate</param>
-        public AllocChars(int length)
+        public CharsAllocator(int length)
         {
             if (length > CharsPoolSharedThreshold)
             {
@@ -131,10 +131,10 @@ namespace YuuSaku.Text
         }
     }
 
-    internal ref struct AllocBytes : IDisposable
+    internal ref struct BytesAllocator : IDisposable
     {
-        /// <summary>Stack allocation threshold: 1024 bytes </summary>
-        public const int BytesStackAllocLength = 1024 / sizeof(byte);
+        /// <summary>Stack allocation threshold: 512 bytes </summary>
+        public const int BytesStackAllocLength = 512 / sizeof(byte);
 
         /// <summary>ArrayPool vs native memory threshold: 1MB worth of chars</summary>
         private const int BytesPoolSharedThreshold = 1024 * 1024 / sizeof(byte);
@@ -149,15 +149,14 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="length">Number of bytes to allocate</param>
         /// <param name="stackBuffer">Stack buffer hint (used if large enough)</param>
-        public AllocBytes(int length, Span<byte> stackBuffer)
+        public BytesAllocator(int length, Span<byte> stackBuffer)
         {
-            if (length > BytesPoolSharedThreshold)
+            if (length < BytesStackAllocLength)
             {
-                // Large allocation: use native memory
-                _native = AllocNativeMemory(length);
-                Span = _native;
+                // Small allocation: use provided stack buffer
+                Span = stackBuffer;
             }
-            else if (stackBuffer.Length < length)
+            else if (length < BytesPoolSharedThreshold)
             {
                 // Medium allocation: use ArrayPool
                 _arrayPool = ArrayPool<byte>.Shared.Rent(length);
@@ -165,8 +164,9 @@ namespace YuuSaku.Text
             }
             else
             {
-                // Small allocation: use provided stack buffer
-                Span = stackBuffer;
+                // Large allocation: use native memory
+                _native = AllocNativeMemory(length);
+                Span = _native;
             }
 
             // Ensure Span is exactly the requested length
@@ -178,7 +178,7 @@ namespace YuuSaku.Text
         /// Strategy: ArrayPool for medium, native memory for large.
         /// </summary>
         /// <param name="length">Number of bytes to allocate</param>
-        public AllocBytes(int length)
+        public BytesAllocator(int length)
         {
             if (length > BytesPoolSharedThreshold)
             {
@@ -246,10 +246,10 @@ namespace YuuSaku.Text
     /// Allocates from stack (small), ArrayPool (medium), or native memory (large).
     /// Thresholds: stack &lt; 1MB &lt; ArrayPool &lt; native memory
     /// </summary>
-    internal ref struct AllocInts : IDisposable
+    internal ref struct IntsAllocator : IDisposable
     {
-        /// <summary>Stack allocation threshold: 1024 ints </summary>
-        public const int IntsStackAllocLength = 1024 / sizeof(int);
+        /// <summary>Stack allocation threshold: 512 ints </summary>
+        public const int IntsStackAllocLength = 512 / sizeof(int);
 
         /// <summary>ArrayPool vs native memory threshold: 1MB worth of ints</summary>
         private const int IntsPoolSharedThreshold = 1024 * 1024 / sizeof(int);
@@ -269,7 +269,7 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="length">Number of integers to allocate</param>
         /// <param name="stackBuffer">Stack buffer hint (used if large enough)</param>
-        public AllocInts(int length, Span<int> stackBuffer)
+        public IntsAllocator(int length, Span<int> stackBuffer)
         {
             if (length > IntsPoolSharedThreshold)
             {
@@ -298,7 +298,7 @@ namespace YuuSaku.Text
         /// Strategy: ArrayPool for medium, native memory for large.
         /// </summary>
         /// <param name="length">Number of integers to allocate</param>
-        public AllocInts(int length)
+        public IntsAllocator(int length)
         {
             if (length > IntsPoolSharedThreshold)
             {

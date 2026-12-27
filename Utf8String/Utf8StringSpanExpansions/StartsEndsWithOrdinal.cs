@@ -20,7 +20,7 @@ namespace YuuSaku.Text
         /// <returns>true if value matches the beginning of this Utf8StringSpan; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringSpan source, in Utf8StringMemory value)
+        public static bool StartsWith(this Utf8StringSpan source, in Utf8StringMemory value)
         {
             return source.StartsWith(value, StringComparison.Ordinal);
         }
@@ -34,7 +34,7 @@ namespace YuuSaku.Text
         /// <returns>true if value matches the end of this Utf8StringSpan; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringSpan source, in Utf8StringMemory value)
+        public static bool EndsWith(this Utf8StringSpan source, in Utf8StringMemory value)
         {
             return source.EndsWith(value, StringComparison.Ordinal);
         }

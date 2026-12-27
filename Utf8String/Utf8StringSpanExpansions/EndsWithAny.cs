@@ -19,7 +19,7 @@ namespace YuuSaku.Text
         /// <param name="values">The values to compare against. / 比較する値の配列。</param>
         /// <returns>true if any value matches; otherwise, false.<br/>
         /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
-        public static bool EndsWithAny(in this Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> values)
+        public static bool EndsWithAny(this Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> values)
         {
             return source.EndsWithAnyIndex(values, StringComparison.Ordinal) >= 0;
         }
@@ -33,7 +33,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">The comparison rules to use. / 使用する比較ルール。</param>
         /// <returns>true if any value matches; otherwise, false.<br/>
         /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
-        public static bool EndsWithAny(in this Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> values, StringComparison comparisonType)
+        public static bool EndsWithAny(this Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> values, StringComparison comparisonType)
         {
             return source.EndsWithAnyIndex(values, comparisonType) >= 0;
         }

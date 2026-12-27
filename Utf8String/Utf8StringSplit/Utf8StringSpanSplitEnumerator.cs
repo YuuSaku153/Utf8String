@@ -30,7 +30,7 @@ namespace YuuSaku.Text
         private readonly byte _separator;
         private readonly StringSplitOptions _options;
 
-        internal Utf8StringSpanByteSplitEnumerable(in Utf8StringSpan source, byte separator, StringSplitOptions options)
+        internal Utf8StringSpanByteSplitEnumerable(scoped in Utf8StringSpan source, byte separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -163,7 +163,7 @@ namespace YuuSaku.Text
         private readonly char _separator;
         private readonly StringSplitOptions _options;
 
-        internal Utf8StringSpanCharSplitEnumerable(in Utf8StringSpan source, char separator, StringSplitOptions options)
+        internal Utf8StringSpanCharSplitEnumerable(scoped in Utf8StringSpan source, char separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -321,7 +321,7 @@ namespace YuuSaku.Text
         private readonly Rune _separator;
         private readonly StringSplitOptions _options;
 
-        internal Utf8StringSpanRuneSplitEnumerable(in Utf8StringSpan source, Rune separator, StringSplitOptions options)
+        internal Utf8StringSpanRuneSplitEnumerable(scoped in Utf8StringSpan source, Rune separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -474,7 +474,7 @@ namespace YuuSaku.Text
         private readonly Utf8StringSpan _separator;
         private readonly StringSplitOptions _options;
 
-        internal Utf8StringSpanStringSplitEnumerable(in Utf8StringSpan source, Utf8StringSpan separator, StringSplitOptions options)
+        internal Utf8StringSpanStringSplitEnumerable(scoped in Utf8StringSpan source, Utf8StringSpan separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;

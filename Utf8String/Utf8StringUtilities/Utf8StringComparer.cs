@@ -802,7 +802,7 @@ namespace YuuSaku.Text
                 if (utf8.IsEmpty)
                     return 0;
                 int maxCharCount = Encoding.UTF8.GetMaxCharCount(utf8.Length);
-                using var charsBuffer = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsBuffer = new CharsAllocator(maxCharCount, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int charsLen = Encoding.UTF8.GetChars(utf8, charsBuffer.Span);
                 var chars = charsBuffer.Span.Slice(0, charsLen);
                 int safeEstimate = (int)Math.Min((long)charsLen * 2, int.MaxValue);
@@ -818,7 +818,7 @@ namespace YuuSaku.Text
                 if (utf8.IsEmpty)
                     return _emptyHashCode;
                 int maxCharCount = Encoding.UTF8.GetMaxCharCount(utf8.Length);
-                using var charsBuffer = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsBuffer = new CharsAllocator(maxCharCount, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int charsLen = Encoding.UTF8.GetChars(utf8, charsBuffer.Span);
                 var chars = charsBuffer.Span.Slice(0, charsLen);
                 return string.GetHashCode(chars, StringComparison.OrdinalIgnoreCase);
@@ -850,7 +850,7 @@ namespace YuuSaku.Text
                 if (utf8.IsEmpty)
                     return 0;
                 int maxCharCount = Encoding.UTF8.GetMaxCharCount(utf8.Length);
-                using var charsBuffer = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsBuffer = new CharsAllocator(maxCharCount, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int charsLen = Encoding.UTF8.GetChars(utf8, charsBuffer.Span);
                 var chars = charsBuffer.Span.Slice(0, charsLen);
                 int safeEstimate = (int)Math.Min((long)charsLen * 6 + 16, int.MaxValue);
@@ -866,7 +866,7 @@ namespace YuuSaku.Text
                 if (utf8.IsEmpty)
                     return _emptyHashCode;
                 int maxCharCount = Encoding.UTF8.GetMaxCharCount(utf8.Length);
-                using var charsBuffer = new AllocChars(maxCharCount, stackalloc char[AllocChars.CharsStackAllocLength]);
+                using var charsBuffer = new CharsAllocator(maxCharCount, stackalloc char[CharsAllocator.CharsStackAllocLength]);
                 int charsLen = Encoding.UTF8.GetChars(utf8, charsBuffer.Span);
                 var chars = charsBuffer.Span.Slice(0, charsLen);
                 return _compareInfo.GetHashCode(chars, _options);

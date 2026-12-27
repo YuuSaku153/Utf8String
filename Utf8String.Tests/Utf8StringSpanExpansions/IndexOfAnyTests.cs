@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Qwen (AI)
+﻿// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Buffers;
@@ -1015,6 +1015,172 @@ namespace Utf8String.Tests
             Assert.Equal(3, result);
         }
 
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 63 バイト（Vector512 のチャンク 64 バイトより 1 少ない）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_TargetLength63NeedleAtLastIndex_Returns62()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(63, 62, new byte[] { (byte)'Z' }));
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'Z', 'Q' });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(62, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さがちょうど 64 バイト（Vector512 のチャンク境界）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_TargetLength64NeedleAtLastIndex_Returns63()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, new byte[] { (byte)'Z' }));
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'Z', 'Q' });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 65 バイト（2 つ目のチャンクの先頭を含む）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_TargetLength65NeedleAtLastIndex_Returns64()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(65, 64, new byte[] { (byte)'Z' }));
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'Z', 'Q' });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(64, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 65 バイトのターゲットで 1 つ目のチャンクの最終バイト（64 バイト目）に一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_TargetLength65NeedleAtLastByteOfFirstChunk_Returns63()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(65, 63, new byte[] { (byte)'Z' }));
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'Z', 'Q' });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：64 バイト目（1 つ目のチャンクの最終バイト）から始まりチャンクをまたぐ 3 バイトの文字を指定した場合、開始位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_ThreeByteValueStraddlingChunkBoundary_Returns63()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(66, 63, Encoding.UTF8.GetBytes("あ")));
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'あ', 'ん' });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            // 先頭バイトは 1 つ目のチャンクの最終バイト、続きの 2 バイトは 2 つ目のチャンク側にある
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット末尾が 64 バイトのチャンク境界に重なり 3 バイトの文字が途中で切れる場合、一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_ThreeByteValueTruncatedAtChunkBoundary_ReturnsMinusOne()
+        {
+            // Arrange
+            var data = CreateBoundaryTarget(65, 63, Encoding.UTF8.GetBytes("あ").AsSpan(0, 2));
+            var span = new Utf8StringSpan(data);
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'あ', 'ん' });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            // 63 番目から 'あ' の先頭 2 バイトはあるが 3 バイト目がターゲット外のため不一致
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲットの直後（パディング）にのみ検索値の先頭バイトが並んでいる場合、末尾を超えて読み取らず一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_NeedleOnlyInPaddingAfterTarget_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = CreateTargetWithPaddedTail(63, (byte)'Z');
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'Z', 'Q' });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：1 つ目のチャンク末尾と 2 つ目のチャンク先頭の両方に一致箇所がある場合、先頭のチャンク末尾の位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_MatchAtBothSidesOfChunkBoundary_ReturnsEarliestIndex()
+        {
+            // Arrange
+            var data = CreateBoundaryTarget(66, 64, new byte[] { (byte)'Z' });
+            data[60] = (byte)'Z';
+            var span = new Utf8StringSpan(data);
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'Z', 'Q' });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(60, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット長 56〜72 バイト・全開始位置について、1 バイトの検索値の位置を正しく返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanChar_TargetLengthsAroundChunkBoundary_MatchAllNeedlePositions()
+        {
+            // Arrange
+            var needle = new byte[] { (byte)'Z' };
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'Z', 'Q' });
+
+            for (int length = 56; length <= 72; length++)
+            {
+                for (int index = 0; index + needle.Length <= length; index++)
+                {
+                    var span = new Utf8StringSpan(CreateBoundaryTarget(length, index, needle));
+
+                    // Act
+                    var result = span.IndexOfAny(searchValues);
+
+                    // Assert
+                    Assert.Equal(index, result);
+                }
+            }
+        }
+
         #endregion
 
         #region int IndexOfAny(this Utf8StringSpan self, params ReadOnlySpan<Rune> anyOf)
@@ -1316,6 +1482,136 @@ namespace Utf8String.Tests
             Assert.Equal(1, result);
         }
 
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 63 バイト（Vector512 のチャンク 64 バイトより 1 少ない）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanRune_TargetLength63NeedleAtLastIndex_Returns62()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(63, 62, new byte[] { (byte)'Z' }));
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('Z'), new Rune('Q') });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(62, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さがちょうど 64 バイト（Vector512 のチャンク境界）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanRune_TargetLength64NeedleAtLastIndex_Returns63()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, new byte[] { (byte)'Z' }));
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('Z'), new Rune('Q') });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 65 バイト（2 つ目のチャンクの先頭を含む）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanRune_TargetLength65NeedleAtLastIndex_Returns64()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(65, 64, new byte[] { (byte)'Z' }));
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('Z'), new Rune('Q') });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(64, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：64 バイト目（1 つ目のチャンクの最終バイト）から始まりチャンクをまたぐ 3 バイトの Rune を指定した場合、開始位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanRune_ThreeByteRuneStraddlingChunkBoundary_Returns63()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(66, 63, Encoding.UTF8.GetBytes("あ")));
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('あ'), new Rune('ん') });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            // 先頭バイトは 1 つ目のチャンクの最終バイト、続きの 2 バイトは 2 つ目のチャンク側にある
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット末尾が 64 バイトのチャンク境界に重なり 3 バイトの Rune が途中で切れる場合、一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanRune_ThreeByteRuneTruncatedAtChunkBoundary_ReturnsMinusOne()
+        {
+            // Arrange
+            var data = CreateBoundaryTarget(65, 63, Encoding.UTF8.GetBytes("あ").AsSpan(0, 2));
+            var span = new Utf8StringSpan(data);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('あ'), new Rune('ん') });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            // 63 番目から Rune('あ') の先頭 2 バイトはあるが 3 バイト目がターゲット外のため不一致
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲットの直後（パディング）にのみ検索値の先頭バイトが並んでいる場合、末尾を超えて読み取らず一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanRune_NeedleOnlyInPaddingAfterTarget_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = CreateTargetWithPaddedTail(63, (byte)'Z');
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('Z'), new Rune('Q') });
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット長 60〜70 バイト・全開始位置について、チャンク境界をまたぐ 3 バイトの Rune の位置を正しく返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_ReadOnlySpanRune_TargetLengthsAroundChunkBoundary_MatchAllNeedlePositions()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("あ");
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('あ'), new Rune('ん') });
+
+            for (int length = 60; length <= 70; length++)
+            {
+                for (int index = 0; index + needle.Length <= length; index++)
+                {
+                    var span = new Utf8StringSpan(CreateBoundaryTarget(length, index, needle));
+
+                    // Act
+                    var result = span.IndexOfAny(searchValues);
+
+                    // Assert
+                    Assert.Equal(index, result);
+                }
+            }
+        }
+
         #endregion
 
         #region int IndexOfAny(this Utf8StringSpan self, params ReadOnlySpan<Utf8StringMemory> anyOf)
@@ -1591,6 +1887,176 @@ namespace Utf8String.Tests
             // Assert
             // "ababa" の 0 番目と 2 番目に "aba" が重複して出現するため、最初の位置 0 が返る
             Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 63 バイト（Vector512 のチャンク 64 バイトより 1 少ない）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_TargetLength63NeedleAtLastIndex_Returns62()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(63, 62, needle));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Q")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(62, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さがちょうど 64 バイト（Vector512 のチャンク境界）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_TargetLength64NeedleAtLastIndex_Returns63()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, needle));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Q")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 65 バイト（2 つ目のチャンクの先頭を含む）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_TargetLength65NeedleAtLastIndex_Returns64()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(65, 64, needle));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Q")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(64, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：64 バイト目（1 つ目のチャンクの最終バイト）から始まりチャンクをまたぐ検索値を指定した場合、開始位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_NeedleStraddlingChunkBoundary_Returns63()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(66, 63, needle));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // 先頭バイトは 1 つ目のチャンクの最終バイト、続きのバイトは 2 つ目のチャンク側にある
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：2 つ目のチャンクの先頭バイトから始まる検索値を指定した場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_NeedleAtFirstByteOfSecondChunk_Returns64()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(66, 64, needle));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(64, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット末尾が 64 バイトのチャンク境界に重なり検索値が途中で切れる場合、一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_NeedleTruncatedAtChunkBoundary_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, new byte[] { (byte)'Z' }));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("Zq")), new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // 63 番目に 'Z' はあるが続きの 'q' がターゲット外のため不一致
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：チャンク境界の直前で先頭バイトだけ一致する箇所がある場合、続きが揃った次の位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_PartialMatchAtChunkBoundary_ReturnsNextFullMatchIndex()
+        {
+            // Arrange
+            var data = CreateBoundaryTarget(68, 65, Encoding.UTF8.GetBytes("Zq"));
+            data[63] = (byte)'Z'; // 63 番目は先頭バイトだけで続きが一致しない
+            var span = new Utf8StringSpan(data);
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("Zq")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(65, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲットの直後（パディング）にのみ検索値の先頭バイトが並んでいる場合、末尾を超えて読み取らず一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_NeedleOnlyInPaddingAfterTarget_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = CreateTargetWithPaddedTail(63, (byte)'Z');
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("Zq")), new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz")), new Utf8StringMemory(Encoding.UTF8.GetBytes("Zkm")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット長 60〜70 バイト・全開始位置について、チャンク境界をまたぐ 2 バイトの検索値の位置を正しく返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMemoryArray_TargetLengthsAroundChunkBoundary_MatchAllNeedlePositions()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz")) });
+
+            for (int length = 60; length <= 70; length++)
+            {
+                for (int index = 0; index + needle.Length <= length; index++)
+                {
+                    var span = new Utf8StringSpan(CreateBoundaryTarget(length, index, needle));
+
+                    // Act
+                    var result = span.IndexOfAny(anyOf);
+
+                    // Assert
+                    Assert.Equal(index, result);
+                }
+            }
         }
 
         #endregion
@@ -1893,6 +2359,538 @@ namespace Utf8String.Tests
             // Assert
             // "x" は "abcあいう" 中に存在せず、"あ" はバイト位置 3 に出現する
             Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 63 バイト（Vector512 のチャンク 64 バイトより 1 少ない）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValues_TargetLength63NeedleAtLastIndex_Returns62()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(63, 62, needle));
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Q")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(62, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さがちょうど 64 バイト（Vector512 のチャンク境界）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValues_TargetLength64NeedleAtLastIndex_Returns63()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, needle));
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Q")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 65 バイト（2 つ目のチャンクの先頭を含む）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValues_TargetLength65NeedleAtLastIndex_Returns64()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(65, 64, needle));
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Q")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(64, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：64 バイト目（1 つ目のチャンクの最終バイト）から始まりチャンクをまたぐ検索値が指定場合、開始位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValues_NeedleStraddlingChunkBoundary_Returns63()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(66, 63, needle));
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // 先頭バイトは 1 つ目のチャンクの最終バイト、続きのバイトは 2 つ目のチャンク側にある
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット末尾が 64 バイトのチャンク境界に重なり検索値が途中で切れる場合、一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValues_NeedleTruncatedAtChunkBoundary_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, new byte[] { (byte)'Z' }));
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("Zq")), new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz")) });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // 63 番目に 'Z' はあるが続きの 'q' がターゲット外のため不一致
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット長 60〜70 バイト・全開始位置について、チャンク境界をまたぐ 2 バイトの検索値の位置を正しく返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValues_TargetLengthsAroundChunkBoundary_MatchAllNeedlePositions()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(needle), new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz")) });
+
+            for (int length = 60; length <= 70; length++)
+            {
+                for (int index = 0; index + needle.Length <= length; index++)
+                {
+                    var span = new Utf8StringSpan(CreateBoundaryTarget(length, index, needle));
+
+                    // Act
+                    var result = span.IndexOfAny(anyOf);
+
+                    // Assert
+                    Assert.Equal(index, result);
+                }
+            }
+        }
+
+        #endregion
+
+        #region int IndexOfAny(this Utf8StringSpan self, Utf8SearchValues searchValues) - Utf8SearchValues(scoped in Utf8StringMultiSpan values)
+
+        /// <summary>
+        /// IndexOfAny - 先頭に検索値が存在する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ValueAtStart_ReturnsZero()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😁😂😃🐰"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😀😁"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 中央に検索値が存在する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ValueInMiddle_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😂😃"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😁😂"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 末尾に検索値が存在する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ValueAtEnd_ReturnsLastIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("🐰"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😃🐰"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(12, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 検索値が存在しない場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'y' });
+            var search3 = new Utf8StringMemory(new byte[] { (byte)'z' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2, search3));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 空の Utf8StringSpan を検索する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_EmptySpan_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(Array.Empty<byte>());
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'b' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 複数の検索値の中で最初に見つかるものが 2 番目の場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_SecondSearchValueFoundFirst_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'x', (byte)'a', (byte)'b', (byte)'c' };
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 単一の文字列を検索する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_SingleSearchValue_Found()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'h', (byte)'e', (byte)'l', (byte)'l', (byte)'o' };
+            var span = new Utf8StringSpan(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'l' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値としてインデックス 0 を検索する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_IndexZero_ReturnsZero()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a' };
+            var span = new Utf8StringSpan(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値として単一バイト文字列で一致しない場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_SingleByteNoMatch_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a' };
+            var span = new Utf8StringSpan(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'b' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 部分一致ではなく完全一致を検索する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_PartialMatchNotMatched_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var span = new Utf8StringSpan(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'d' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：長い検索値がソースに残っていない場合、後続の短い検索値の位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_LongerValueCannotMatch_ShorterValueMatchesAtEnd_ReturnsShorterValueIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("hello");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("lll"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("o"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // "lll" は "hello" 中に存在しないため、末尾の "o" の位置 4 が返る
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：3 バイトの検索値と 1 バイトの検索値を指定し、3 バイトの検索値がソース中に存在しない場合、1 バイトの検索値の位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ThreeByteAndOneByteValue_ThreeByteValueAbsent_ReturnsOneByteValueIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("xa");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("あい"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // "あい" (6 バイト) は "xa" 中に存在しないため、"a" の位置 1 が返る
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：検索値がソース中で先頭バイトを共有しながら重複して現れる場合、最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_OverlappingValueInSource_ReturnsFirstOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("ababa");
+            var span = new Utf8StringSpan(input);
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Encoding.UTF8.GetBytes("aba"))));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // "ababa" の 0 番目と 2 番目に "aba" が重複して出現するため、最初の位置 0 が返る
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：3 バイトの検索値と 1 バイトの検索値を指定し、両方がソース中に存在する場合、最初に出現した位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_ThreeByteAndOneByteValue_BothPresent_ReturnsEarliestOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("abcあいう");
+            var span = new Utf8StringSpan(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("あ"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("x"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // "x" は "abcあいう" 中に存在せず、"あ" はバイト位置 3 に出現する
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 63 バイト（Vector512 のチャンク 64 バイトより 1 少ない）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_TargetLength63NeedleAtLastIndex_Returns62()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(63, 62, needle));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(needle),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("Q"))
+            ));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(62, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さがちょうど 64 バイト（Vector512 のチャンク境界）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_TargetLength64NeedleAtLastIndex_Returns63()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, needle));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(needle),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("Q"))
+            ));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 65 バイト（2 つ目のチャンクの先頭を含む）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_TargetLength65NeedleAtLastIndex_Returns64()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(65, 64, needle));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(needle),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("Q"))
+            ));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(64, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：64 バイト目（1 つ目のチャンクの最終バイト）から始まりチャンクをまたぐ検索値が指定場合、開始位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_NeedleStraddlingChunkBoundary_Returns63()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(66, 63, needle));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(needle),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz"))
+            ));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // 先頭バイトは 1 つ目のチャンクの最終バイト、続きのバイトは 2 つ目のチャンク側にある
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット末尾が 64 バイトのチャンク境界に重なり検索値が途中で切れる場合、一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_NeedleTruncatedAtChunkBoundary_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, new byte[] { (byte)'Z' }));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("Zq")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz"))
+            ));
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            // 63 番目に 'Z' はあるが続きの 'q' がターゲット外のため不一致
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット長 60〜70 バイト・全開始位置について、チャンク境界をまたぐ 2 バイトの検索値の位置を正しく返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8SearchValuesFromMultiSpan_TargetLengthsAroundChunkBoundary_MatchAllNeedlePositions()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(needle),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("Qz"))
+            ));
+
+            for (int length = 60; length <= 70; length++)
+            {
+                for (int index = 0; index + needle.Length <= length; index++)
+                {
+                    var span = new Utf8StringSpan(CreateBoundaryTarget(length, index, needle));
+
+                    // Act
+                    var result = span.IndexOfAny(anyOf);
+
+                    // Assert
+                    Assert.Equal(index, result);
+                }
+            }
         }
 
         #endregion
@@ -2333,11 +3331,172 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
+        /// IndexOfAny - 境界値：長さが 63 バイト（Vector512 のチャンク 64 バイトより 1 少ない）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMultiSpan_TargetLength63NeedleAtLastIndex_Returns62()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(63, 62, needle));
+            var searchValues = new Utf8StringMultiSpan(new Utf8StringSpan(needle), ToSpan("Q"));
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(62, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さがちょうど 64 バイト（Vector512 のチャンク境界）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMultiSpan_TargetLength64NeedleAtLastIndex_Returns63()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, needle));
+            var searchValues = new Utf8StringMultiSpan(new Utf8StringSpan(needle), ToSpan("Q"));
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：長さが 65 バイト（2 つ目のチャンクの先頭を含む）のターゲットの最終バイトに一致する場合、その位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMultiSpan_TargetLength65NeedleAtLastIndex_Returns64()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Z");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(65, 64, needle));
+            var searchValues = new Utf8StringMultiSpan(new Utf8StringSpan(needle), ToSpan("Q"));
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(64, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：64 バイト目（1 つ目のチャンクの最終バイト）から始まりチャンクをまたぐ検索値が指定場合、開始位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMultiSpan_NeedleStraddlingChunkBoundary_Returns63()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var span = new Utf8StringSpan(CreateBoundaryTarget(66, 63, needle));
+            var searchValues = new Utf8StringMultiSpan(new Utf8StringSpan(needle), ToSpan("Qz"));
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            // 先頭バイトは 1 つ目のチャンクの最終バイト、続きのバイトは 2 つ目のチャンク側にある
+            Assert.Equal(63, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット末尾が 64 バイトのチャンク境界に重なり検索値が途中で切れる場合、一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMultiSpan_NeedleTruncatedAtChunkBoundary_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = new Utf8StringSpan(CreateBoundaryTarget(64, 63, new byte[] { (byte)'Z' }));
+            var searchValues = new Utf8StringMultiSpan(ToSpan("Zq"), ToSpan("Qz"));
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            // 63 番目に 'Z' はあるが続きの 'q' がターゲット外のため不一致
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲットの直後（パディング）にのみ検索値の先頭バイトが並んでいる場合、末尾を超えて読み取らず一致しない
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMultiSpan_NeedleOnlyInPaddingAfterTarget_ReturnsMinusOne()
+        {
+            // Arrange
+            var span = CreateTargetWithPaddedTail(63, (byte)'Z');
+            var searchValues = new Utf8StringMultiSpan(ToSpan("Zq"), ToSpan("Qz"), ToSpan("Zkm"));
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：ターゲット長 60〜70 バイト・全開始位置について、チャンク境界をまたぐ 2 バイトの検索値の位置を正しく返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSpan_Utf8StringMultiSpan_TargetLengthsAroundChunkBoundary_MatchAllNeedlePositions()
+        {
+            // Arrange
+            var needle = Encoding.UTF8.GetBytes("Zq");
+            var searchValues = new Utf8StringMultiSpan(new Utf8StringSpan(needle), ToSpan("Qz"));
+
+            for (int length = 60; length <= 70; length++)
+            {
+                for (int index = 0; index + needle.Length <= length; index++)
+                {
+                    var span = new Utf8StringSpan(CreateBoundaryTarget(length, index, needle));
+
+                    // Act
+                    var result = span.IndexOfAny(searchValues);
+
+                    // Assert
+                    Assert.Equal(index, result);
+                }
+            }
+        }
+
+        /// <summary>
         /// 文字列から UTF-8 の <see cref="Utf8StringSpan"/> を生成するヘルパー
         /// </summary>
         private static Utf8StringSpan ToSpan(string value)
         {
             return new Utf8StringSpan(Encoding.UTF8.GetBytes(value));
+        }
+
+        /// <summary>
+        /// 長さを指定して <see cref="SpanAdvanceToAnyHelper"/> のチャンク境界付近のデータを生成するヘルパー。
+        /// 全体を <c>'a'</c> で埋めた上で、<paramref name="needleIndex"/> に <paramref name="needle"/> を配置する。
+        /// </summary>
+        private static byte[] CreateBoundaryTarget(int length, int needleIndex, ReadOnlySpan<byte> needle)
+        {
+            var data = new byte[length];
+            Array.Fill(data, (byte)'a');
+            needle.CopyTo(data.AsSpan(needleIndex, needle.Length));
+            return data;
+        }
+
+        /// <summary>
+        /// ターゲットの直後 64 バイトに <paramref name="padding"/> を敷いたバッファから、先頭 <paramref name="length"/> バイトだけを見せる <see cref="Utf8StringSpan"/> を生成するヘルパー。
+        /// SIMD がターゲット末尾を超えて読み取り、パディングと誤一致しないことを確認するために使う。
+        /// </summary>
+        private static Utf8StringSpan CreateTargetWithPaddedTail(int length, byte padding)
+        {
+            var array = new byte[length + 64];
+            Array.Fill(array, padding);
+            for (int i = 0; i < length; i++)
+            {
+                array[i] = (byte)'a';
+            }
+
+            return new Utf8StringSpan(array, 0, length);
         }
 
         #endregion

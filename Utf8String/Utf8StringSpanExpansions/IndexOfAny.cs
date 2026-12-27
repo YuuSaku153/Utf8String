@@ -8,6 +8,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text;
 
@@ -26,7 +27,7 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOfAny(in this Utf8StringSpan source, SearchValues<byte> anyOf)
+        public static int IndexOfAny(this Utf8StringSpan source, SearchValues<byte> anyOf)
         {
             return source._source.IndexOfAny(anyOf);
         }
@@ -42,7 +43,7 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOfAny(in this Utf8StringSpan source, params ReadOnlySpan<byte> anyOf)
+        public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<byte> anyOf)
         {
             return source._source.IndexOfAny(anyOf);
         }
@@ -60,11 +61,11 @@ namespace YuuSaku.Text
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
         [SkipLocalsInit]
-        public static int IndexOfAny(in this Utf8StringSpan source, params ReadOnlySpan<char> anyOf)
+        public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<char> anyOf)
         {
             var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -82,11 +83,11 @@ namespace YuuSaku.Text
         /// 指定された Rune のいずれかが見つかった場合は、その最初の出現位置のゼロベースのインデックス。見つからない場合は -1。
         /// </returns>
         [SkipLocalsInit]
-        public static int IndexOfAny(in this Utf8StringSpan source, params ReadOnlySpan<Rune> anyOf)
+        public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<Rune> anyOf)
         {
             var maxByteCount = checked(anyOf.Length * 4);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -105,7 +106,7 @@ namespace YuuSaku.Text
         /// 指定された Rune のいずれかが見つかった場合は、その最初の出現位置のゼロベースのインデックス。見つからない場合は -1。
         /// </returns>
         [SkipLocalsInit]
-        public static int IndexOfAny(in this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> anyOf)
+        public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
             long maxByteCountLong = 0;
             for (int i = 0; i < anyOf.Length; i++)
@@ -113,8 +114,8 @@ namespace YuuSaku.Text
                 maxByteCountLong += anyOf[i].Length;
             }
             var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new AllocBytes(maxByteCount, stackalloc byte[AllocBytes.BytesStackAllocLength]);
-            using var buffer2 = new AllocInts(anyOf.Length, stackalloc int[AllocInts.IntsStackAllocLength]);
+            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
             var bytesArray = buffer1.Span;
             var lengthOfBytesArray = buffer2.Span;
             Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);
@@ -122,23 +123,22 @@ namespace YuuSaku.Text
         }
 
         [SkipLocalsInit]
-        internal static int IndexOfAny(in this Utf8StringSpan source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
+        internal static int IndexOfAny(this Utf8StringSpan source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> lengthOfBytesArray, out int hitIndex)
         {
-            if (bytesArrayLength.Length <= 0)
+            if (lengthOfBytesArray.Length <= 0)
             {
                 hitIndex = -1;
                 return -1;
             }
 
-            using var buffer = new AllocBytes(bytesArrayLength.Length, stackalloc byte[128]);
+            using var buffer2 = new IntsAllocator(lengthOfBytesArray.Length, stackalloc int[128]);
+            using var buffer = new BytesAllocator(lengthOfBytesArray.Length, stackalloc byte[128]);
+            var positionOfBytesArray = buffer2.Span;
             var startBytes = buffer.Span;
             var startBytesLen = 0;
             var trimBytesPos = 0;
-            var index = 0;
-            var position = 0;
-            var sliced = source._source;
 
-            foreach (var length in bytesArrayLength)
+            foreach (var length in lengthOfBytesArray)
             {
                 if (length <= 0)
                 {
@@ -146,6 +146,7 @@ namespace YuuSaku.Text
                     return 0;
                 }
 
+                positionOfBytesArray[startBytesLen] = trimBytesPos;
                 startBytes[startBytesLen] = anyBytesArray[trimBytesPos];
                 trimBytesPos += length;
                 startBytesLen++;
@@ -153,30 +154,38 @@ namespace YuuSaku.Text
 
             startBytes = startBytes.Slice(0, startBytesLen);
 
-            while ((index = sliced.IndexOfAny(startBytes)) >= 0)
+            var workLength = SpanAdvanceToAnyHelper.GetWorkMemoryLength(startBytes);
+            using var workmem = new BytesAllocator(workLength + ((startBytes.Length + 7) >> 3), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var reader = new SpanAdvanceToAnyHelper(source, startBytes, workmem.Span);
+            var result = workmem.Span.Slice(workLength);
+
+            while (reader.TryAdvanceToAny(result))
             {
-                position += index;
-                sliced = sliced.Slice(index);
-                trimBytesPos = 0;
-                hitIndex = -1;
-
-                foreach (var length in bytesArrayLength)
+                for (int i = 0; i < result.Length; i++)
                 {
-                    hitIndex++;
-                    if (sliced.Length >= length)
+                    uint valueFlags = result[i];
+
+                    while (valueFlags != 0)
                     {
-                        var charcter = anyBytesArray.Slice(trimBytesPos, length);
-
-                        if (sliced.Slice(0, length).SequenceEqual(charcter))
+                        int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + (i << 3);
+                        var length = lengthOfBytesArray[valueIndex];
+                        
+                        if (length == 1)
                         {
-                            return position;
+                            hitIndex = valueIndex;
+                            return reader.Position;
                         }
-                    }
 
-                    trimBytesPos += length;
+                        var charcter = anyBytesArray.Slice(positionOfBytesArray[valueIndex], length);
+                        if (reader.IsNext(charcter))
+                        {
+                            hitIndex = valueIndex;
+                            return reader.Position;
+                        }
+
+                        valueFlags &= valueFlags - 1;
+                    }
                 }
-                sliced = sliced.Slice(1);
-                position++;
             }
             hitIndex = -1;
             return -1;
@@ -193,45 +202,51 @@ namespace YuuSaku.Text
         /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
         /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOfAny(in this Utf8StringSpan source, Utf8SearchValues searchValues)
+        public static int IndexOfAny(this Utf8StringSpan source, Utf8SearchValues searchValues)
         {
             return source.IndexOfAny(searchValues, out _);
         }
 
+        [SkipLocalsInit]
         internal static int IndexOfAny(in this Utf8StringSpan source, Utf8SearchValues searchValues, out int hitIndex)
         {
-            var searchBytes = searchValues.SearchBytes;
+            var startBytes = searchValues.StartBytes;
+            var workLength = SpanAdvanceToAnyHelper.GetWorkMemoryLength(startBytes);
+            using var workmem = new BytesAllocator(workLength + ((startBytes.Length + 7) >> 3), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var reader = new SpanAdvanceToAnyHelper(source, searchValues, workmem.Span);
+            var result = workmem.Span.Slice(workLength);
+
             var bytesArray = searchValues.BytesArray;
+            var positionOfBytesArray = searchValues.PositionOfBytesArray;
             var lengthOfBytesArray = searchValues.LengthOfBytesArray;
-            var trimBytesPos = 0;
-            var index = 0;
-            var position = 0;
-            var sliced = source._source;
 
-            while ((index = sliced.IndexOfAny(searchBytes)) >= 0)
+            while (reader.TryAdvanceToAny(result))
             {
-                position += index;
-                sliced = sliced.Slice(index);
-                trimBytesPos = 0;
-                hitIndex = -1;
-
-                foreach (var length in lengthOfBytesArray)
+                for (int i = 0; i < result.Length; i++)
                 {
-                    hitIndex++;
-                    if (sliced.Length >= length)
+                    uint valueFlags = result[i];
+
+                    while (valueFlags != 0)
                     {
-                        var charcter = bytesArray.Slice(trimBytesPos, length);
+                        int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + (i << 3);
+                        var length = lengthOfBytesArray[valueIndex];
 
-                        if (sliced.Slice(0, length).SequenceEqual(charcter))
+                        if (length == 1)
                         {
-                            return position;
+                            hitIndex = valueIndex;
+                            return reader.Position;
                         }
-                    }
 
-                    trimBytesPos += length;
+                        var charcter = bytesArray.Slice(positionOfBytesArray[valueIndex], length);
+                        if (reader.IsNext(charcter))
+                        {
+                            hitIndex = valueIndex;
+                            return reader.Position;
+                        }
+
+                        valueFlags &= valueFlags - 1;
+                    }
                 }
-                sliced = sliced.Slice(1);
-                position++;
             }
             hitIndex = -1;
             return -1;
@@ -248,12 +263,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
         /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOfAny(in this Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues)
+        public static int IndexOfAny(this Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues)
         {
             return source.IndexOfAny(searchValues, out _);
         }
 
-        internal static int IndexOfAny(in this Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int hitIndex)
+        [SkipLocalsInit]
+        internal static int IndexOfAny(this Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int hitIndex)
         {
             if (searchValues.Length <= 0)
             {
@@ -262,30 +278,37 @@ namespace YuuSaku.Text
             }
 
             var startBytes = searchValues.StartBytes;
-            var index = 0;
-            var position = 0;
-            var sliced = source._source;
+            var workLength = SpanAdvanceToAnyHelper.GetWorkMemoryLength(startBytes);
+            using var workmem = new BytesAllocator(workLength + ((startBytes.Length + 7) >> 3), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var reader = new SpanAdvanceToAnyHelper(source, startBytes, workmem.Span);
+            var result = workmem.Span.Slice(workLength);
 
-            while ((index = sliced.IndexOfAny(startBytes)) >= 0)
+            while (reader.TryAdvanceToAny(result))
             {
-                position += index;
-                sliced = sliced.Slice(index);
-                hitIndex = -1;
-
-                for (int i = 0; i < searchValues.Length; i++)
+                for (int i = 0; i < result.Length; i++)
                 {
-                    var length = searchValues[i].Length;
-                    hitIndex++;
-                    if (sliced.Length >= length)
+                    uint valueFlags = result[i];
+
+                    while (valueFlags != 0)
                     {
-                        if (sliced.Slice(0, length).SequenceEqual(searchValues[i]))
+                        int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + (i << 3);
+                        var length = searchValues[valueIndex].Length;
+
+                        if (length == 1)
                         {
-                            return position;
+                            hitIndex = valueIndex;
+                            return reader.Position;
                         }
+
+                        if (reader.IsNext(searchValues[valueIndex]))
+                        {
+                            hitIndex = valueIndex;
+                            return reader.Position;
+                        }
+
+                        valueFlags &= valueFlags - 1;
                     }
                 }
-                sliced = sliced.Slice(1);
-                position++;
             }
             hitIndex = -1;
             return -1;
