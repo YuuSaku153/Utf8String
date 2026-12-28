@@ -948,7 +948,6 @@ namespace YuuSaku.Text
                                     matchIndex = k;
                                     return j;
                                 }
-
                             }
                         }
                     }
