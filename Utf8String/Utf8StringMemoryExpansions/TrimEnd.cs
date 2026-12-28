@@ -212,7 +212,6 @@ namespace YuuSaku.Text
                     if (span.Length >= length)
                     {
                         var charcter = trimBytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
 
                         if (span.Slice(0, length).SequenceEqual(charcter))
                         {
@@ -227,6 +226,7 @@ namespace YuuSaku.Text
                             break;
                         }
                     }
+                    trimBytesPos += length;
                 }
 
                 if (!found)
@@ -261,9 +261,8 @@ namespace YuuSaku.Text
             }
 
             var searchBytes = trimValues.SearchBytes;
-            var bytesArray = trimValues.BytesArray;
-            var lengthOfBytesArray = trimValues.LengthOfBytesArray;
-            var trimBytesPos = 0;
+            var bytesArray = trimValues.Connected;
+            var ranges = trimValues.Ranges;
             var span = source._source.Span;
             var consumed = 0;
             var index = 0;
@@ -275,14 +274,13 @@ namespace YuuSaku.Text
                 span = span.Slice(index);
                 consumed += index;
                 found = false;
-                trimBytesPos = 0;
 
-                foreach (var length in lengthOfBytesArray)
+                foreach (var range in ranges)
                 {
+                    var length = range.End.Value - range.Start.Value;
                     if (span.Length >= length)
                     {
-                        var charcter = bytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
+                        var charcter = bytesArray[range];
 
                         if (span.Slice(0, length).SequenceEqual(charcter))
                         {

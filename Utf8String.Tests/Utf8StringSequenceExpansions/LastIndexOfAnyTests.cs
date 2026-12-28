@@ -3874,5 +3874,131 @@ namespace Utf8String.Tests
 
         #endregion
 
+        #region 1つ目の検索値がターゲットより長くても2つ目がマッチする
+
+        /// <summary>
+        /// LastIndexOfAny - 1つ目の検索文字がターゲットより長くても2つ目の検索文字がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0L)]
+        [InlineData("qx", 1L)]
+        [InlineData("xy", 0L)]
+        [InlineData("あ", 0L)]
+        public void LastIndexOfAny_ReadOnlySpanChar_FirstValueLongerThanTarget_SecondValueMatches(string source, long expected)
+        {
+            // Arrange
+            var sequence = ToSequence(source);
+            var anyOf = new char[] { 'あ', 'x' };
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 1つ目の検索ルーヌがターゲットより長くても2つ目の検索ルーヌがマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0L)]
+        [InlineData("qx", 1L)]
+        [InlineData("xy", 0L)]
+        [InlineData("あ", 0L)]
+        public void LastIndexOfAny_ReadOnlySpanRune_FirstValueLongerThanTarget_SecondValueMatches(string source, long expected)
+        {
+            // Arrange
+            var sequence = ToSequence(source);
+            var anyOf = new Rune[] { new Rune('あ'), new Rune('x') };
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0L)]
+        [InlineData("qx", 1L)]
+        [InlineData("xy", 0L)]
+        [InlineData("abcdefgh", 0L)]
+        public void LastIndexOfAny_ReadOnlySpanUtf8StringMemory_FirstValueLongerThanTarget_SecondValueMatches(string source, long expected)
+        {
+            // Arrange
+            var sequence = ToSequence(source);
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { ToMemory("abcdefgh"), ToMemory("x") });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 複数セグメントのシーケンスで1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_ReadOnlySpanUtf8StringMemory_MultiSegmentFirstValueLongerThanTarget_SecondValueMatches()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("x", "y");
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { ToMemory("abcdefgh"), ToMemory("x") });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - Utf8SearchValuesで1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0L)]
+        [InlineData("qx", 1L)]
+        [InlineData("xy", 0L)]
+        [InlineData("abcdefgh", 0L)]
+        public void LastIndexOfAny_Utf8SearchValues_FirstValueLongerThanTarget_SecondValueMatches(string source, long expected)
+        {
+            // Arrange
+            var sequence = ToSequence(source);
+            var searchValues = new Utf8SearchValues([ToMemory("abcdefgh"), ToMemory("x")]);
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - Utf8StringMultiSpanで1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0L)]
+        [InlineData("qx", 1L)]
+        [InlineData("xy", 0L)]
+        [InlineData("abcdefgh", 0L)]
+        public void LastIndexOfAny_Utf8StringMultiSpan_FirstValueLongerThanTarget_SecondValueMatches(string source, long expected)
+        {
+            // Arrange
+            var sequence = ToSequence(source);
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abcdefgh"), ToSpan("x"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        #endregion
+
     }
 }

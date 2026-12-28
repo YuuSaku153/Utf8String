@@ -75,7 +75,7 @@ namespace YuuSaku.Text
         {
             var chunkCount = (searchValues.Length + 7) >> 3;
             var sizeVector = sizeof(Vector512<byte>);
-            int alignment = sizeVector - (int)(((nint)Unsafe.AsPointer(ref workMemory[0]) + sizeVector) & (sizeVector - 1));
+            int alignment = sizeVector - (int)((nint)Unsafe.AsPointer(ref workMemory[0]) & (sizeVector - 1));
 
             _searchValueChunkCount = chunkCount;
             _searchValues = searchValues;

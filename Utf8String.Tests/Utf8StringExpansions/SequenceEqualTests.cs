@@ -11,9 +11,9 @@ namespace Utf8String.Tests
     using YuuSaku.Text;
 
     /// <summary>
-    /// Utf8StringExpansions.SequenceCompareTo メソッドの単体テスト
+    /// Utf8StringExpansions.SequenceEqual メソッドの単体テスト
     /// </summary>
-    public class SequenceEqualTests
+    public class Utf8StringExpansions_SequenceEqualTests
     {
         #region bool SequenceEqual(in Utf8StringSequence left, in Utf8StringSequence right)
 

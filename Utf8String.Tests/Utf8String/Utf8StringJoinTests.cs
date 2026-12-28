@@ -12,7 +12,7 @@ namespace Utf8String.Tests
     /// <summary>
     /// YuuSaku.Text.Utf8String.Join メソッドの単体テスト
     /// </summary>
-    public class Utf8StringJoin_JoinTests
+    public class Utf8StringJoinTests
     {
         #region Join(Utf8StringSpan separator, params scoped ReadOnlySpan<Utf8StringMemory> values)
 

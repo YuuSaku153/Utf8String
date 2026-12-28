@@ -216,9 +216,8 @@ namespace YuuSaku.Text
             var reader = new SpanAdvanceToAnyHelper(source, searchValues, workmem.Span);
             var result = workmem.Span.Slice(workLength);
 
-            var bytesArray = searchValues.BytesArray;
-            var positionOfBytesArray = searchValues.PositionOfBytesArray;
-            var lengthOfBytesArray = searchValues.LengthOfBytesArray;
+            var bytesArray = searchValues.Connected;
+            var ranges = searchValues.Ranges;
 
             while (reader.TryAdvanceToAny(result))
             {
@@ -229,7 +228,7 @@ namespace YuuSaku.Text
                     while (valueFlags != 0)
                     {
                         int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + (i << 3);
-                        var length = lengthOfBytesArray[valueIndex];
+                        var length = ranges[valueIndex].End.Value - ranges[valueIndex].Start.Value;
 
                         if (length == 1)
                         {
@@ -237,7 +236,7 @@ namespace YuuSaku.Text
                             return reader.Position;
                         }
 
-                        var charcter = bytesArray.Slice(positionOfBytesArray[valueIndex], length);
+                        var charcter = bytesArray[ranges[valueIndex]];
                         if (reader.IsNext(charcter))
                         {
                             hitIndex = valueIndex;

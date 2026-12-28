@@ -223,8 +223,6 @@ namespace YuuSaku.Text
                     if (reader.Remaining >= length)
                     {
                         var charcter = trimBytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
-
                         if (reader.IsNext(charcter))
                         {
                             if (before.Length != 0)
@@ -237,6 +235,7 @@ namespace YuuSaku.Text
                             break;
                         }
                     }
+                    trimBytesPos += length;
                 }
 
                 if (!found)
@@ -270,16 +269,15 @@ namespace YuuSaku.Text
                 return source;
             }
 
+            var ranges = trimValues.Ranges;
             var maxLength = -1;
-            foreach (var length in trimValues.LengthOfBytesArray)
+            foreach (var range in ranges)
             {
-                maxLength = Math.Max(maxLength, length);
+                maxLength = Math.Max(maxLength, range.End.Value - range.Start.Value);
             }
 
-            var trimBytesPos = 0;
             var searchBytes = trimValues.SearchBytes;
-            var bytesArray = trimValues.BytesArray;
-            var lengthOfBytesArray = trimValues.LengthOfBytesArray;
+            var bytesArray = trimValues.Connected;
             var reader = new SequenceReader<byte>(source);
             long last = 0;
             var found = true;
@@ -288,14 +286,13 @@ namespace YuuSaku.Text
             while (reader.TryReadToAny(out before, searchBytes, advancePastDelimiter: false))
             {
                 found = false;
-                trimBytesPos = 0;
 
-                foreach (var length in lengthOfBytesArray)
+                foreach (var range in ranges)
                 {
+                    var length = range.End.Value - range.Start.Value;
                     if (reader.Remaining >= length)
                     {
-                        var charcter = bytesArray.Slice(trimBytesPos, length);
-                        trimBytesPos += length;
+                        var charcter = bytesArray[range];
 
                         if (reader.IsNext(charcter))
                         {

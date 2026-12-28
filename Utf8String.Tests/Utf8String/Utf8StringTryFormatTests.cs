@@ -11,7 +11,7 @@ namespace Utf8String.Tests
     /// <summary>
     /// Utf8String.TryFormat メソッドの単体テスト
     /// </summary>
-    public class Utf8StringTryFormatTests
+    public class Utf8String_TryFormatTests
     {
         #region TryFormat(Utf8StringSpan, Span<byte>, out int, ReadOnlySpan<char>, IFormatProvider?)
 

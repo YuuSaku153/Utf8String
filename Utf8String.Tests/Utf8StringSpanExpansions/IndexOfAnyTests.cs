@@ -3501,5 +3501,120 @@ namespace Utf8String.Tests
 
         #endregion
 
+        #region 1つ目の検索値がターゲットより長くても2つ目がマッチする
+
+        /// <summary>
+        /// IndexOfAny - 1つ目の検索文字がターゲットより長くても2つ目の検索文字がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0)]
+        [InlineData("qx", 1)]
+        [InlineData("qxあ", 1)]
+        [InlineData("あ", 0)]
+        public void IndexOfAny_ReadOnlySpanChar_FirstValueLongerThanTarget_SecondValueMatches(string source, int expected)
+        {
+            // Arrange
+            var span = ToSpan(source);
+            var anyOf = new char[] { 'あ', 'x' };
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 1つ目の検索ルーヌがターゲットより長くても2つ目の検索ルーヌがマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0)]
+        [InlineData("qx", 1)]
+        [InlineData("qxあ", 1)]
+        [InlineData("あ", 0)]
+        public void IndexOfAny_ReadOnlySpanRune_FirstValueLongerThanTarget_SecondValueMatches(string source, int expected)
+        {
+            // Arrange
+            var span = ToSpan(source);
+            var anyOf = new Rune[] { new Rune('あ'), new Rune('x') };
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0)]
+        [InlineData("qx", 1)]
+        [InlineData("abcdefgh", 0)]
+        [InlineData("abcdefghx", 0)]
+        public void IndexOfAny_ReadOnlySpanUtf8StringMemory_FirstValueLongerThanTarget_SecondValueMatches(string source, int expected)
+        {
+            // Arrange
+            var span = ToSpan(source);
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] {
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("abcdefgh")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("x"))
+            });
+
+            // Act
+            var result = span.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - Utf8SearchValuesで1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0)]
+        [InlineData("qx", 1)]
+        [InlineData("abcdefgh", 0)]
+        [InlineData("abcdefghx", 0)]
+        public void IndexOfAny_Utf8SearchValues_FirstValueLongerThanTarget_SecondValueMatches(string source, int expected)
+        {
+            // Arrange
+            var span = ToSpan(source);
+            var searchValues = new Utf8SearchValues([
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("abcdefgh")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("x"))
+            ]);
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - Utf8StringMultiSpanで1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", 0)]
+        [InlineData("qx", 1)]
+        [InlineData("abcdefgh", 0)]
+        [InlineData("abcdefghx", 0)]
+        public void IndexOfAny_Utf8StringMultiSpan_FirstValueLongerThanTarget_SecondValueMatches(string source, int expected)
+        {
+            // Arrange
+            var span = ToSpan(source);
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abcdefgh"), ToSpan("x"));
+
+            // Act
+            var result = span.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(expected, result);
+        }
+
+        #endregion
+
     }
 }

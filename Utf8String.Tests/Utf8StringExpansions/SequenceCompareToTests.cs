@@ -13,7 +13,7 @@ namespace Utf8String.Tests
     /// <summary>
     /// Utf8StringExpansions.SequenceCompareTo メソッドの単体テスト
     /// </summary>
-    public class SequenceCompareToTests
+    public class Utf8StringExpansions_SequenceCompareToTests
     {
         #region SequenceCompareTo(Utf8StringSequence, Utf8StringSequence)
 

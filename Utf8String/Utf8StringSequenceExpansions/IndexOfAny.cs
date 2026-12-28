@@ -220,31 +220,28 @@ namespace YuuSaku.Text
 
         internal static long IndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues, out int hitIndex)
         {
-            var trimBytesPos = 0;
             var searchBytes = searchValues.SearchBytes;
-            var bytesArray = searchValues.BytesArray;
-            var lengthOfBytesArray = searchValues.LengthOfBytesArray;
+            var bytesArray = searchValues.Connected;
+            var ranges = searchValues.Ranges;
             var reader = new SequenceReader<byte>(source);
 
             while (reader.TryAdvanceToAny(searchBytes, advancePastDelimiter: false))
             {
                 hitIndex = -1;
-                trimBytesPos = 0;
 
-                foreach (var length in lengthOfBytesArray)
+                foreach (var range in ranges)
                 {
+                    var length = range.End.Value - range.Start.Value;
                     hitIndex++;
                     if (reader.Remaining >= length)
                     {
-                        var charcter = bytesArray.Slice(trimBytesPos, length);
+                        var charcter = bytesArray[range];
 
                         if (reader.IsNext(charcter))
                         {
                             return reader.Consumed;
                         }
                     }
-
-                    trimBytesPos += length;
                 }
                 reader.Advance(1);
             }

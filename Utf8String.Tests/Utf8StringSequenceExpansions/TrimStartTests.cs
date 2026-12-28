@@ -801,5 +801,125 @@ namespace Utf8String.Tests
 
         #endregion
 
+        #region 1つ目の検索値がターゲットより長くても2つ目がマッチする
+
+        /// <summary>
+        /// TrimStart - 1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", "")]
+        [InlineData("xabc", "abc")]
+        [InlineData("xx", "")]
+        [InlineData("ax", "ax")]
+        [InlineData("abc", "abc")]
+        public void TrimStart_Utf8StringSequence_ReadOnlySpanUtf8StringMemory_FirstValueLongerThanTarget_SecondValueMatches(string target, string expected)
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes(target));
+            var trimStrings = new ReadOnlySpan<Utf8StringMemory>(new[] {
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("abcdefgh")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("x"))
+            });
+
+            // Act
+            var result = sequence.TrimStart(trimStrings);
+
+            // Assert
+            Assert.Equal(expected, Encoding.UTF8.GetString(result.ToArray()));
+        }
+
+        /// <summary>
+        /// TrimStart - 1つ目の検索文字がターゲットより長くても2つ目の検索文字がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", "")]
+        [InlineData("xabc", "abc")]
+        [InlineData("xx", "")]
+        [InlineData("qx", "qx")]
+        public void TrimStart_Utf8StringSequence_ReadOnlySpanChar_FirstValueLongerThanTarget_SecondValueMatches(string target, string expected)
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes(target));
+            var trimChars = new char[] { 'あ', 'x' };
+
+            // Act
+            var result = sequence.TrimStart(trimChars);
+
+            // Assert
+            Assert.Equal(expected, Encoding.UTF8.GetString(result.ToArray()));
+        }
+
+        /// <summary>
+        /// TrimStart - 1つ目の検索ルーヌがターゲットより長くても2つ目の検索ルーヌがマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", "")]
+        [InlineData("xabc", "abc")]
+        [InlineData("xx", "")]
+        [InlineData("qx", "qx")]
+        public void TrimStart_Utf8StringSequence_ReadOnlySpanRune_FirstValueLongerThanTarget_SecondValueMatches(string target, string expected)
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes(target));
+            var trimRunes = new Rune[] { new Rune('あ'), new Rune('x') };
+
+            // Act
+            var result = sequence.TrimStart(trimRunes);
+
+            // Assert
+            Assert.Equal(expected, Encoding.UTF8.GetString(result.ToArray()));
+        }
+
+        /// <summary>
+        /// TrimStart - Utf8SearchValuesで1つ目の検索値がターゲットより長くても2つ目の検索値がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", "")]
+        [InlineData("xabc", "abc")]
+        [InlineData("xx", "")]
+        [InlineData("ax", "ax")]
+        public void TrimStart_Utf8StringSequence_Utf8SearchValues_FirstValueLongerThanTarget_SecondValueMatches(string target, string expected)
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes(target));
+            var trimValues = new Utf8SearchValues([
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("abcdefgh")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("x"))
+            ]);
+
+            // Act
+            var result = sequence.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal(expected, Encoding.UTF8.GetString(result.ToArray()));
+        }
+
+        /// <summary>
+        /// TrimStart - Utf8StringMultiSpan由来のUtf8SearchValuesで1つ目の検索値がターゲットより長くても2つ目がマッチすること
+        /// </summary>
+        [Theory]
+        [InlineData("x", "")]
+        [InlineData("xabc", "abc")]
+        [InlineData("xx", "")]
+        [InlineData("ax", "ax")]
+        public void TrimStart_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_FirstValueLongerThanTarget_SecondValueMatches(string target, string expected)
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes(target));
+            var multiSpan = new Utf8StringMultiSpan(
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("abcdefgh")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("x"))
+            );
+            var trimValues = new Utf8SearchValues(multiSpan);
+
+            // Act
+            var result = sequence.TrimStart(trimValues);
+
+            // Assert
+            Assert.Equal(expected, Encoding.UTF8.GetString(result.ToArray()));
+        }
+
+        #endregion
+
     }
 }

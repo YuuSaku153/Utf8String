@@ -11,7 +11,7 @@ namespace Utf8String.Tests
     /// <summary>
     /// Utf8StringSequenceExpansions.LastIndexOf メソッド（Utf8StringMemory 版）の単体テスト
     /// </summary>
-    public class Utf8StringSequenceExpansions_LastIndexOf
+    public class Utf8StringSequenceExpansions_LastIndexOfTests
     {
         #region ヘルパーメソッド
 

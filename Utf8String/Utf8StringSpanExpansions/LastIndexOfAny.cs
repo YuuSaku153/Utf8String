@@ -193,9 +193,8 @@ namespace YuuSaku.Text
         internal static int LastIndexOfAny(this Utf8StringSpan source, Utf8SearchValues searchValues, out int hitIndex)
         {
             var searchBytes = searchValues.SearchBytes;
-            var bytesArray = searchValues.BytesArray;
-            var lengthOfBytesArray = searchValues.LengthOfBytesArray;
-            var trimBytesPos = 0;
+            var bytesArray = searchValues.Connected;
+            var ranges = searchValues.Ranges;
             var index = 0;
             var sliced = source._source;
             var limit = sliced.Length;
@@ -209,16 +208,15 @@ namespace YuuSaku.Text
                 }
 
                 var candidate = sliced.Slice(index);
-                trimBytesPos = 0;
                 hitIndex = -1;
 
-                foreach (var length in lengthOfBytesArray)
+                foreach (var range in ranges)
                 {
-                    if (candidate.Length >= length && candidate.Slice(0, length).SequenceEqual(bytesArray.Slice(trimBytesPos, length)))
+                    var length = range.End.Value - range.Start.Value;
+                    if (candidate.Length >= length && candidate.Slice(0, length).SequenceEqual(bytesArray[range]))
                     {
                         return index;
                     }
-                    trimBytesPos += length;
                     hitIndex++;
                 }
 

@@ -219,7 +219,6 @@ namespace YuuSaku.Text
                         if (unreadSequence.Length >= length)
                         {
                             var charcter = trimBytesArray.Slice(trimBytesPos, length);
-                            trimBytesPos += length;
 
                             if (reader.IsNext(charcter))
                             {
@@ -228,6 +227,7 @@ namespace YuuSaku.Text
                                 break;
                             }
                         }
+                        trimBytesPos += length;
                     }
                 }
             }
@@ -252,17 +252,15 @@ namespace YuuSaku.Text
                 return source;
             }
 
-            var trimBytesPos = 0;
             var searchBytes = trimValues.SearchBytes;
-            var bytesArray = trimValues.BytesArray;
-            var lengthOfBytesArray = trimValues.LengthOfBytesArray;
+            var bytesArray = trimValues.Connected;
+            var ranges = trimValues.Ranges;
             var reader = new SequenceReader<byte>(source);
             var found = true;
 
             while (found && !reader.End)
             {
                 found = false;
-                trimBytesPos = 0;
 
                 var span = reader.UnreadSpan;
                 var index = span.Slice(0, 1).IndexOfAny(searchBytes);
@@ -271,12 +269,12 @@ namespace YuuSaku.Text
                 {
                     var unreadSequence = reader.UnreadSequence;
 
-                    foreach (var length in lengthOfBytesArray)
+                    foreach (var range in ranges)
                     {
+                        var length = range.End.Value - range.Start.Value;
                         if (unreadSequence.Length >= length)
                         {
-                            var charcter = bytesArray.Slice(trimBytesPos, length);
-                            trimBytesPos += length;
+                            var charcter = bytesArray[range];
 
                             if (reader.IsNext(charcter))
                             {

@@ -785,12 +785,14 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
+                var ranges = _separators.Ranges;
                 var index = _sliced.IndexOfAny(_separators, out int hitIndex);
 
                 while (index >= 0)
                 {
                     Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + _separators.LengthOfBytesArray[hitIndex]);
+                    var separator = ranges[hitIndex];
+                    _sliced = _sliced.Slice(index + (separator.End.Value - separator.Start.Value));
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {

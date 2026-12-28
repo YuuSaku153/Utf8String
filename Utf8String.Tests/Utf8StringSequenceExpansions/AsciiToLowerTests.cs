@@ -10,7 +10,7 @@ namespace Utf8String.Tests
     /// <summary>
     /// Utf8StringExpansions.AsciiToLower メソッドの単体テスト
     /// </summary>
-    public class AsciiToLowerTests_Utf8StringSequenceExpansions
+    public class Utf8StringSequenceExpansions_AsciiToLowerTests
     {
         #region Utf8StringSequence AsciiToLower(this Utf8StringSequence self)
 
