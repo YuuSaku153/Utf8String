@@ -578,7 +578,7 @@ namespace YuuSaku.Text
                 var buffer = (stackalloc byte[sizeof(ulong)]);
                 ulong matchedPositions = 0;
                 int index = 0;
-                var remainingTarget= source.AsSpan();
+                var remainingTarget = source.AsSpan();
 
                 while (remainingTarget.Length > 0)
                 {
@@ -703,11 +703,7 @@ namespace YuuSaku.Text
             /// <paramref name="source"/> 内で検索値が完全に一致した位置。一致しなかった場合は -1。</returns>
             public int IndexOfAny(Utf8StringSpan source, out int matchIndex)
             {
-                if (source.Length < 24 && _startBytes.Length <= 5)
-                {
-                    return IndexOfAnyScalar(source, out matchIndex);
-                }
-                else if (is512Supported)
+                if (is512Supported)
                 {
                     return IndexOfAnyVector512(source, out matchIndex);
                 }
@@ -721,7 +717,6 @@ namespace YuuSaku.Text
                 }
             }
         }
-
 
         /// <summary>
         /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>
@@ -744,10 +739,63 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
-            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
-            return helper.IndexOfAny(source, out matchIndex);
+            if (source.Length >= 32 || searchValues.StartBytes.Length > 16)
+            {
+                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
+                using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+                var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
+                return helper.IndexOfAny(source, out matchIndex);
+            }
+            else
+            {
+                return IndexOfAnyShort(source, searchValues, out matchIndex);
+            }
+        }
+
+        [SkipLocalsInit]
+        private static int IndexOfAnyShort(Utf8StringSpan source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
+        {
+            var buffer = (stackalloc byte[16]);
+            var startBytes = searchValues.StartBytes;
+            searchValues.StartBytes.Slice(0, startBytes.Length).CopyTo(buffer);
+            var searchVector = Vector128.LoadUnsafe(in buffer[0]);
+
+            for (int j = 0; j < source.Length; j++)
+            {
+                var target = Vector128.Create(source[j]);
+
+                var ans = Vector128.Equals(searchVector, target);
+
+                if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
+                {
+                    for (int k = 0; k < startBytes.Length; k++)
+                    {
+                        if (ans.GetElement(k) != 0)
+                        {
+                            var sliced = source.Slice(j);
+                            var searchValue = searchValues.Connected[searchValues.Ranges[k]];
+
+                            if (searchValue.Length == 1)
+                            {
+                                matchIndex = k;
+                                return j;
+                            }
+
+                            if (sliced.Length >= searchValue.Length)
+                            {
+                                if (sliced.Slice(0, searchValue.Length).SequenceEqual(searchValue))
+                                {
+                                    matchIndex = k;
+                                    return j;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            matchIndex = -1;
+            return -1;
         }
 
         /// <summary>
@@ -771,10 +819,63 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
-            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
-            return helper.IndexOfAny(source, out matchIndex);
+            if (source.Length >= 32 || searchValues.StartBytes.Length > 16)
+            {
+                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
+                using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+                var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
+                return helper.IndexOfAny(source, out matchIndex);
+            }
+            else
+            {
+                return IndexOfAnyShort(source, searchValues, out matchIndex);
+            }
+        }
+
+        [SkipLocalsInit]
+        private static int IndexOfAnyShort(Utf8StringSpan source, Utf8SearchValues searchValues, out int matchIndex)
+        {
+            var buffer = (stackalloc byte[16]);
+            var startBytes = searchValues.StartBytes;
+            searchValues.StartBytes.Slice(0, startBytes.Length).CopyTo(buffer);
+            var searchVector = Vector128.LoadUnsafe(in buffer[0]);
+
+            for (int j = 0; j < source.Length; j++)
+            {
+                var target = Vector128.Create(source[j]);
+
+                var ans = Vector128.Equals(searchVector, target);
+
+                if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
+                {
+                    for (int k = 0; k < startBytes.Length; k++)
+                    {
+                        if (ans.GetElement(k) != 0)
+                        {
+                            var sliced = source.Slice(j);
+                            var searchValue = searchValues.Connected[searchValues.Ranges[k]];
+
+                            if (searchValue.Length == 1)
+                            {
+                                matchIndex = k;
+                                return j;
+                            }
+
+                            if (sliced.Length >= searchValue.Length)
+                            {
+                                if (sliced.Slice(0, searchValue.Length).SequenceEqual(searchValue))
+                                {
+                                    matchIndex = k;
+                                    return j;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            matchIndex = -1;
+            return -1;
         }
 
         /// <summary>
@@ -798,14 +899,66 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            var bufferLength1 = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
-            using var buffer1 = new BytesAllocator(bufferLength1, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer1.Span);
-            var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
-            using var buffer2 = new BytesAllocator(bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var helper = new IndexOfAnyHelper(concatenate, buffer2.Span);
-            return helper.IndexOfAny(source, out matchIndex);
+            if (source.Length >= 64)
+            {
+                var bufferLength1 = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+                using var buffer1 = new BytesAllocator(bufferLength1, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+                var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer1.Span);
+                var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
+                using var buffer2 = new BytesAllocator(bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+                var helper = new IndexOfAnyHelper(concatenate, buffer2.Span);
+                return helper.IndexOfAny(source, out matchIndex);
+            }
+            else
+            {
+                return IndexOfAnyShort(source, searchValues, out matchIndex);
+            }
         }
+
+        [SkipLocalsInit]
+        private static int IndexOfAnyShort(Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int matchIndex)
+        {
+            var searchVector = Vector128.LoadUnsafe(in searchValues.StartBytes[0]);
+
+            for (int j = 0; j < source.Length; j++)
+            {
+                var target = Vector128.Create(source[j]);
+
+                var ans = Vector128.Equals(searchVector, target);
+
+                if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
+                {
+                    for (int k = 0; k < searchValues.Length; k++)
+                    {
+                        if (ans.GetElement(k) != 0)
+                        {
+                            var sliced = source.Slice(j);
+                            var searchValue = searchValues[k];
+
+                            if (searchValue.Length == 1)
+                            {
+                                matchIndex = k;
+                                return j;
+                            }
+
+                            if (sliced.Length >= searchValue.Length)
+                            {
+                                if (sliced.Slice(0, searchValue.Length).SequenceEqual(searchValue))
+                                {
+                                    matchIndex = k;
+                                    return j;
+                                }
+
+                            }
+                        }
+                    }
+                }
+            }
+
+            matchIndex = -1;
+            return -1;
+        }
+
     }
 }
 

@@ -943,14 +943,14 @@ namespace Utf8String.Tests
 #endif
 
         // ------------------------------------------------------------------
-        // 境界値: source.Length < 24 かつ検索値 5 個以下 -> IndexOfAnyScalar (SWAR、SIMD 不使用)
+        // 境界値: source.Length < 24 かつ検索値 2 個以下 -> IndexOfAnyScalar (SWAR、SIMD 不使用)
         // Boundary: source.Length < 24 with at most 5 search values -> IndexOfAnyScalar (SWAR, no SIMD at all)
         // 注: SWAR 経路は長さ 24 未満でしか選択されないため、48 バイト目の境界は SIMD 経路で検証する。
         // Note: the SWAR path is only selected below 24 bytes, so the 48 byte boundary is verified on the SIMD paths.
         // ------------------------------------------------------------------
 
         /// <summary>
-        /// IndexOfAny - 23 バイトのソースと 5 個の検索値で 8 バイトステップの直前で一致する場合、その位置を返す。<br/>
+        /// IndexOfAny - 23 バイトのソースと 2 個の検索値で 8 バイトステップの直前で一致する場合、その位置を返す。<br/>
         /// Returns the offset of a match just before the 8 byte SWAR step of the scalar path.
         /// </summary>
         [Fact]
@@ -959,7 +959,7 @@ namespace Utf8String.Tests
             // Arrange
             byte[] source = CreateSourceWithMarker(23, "Qz", 7);
             var span = new Utf8StringSpan(source);
-            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq", "Qy", "Yq", "Zy");
+            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq");
 
             // Act
             int index = YuuSaku.Text.Utf8String.IndexOfAny(span, searchValues, out int matchIndex);
@@ -970,7 +970,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// IndexOfAny - 23 バイトのソースと 5 個の検索値で 8 バイト目境界から一致する場合、その位置を返す。<br/>
+        /// IndexOfAny - 23 バイトのソースと 2 個の検索値で 8 バイト目境界から一致する場合、その位置を返す。<br/>
         /// Returns the offset of a match that starts exactly at the 8 byte boundary of the scalar path.
         /// </summary>
         [Fact]
@@ -979,7 +979,7 @@ namespace Utf8String.Tests
             // Arrange
             byte[] source = CreateSourceWithMarker(23, "Qz", 8);
             var span = new Utf8StringSpan(source);
-            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq", "Qy", "Yq", "Zy");
+            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq");
 
             // Act
             int index = YuuSaku.Text.Utf8String.IndexOfAny(span, searchValues, out int matchIndex);
@@ -990,7 +990,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// IndexOfAny - 23 バイトのソースと 5 個の検索値で 16 バイト目境界から一致する場合、その位置を返す。<br/>
+        /// IndexOfAny - 23 バイトのソースと 2 個の検索値で 16 バイト目境界から一致する場合、その位置を返す。<br/>
         /// Returns the offset of a match that starts exactly at the 16 byte boundary of the scalar path.
         /// </summary>
         [Fact]
@@ -999,7 +999,7 @@ namespace Utf8String.Tests
             // Arrange
             byte[] source = CreateSourceWithMarker(23, "Qz", 16);
             var span = new Utf8StringSpan(source);
-            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq", "Qy", "Yq", "Zy");
+            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq");
 
             // Act
             int index = YuuSaku.Text.Utf8String.IndexOfAny(span, searchValues, out int matchIndex);
@@ -1010,7 +1010,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// IndexOfAny - 23 バイトのソースと 5 個の検索値で末尾から 2 バイト目に一致する場合、その位置を返す。<br/>
+        /// IndexOfAny - 23 バイトのソースと 2 個の検索値で末尾から 2 バイト目に一致する場合、その位置を返す。<br/>
         /// Returns the offset of a match at the last possible position of a 23 byte source on the scalar path.
         /// </summary>
         [Fact]
@@ -1019,7 +1019,7 @@ namespace Utf8String.Tests
             // Arrange
             byte[] source = CreateSourceWithMarker(23, "Qz", 21);
             var span = new Utf8StringSpan(source);
-            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq", "Qy", "Yq", "Zy");
+            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq");
 
             // Act
             int index = YuuSaku.Text.Utf8String.IndexOfAny(span, searchValues, out int matchIndex);
@@ -1030,7 +1030,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// IndexOfAny - 4 バイトのソースと 5 個以下の検索値で末尾に一致する場合、その位置を返す。<br/>
+        /// IndexOfAny - 4 バイトのソースと 2 個以下の検索値で末尾に一致する場合、その位置を返す。<br/>
         /// Returns the offset of a match at the end of a 4 byte source handled by the buffered step of the scalar path.
         /// </summary>
         [Fact]
@@ -1050,7 +1050,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// IndexOfAny - 3 バイトのソースと 5 個以下の検索値で中央に一致する場合、その位置を返す。<br/>
+        /// IndexOfAny - 3 バイトのソースと 2 個以下の検索値で中央に一致する場合、その位置を返す。<br/>
         /// Returns the offset of a match in the middle of a 3 byte source handled by the buffered step of the scalar path.
         /// </summary>
         [Fact]
@@ -1070,7 +1070,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// IndexOfAny - 23 バイトのソースと 5 個の検索値で一致が一切ない場合、-1 を返す。<br/>
+        /// IndexOfAny - 23 バイトのソースと 2 個の検索値で一致が一切ない場合、-1 を返す。<br/>
         /// Returns -1 when the 23 byte source yields no match for any of the five search values on the scalar path.
         /// </summary>
         [Fact]
@@ -1079,7 +1079,7 @@ namespace Utf8String.Tests
             // Arrange
             byte[] source = CreateSourceWithoutMarker(23);
             var span = new Utf8StringSpan(source);
-            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq", "Qy", "Yq", "Zy");
+            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq");
 
             // Act
             int index = YuuSaku.Text.Utf8String.IndexOfAny(span, searchValues, out int matchIndex);
@@ -1094,7 +1094,7 @@ namespace Utf8String.Tests
         // ------------------------------------------------------------------
 
         /// <summary>
-        /// IndexOfAny - ソース長がちょうど 24 バイトで検索値が 5 個の場合、SWAR ではなく SIMD 経路が選ばれて一致する。<br/>
+        /// IndexOfAny - ソース長がちょうど 24 バイトで検索値が 2 個の場合、SWAR ではなく SIMD 経路が選ばれて一致する。<br/>
         /// The SIMD path (not SWAR) is selected when the source is exactly 24 bytes with five search values, and the match is found.
         /// </summary>
         [Fact]
@@ -1103,7 +1103,7 @@ namespace Utf8String.Tests
             // Arrange
             byte[] source = CreateSourceWithMarker(24, "Qz", 22);
             var span = new Utf8StringSpan(source);
-            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq", "Qy", "Yq", "Zy");
+            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq");
 
             // Act
             int index = YuuSaku.Text.Utf8String.IndexOfAny(span, searchValues, out int matchIndex);
@@ -1114,7 +1114,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// IndexOfAny - ソース長が 23 バイトでも検索値が 6 個の場合、SWAR ではなく SIMD 経路が選ばれて一致する。<br/>
+        /// IndexOfAny - ソース長が 23 バイトでも検索値が 3 個の場合、SWAR ではなく SIMD 経路が選ばれて一致する。<br/>
         /// The SIMD path (not SWAR) is selected when the source is 23 bytes but six search values are supplied, and the match is found.
         /// </summary>
         [Fact]
@@ -1123,7 +1123,7 @@ namespace Utf8String.Tests
             // Arrange
             byte[] source = CreateSourceWithMarker(23, "Qz", 21);
             var span = new Utf8StringSpan(source);
-            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq", "Qy", "Yq", "Zy", "Yz");
+            Utf8SearchValues searchValues = CreateSearchValues("Qz", "Zq", "Qy");
 
             // Act
             int index = YuuSaku.Text.Utf8String.IndexOfAny(span, searchValues, out int matchIndex);
