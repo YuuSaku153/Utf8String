@@ -174,7 +174,7 @@ namespace YuuSaku.Text
         /// <see cref="Range"/> entries, the first byte entries and the concatenated UTF-8 data.<br/>
         /// <paramref name="buffer"/> が <see cref="Range"/> エントリ、先頭バイトエントリ、連結後の UTF-8 データを
         /// 保持するには短い場合にスローされます。</exception>
-        public static ConcatenateUtf8Strings Store(scoped in Utf8StringMultiSpan strings, Span<byte> buffer)
+        public static ConcatenateUtf8Strings Create(scoped in Utf8StringMultiSpan strings, Span<byte> buffer)
         {
             var alignment = buffer.Slice(sizeof(Range) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(Range) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Length);
@@ -216,7 +216,7 @@ namespace YuuSaku.Text
         /// <see cref="Range"/> entries, the first byte entries and the concatenated UTF-8 data.<br/>
         /// <paramref name="buffer"/> が <see cref="Range"/> エントリ、先頭バイトエントリ、連結後の UTF-8 データを
         /// 保持するには短い場合にスローされます。</exception>
-        public static ConcatenateUtf8Strings Store(scoped in ReadOnlySpan<Utf8StringMemory> strings, Span<byte> buffer)
+        public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Utf8StringMemory> strings, Span<byte> buffer)
         {
             var alignment = buffer.Slice(sizeof(Range) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(Range) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Length);
@@ -265,7 +265,7 @@ namespace YuuSaku.Text
         /// 文字が宛先の残り領域に収まらない場合にスローされます。</exception>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字が見つかった場合にスローされます。</exception>
-        public static ConcatenateUtf8Strings Store(scoped in ReadOnlySpan<Char> chars, Span<byte> buffer)
+        public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Char> chars, Span<byte> buffer)
         {
             var alignment = buffer.Slice(sizeof(Range) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(Range) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, chars.Length);
@@ -306,7 +306,7 @@ namespace YuuSaku.Text
         /// <see cref="Rune"/> is invalid.<br/>
         /// <paramref name="buffer"/> が <see cref="Range"/> エントリ、先頭バイトエントリ、連結後の UTF-8 データを
         /// 保持するには短い場合、または <see cref="Rune"/> が無効な場合にスローされます。</exception>
-        public static ConcatenateUtf8Strings Store(scoped in ReadOnlySpan<Rune> runes, Span<byte> buffer)
+        public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Rune> runes, Span<byte> buffer)
         {
             var alignment = buffer.Slice(sizeof(Range) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(Range) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, runes.Length);
