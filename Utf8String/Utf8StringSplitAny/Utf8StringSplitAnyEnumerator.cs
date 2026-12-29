@@ -274,13 +274,12 @@ namespace YuuSaku.Text
             public bool MoveNext()
             {
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(_sliced, out int matchIndex);
+                var index = helper.IndexOfAny(_sliced, out var readSequence, out var unreadSequence, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _searchValues.Ranges[matchIndex];
-                    Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
+                    Current = readSequence;
+                    _sliced = unreadSequence;
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -289,7 +288,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = helper.IndexOfAny(_sliced, out matchIndex);
+                        index = helper.IndexOfAny(_sliced, out readSequence, out unreadSequence, out matchIndex);
                         continue;
                     }
 
@@ -447,13 +446,12 @@ namespace YuuSaku.Text
             public bool MoveNext()
             {
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(_sliced, out int matchIndex);
+                var index = helper.IndexOfAny(_sliced, out var readSequence, out var unreadSequence, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _searchValues.Ranges[matchIndex];
-                    Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
+                    Current = readSequence;
+                    _sliced = unreadSequence;
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -462,7 +460,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = helper.IndexOfAny(_sliced, out matchIndex);
+                        index = helper.IndexOfAny(_sliced, out readSequence, out unreadSequence, out matchIndex);
                         continue;
                     }
 
@@ -620,13 +618,12 @@ namespace YuuSaku.Text
             public bool MoveNext()
             {
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(_sliced, out int matchIndex);
+                var index = helper.IndexOfAny(_sliced, out var readSequence, out var unreadSequence, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _searchValues.Ranges[matchIndex];
-                    Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
+                    Current = readSequence;
+                    _sliced = unreadSequence;
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -635,7 +632,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = helper.IndexOfAny(_sliced, out matchIndex);
+                        index = helper.IndexOfAny(_sliced, out readSequence, out unreadSequence, out matchIndex);
                         continue;
                     }
 
@@ -793,13 +790,12 @@ namespace YuuSaku.Text
             public bool MoveNext()
             {
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(_sliced, out int matchIndex);
+                var index = helper.IndexOfAny(_sliced, out var readSequence, out var unreadSequence, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _searchValues.Ranges[matchIndex];
-                    Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + (range.End.Value - range.Start.Value));
+                    Current = readSequence;
+                    _sliced = unreadSequence;
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -808,7 +804,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = helper.IndexOfAny(_sliced, out matchIndex);
+                        index = helper.IndexOfAny(_sliced, out readSequence, out unreadSequence, out matchIndex);
                         continue;
                     }
 

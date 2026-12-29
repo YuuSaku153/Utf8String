@@ -64,30 +64,6 @@ namespace YuuSaku.Text
         }
 
         /// <summary>
-        /// Allocates character buffer without stack hint.
-        /// Strategy: ArrayPool for medium, native memory for large.
-        /// </summary>
-        /// <param name="length">Number of characters to allocate</param>
-        public CharsAllocator(int length)
-        {
-            if (length > CharsPoolSharedThreshold)
-            {
-                // Large allocation: use native memory
-                _native = AllocNativeMemory(length);
-                Span = _native;
-            }
-            else
-            {
-                // Medium allocation: use ArrayPool
-                _arrayPool = ArrayPool<char>.Shared.Rent(length);
-                Span = _arrayPool;
-            }
-
-            // Ensure Span is exactly the requested length
-            Span = Span.Slice(0, length);
-        }
-
-        /// <summary>
         /// Frees all allocated resources. Returns ArrayPool arrays, frees native memory.
         /// </summary>
         public void Dispose()
