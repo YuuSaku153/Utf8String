@@ -232,11 +232,8 @@ namespace Utf8String.Tests
             var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b"));
             var separators = Array.Empty<byte>();
 
-            // Act
-            var result = ToStringArray(source.SplitAny(separators));
-
-            // Assert
-            Assert.Equal(new[] { "a,b" }, result);
+            // Act & Assert
+            Assert.Throws<ArgumentException>(() => ToStringArray(source.SplitAny(separators)));
         }
 
         /// <summary>
@@ -565,11 +562,8 @@ namespace Utf8String.Tests
             var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b"));
             var separators = Array.Empty<char>();
 
-            // Act
-            var result = ToStringArray(source.SplitAny(separators));
-
-            // Assert
-            Assert.Equal(new[] { "a,b" }, result);
+            // Act & Assert
+            Assert.Throws<ArgumentException>(() => ToStringArray(source.SplitAny(separators)));
         }
 
         /// <summary>
@@ -790,11 +784,8 @@ namespace Utf8String.Tests
             var source = new Utf8StringSequence(Encoding.UTF8.GetBytes("a,b"));
             var separators = Array.Empty<Rune>();
 
-            // Act
-            var result = ToStringArray(source.SplitAny(separators));
-
-            // Assert
-            Assert.Equal(new[] { "a,b" }, result);
+            // Act & Assert
+            Assert.Throws<ArgumentException>(() => ToStringArray(source.SplitAny(separators)));
         }
 
         /// <summary>

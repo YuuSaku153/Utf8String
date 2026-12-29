@@ -21,10 +21,10 @@ namespace YuuSaku.Text
     /// </summary>
     /// <remarks>
     /// The buffer is partitioned into a table of <see cref="Range"/> values, a table of first bytes and the region
-    /// exposed as <see cref="Connected"/>. Size the buffer with <see cref="GetBufferLength(in Utf8StringMultiSpan)"/>
+    /// exposed as <see cref="Concatenated"/>. Size the buffer with <see cref="GetBufferLength(in Utf8StringMultiSpan)"/>
     /// or one of its overloads before calling a <c>Store</c> method. Because this type is a <c>ref struct</c>, every
     /// result borrows the buffer and cannot outlive it.<br/>
-    /// バッファは <see cref="Range"/> のテーブル、先頭バイトのテーブル、<see cref="Connected"/> として公開される
+    /// バッファは <see cref="Range"/> のテーブル、先頭バイトのテーブル、<see cref="Concatenated"/> として公開される
     /// 領域に分割されます。<c>Store</c> メソッドを呼び出す前に、
     /// <see cref="GetBufferLength(in Utf8StringMultiSpan)"/> またはそのオーバーロードでバッファのサイズを決定してください。
     /// この型は <c>ref struct</c> であるため、結果はすべてバッファを借用する形で、バッファより長く生存することはできません。
@@ -35,10 +35,10 @@ namespace YuuSaku.Text
         /// The UTF-8 bytes of all strings stored back-to-back.<br/>
         /// 連続して格納されたすべての文字列の UTF-8 バイト。
         /// </summary>
-        public readonly ReadOnlySpan<byte> Connected;
+        public readonly ReadOnlySpan<byte> Concatenated;
         /// <summary>
-        /// The range of each string inside <see cref="Connected"/>.<br/>
-        /// <see cref="Connected"/> 内にある各文字列の範囲。
+        /// The range of each string inside <see cref="Concatenated"/>.<br/>
+        /// <see cref="Concatenated"/> 内にある各文字列の範囲。
         /// </summary>
         public readonly ReadOnlySpan<Range> Ranges;
         /// <summary>
@@ -60,7 +60,7 @@ namespace YuuSaku.Text
         /// 各文字列の先頭バイト用に確保された領域。</param>
         private ConcatenateUtf8Strings(ReadOnlySpan<byte> connected, ReadOnlySpan<Range> ranges, ReadOnlySpan<byte> startBytes)
         {
-            Connected = connected;
+            Concatenated = connected;
             Ranges = ranges;
             StartBytes = startBytes;
         }
@@ -176,7 +176,7 @@ namespace YuuSaku.Text
         /// 保持するには短い場合にスローされます。</exception>
         public static ConcatenateUtf8Strings Create(scoped in Utf8StringMultiSpan strings, Span<byte> buffer)
         {
-            var alignment = buffer.Slice(sizeof(Range) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(Range) - 1)));
+            var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Length);
             var startBytes = alignment.Slice(ranges.Length * sizeof(Range), strings.Length);
             var connected = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length);
@@ -209,16 +209,16 @@ namespace YuuSaku.Text
         /// <see cref="GetBufferLength(in System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory})"/>.<br/>
         /// 宛先バッファ。
         /// <see cref="GetBufferLength(in System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory})"/> が返す値以上の長さが必要です。</param>
-        /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Connected"/> is trimmed to the number of
+        /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Concatenated"/> is trimmed to the number of
         /// bytes written.<br/>
-        /// <see cref="Connected"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
+        /// <see cref="Concatenated"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="buffer"/> is too short to hold the
         /// <see cref="Range"/> entries, the first byte entries and the concatenated UTF-8 data.<br/>
         /// <paramref name="buffer"/> が <see cref="Range"/> エントリ、先頭バイトエントリ、連結後の UTF-8 データを
         /// 保持するには短い場合にスローされます。</exception>
         public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Utf8StringMemory> strings, Span<byte> buffer)
         {
-            var alignment = buffer.Slice(sizeof(Range) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(Range) - 1)));
+            var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Length);
             var startBytes = alignment.Slice(ranges.Length * sizeof(Range), strings.Length);
             var connected = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length);
@@ -253,9 +253,9 @@ namespace YuuSaku.Text
         /// <param name="buffer">The destination buffer, which must be at least as long as the value returned by
         /// <see cref="GetBufferLength(in System.ReadOnlySpan{char})"/>.<br/>
         /// 宛先バッファ。<see cref="GetBufferLength(in System.ReadOnlySpan{char})"/> が返す値以上の長さが必要です。</param>
-        /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Connected"/> is trimmed to the number of
+        /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Concatenated"/> is trimmed to the number of
         /// bytes written.<br/>
-        /// <see cref="Connected"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
+        /// <see cref="Concatenated"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="buffer"/> is too short to hold the
         /// <see cref="Range"/> entries, the first byte entries and the concatenated UTF-8 data.<br/>
         /// <paramref name="buffer"/> が <see cref="Range"/> エントリ、先頭バイトエントリ、連結後の UTF-8 データを
@@ -267,7 +267,7 @@ namespace YuuSaku.Text
         /// 無効な文字が見つかった場合にスローされます。</exception>
         public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Char> chars, Span<byte> buffer)
         {
-            var alignment = buffer.Slice(sizeof(Range) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(Range) - 1)));
+            var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, chars.Length);
             var startBytes = alignment.Slice(ranges.Length * sizeof(Range), chars.Length);
             var connected = alignment.Slice(ranges.Length * sizeof(Range) + chars.Length);
@@ -298,9 +298,9 @@ namespace YuuSaku.Text
         /// <param name="buffer">The destination buffer, which must be at least as long as the value returned by
         /// <see cref="GetBufferLength(in System.ReadOnlySpan{System.Text.Rune})"/>.<br/>
         /// 宛先バッファ。<see cref="GetBufferLength(in System.ReadOnlySpan{System.Text.Rune})"/> が返す値以上の長さが必要です。</param>
-        /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Connected"/> is trimmed to the number of
+        /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Concatenated"/> is trimmed to the number of
         /// bytes written.<br/>
-        /// <see cref="Connected"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
+        /// <see cref="Concatenated"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
         /// <exception cref="ArgumentException">Thrown when <paramref name="buffer"/> is too short to hold the
         /// <see cref="Range"/> entries, the first byte entries and the concatenated UTF-8 data, or when a
         /// <see cref="Rune"/> is invalid.<br/>
@@ -308,7 +308,7 @@ namespace YuuSaku.Text
         /// 保持するには短い場合、または <see cref="Rune"/> が無効な場合にスローされます。</exception>
         public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Rune> runes, Span<byte> buffer)
         {
-            var alignment = buffer.Slice(sizeof(Range) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(Range) - 1)));
+            var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, runes.Length);
             var startBytes = alignment.Slice(ranges.Length * sizeof(Range), runes.Length);
             var connected = alignment.Slice(ranges.Length * sizeof(Range) + runes.Length);

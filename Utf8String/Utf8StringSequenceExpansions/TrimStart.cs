@@ -253,7 +253,7 @@ namespace YuuSaku.Text
             }
 
             var searchBytes = trimValues.SearchBytes;
-            var bytesArray = trimValues.Connected;
+            var bytesArray = trimValues.Concatenated;
             var ranges = trimValues.Ranges;
             var reader = new SequenceReader<byte>(source);
             var found = true;

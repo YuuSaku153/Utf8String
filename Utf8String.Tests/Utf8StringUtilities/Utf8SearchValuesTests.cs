@@ -30,7 +30,7 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(3, searchValues.Connected.Length);
+            Assert.Equal(3, searchValues.Concatenated.Length);
             Assert.Equal(1, searchValues.Ranges.Length);
             Assert.Equal(3, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
         }
@@ -51,14 +51,14 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(6, searchValues.Connected.Length);
+            Assert.Equal(6, searchValues.Concatenated.Length);
             Assert.Equal(3, searchValues.Ranges.Length);
-            Assert.Equal((byte)'a', searchValues.Connected[0]);
-            Assert.Equal((byte)'b', searchValues.Connected[1]);
-            Assert.Equal((byte)'c', searchValues.Connected[2]);
-            Assert.Equal((byte)'d', searchValues.Connected[3]);
-            Assert.Equal((byte)'e', searchValues.Connected[4]);
-            Assert.Equal((byte)'f', searchValues.Connected[5]);
+            Assert.Equal((byte)'a', searchValues.Concatenated[0]);
+            Assert.Equal((byte)'b', searchValues.Concatenated[1]);
+            Assert.Equal((byte)'c', searchValues.Concatenated[2]);
+            Assert.Equal((byte)'d', searchValues.Concatenated[3]);
+            Assert.Equal((byte)'e', searchValues.Concatenated[4]);
+            Assert.Equal((byte)'f', searchValues.Concatenated[5]);
             Assert.Equal(2, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
             Assert.Equal(3, searchValues.Ranges[1].End.Value - searchValues.Ranges[1].Start.Value);
             Assert.Equal(1, searchValues.Ranges[2].End.Value - searchValues.Ranges[2].Start.Value);
@@ -106,9 +106,9 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(1, searchValues.Connected.Length);
+            Assert.Equal(1, searchValues.Concatenated.Length);
             Assert.Equal(1, searchValues.Ranges.Length);
-            Assert.Equal((byte)'x', searchValues.Connected[0]);
+            Assert.Equal((byte)'x', searchValues.Concatenated[0]);
         }
 
         /// <summary>
@@ -127,7 +127,7 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(3, searchValues.Connected.Length);
+            Assert.Equal(3, searchValues.Concatenated.Length);
             Assert.Equal(3, searchValues.Ranges.Length);
             Assert.Equal(1, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
             Assert.Equal(1, searchValues.Ranges[1].End.Value - searchValues.Ranges[1].Start.Value);
@@ -152,7 +152,7 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(3, searchValues.Connected.Length);
+            Assert.Equal(3, searchValues.Concatenated.Length);
             Assert.Equal(1, searchValues.Ranges.Length);
             Assert.Equal(3, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
         }
@@ -173,14 +173,14 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(6, searchValues.Connected.Length);
+            Assert.Equal(6, searchValues.Concatenated.Length);
             Assert.Equal(3, searchValues.Ranges.Length);
-            Assert.Equal((byte)'a', searchValues.Connected[0]);
-            Assert.Equal((byte)'b', searchValues.Connected[1]);
-            Assert.Equal((byte)'c', searchValues.Connected[2]);
-            Assert.Equal((byte)'d', searchValues.Connected[3]);
-            Assert.Equal((byte)'e', searchValues.Connected[4]);
-            Assert.Equal((byte)'f', searchValues.Connected[5]);
+            Assert.Equal((byte)'a', searchValues.Concatenated[0]);
+            Assert.Equal((byte)'b', searchValues.Concatenated[1]);
+            Assert.Equal((byte)'c', searchValues.Concatenated[2]);
+            Assert.Equal((byte)'d', searchValues.Concatenated[3]);
+            Assert.Equal((byte)'e', searchValues.Concatenated[4]);
+            Assert.Equal((byte)'f', searchValues.Concatenated[5]);
             Assert.Equal(2, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
             Assert.Equal(3, searchValues.Ranges[1].End.Value - searchValues.Ranges[1].Start.Value);
             Assert.Equal(1, searchValues.Ranges[2].End.Value - searchValues.Ranges[2].Start.Value);
@@ -225,9 +225,9 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(1, searchValues.Connected.Length);
+            Assert.Equal(1, searchValues.Concatenated.Length);
             Assert.Equal(1, searchValues.Ranges.Length);
-            Assert.Equal((byte)'x', searchValues.Connected[0]);
+            Assert.Equal((byte)'x', searchValues.Concatenated[0]);
         }
 
         /// <summary>
@@ -246,7 +246,7 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(3, searchValues.Connected.Length);
+            Assert.Equal(3, searchValues.Concatenated.Length);
             Assert.Equal(3, searchValues.Ranges.Length);
             Assert.Equal(1, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
             Assert.Equal(1, searchValues.Ranges[1].End.Value - searchValues.Ranges[1].Start.Value);
@@ -271,9 +271,9 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(1, searchValues.Connected.Length);
+            Assert.Equal(1, searchValues.Concatenated.Length);
             Assert.Equal(1, searchValues.Ranges.Length);
-            Assert.Equal((byte)'a', searchValues.Connected[0]);
+            Assert.Equal((byte)'a', searchValues.Concatenated[0]);
         }
 
         /// <summary>
@@ -290,12 +290,12 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(4, searchValues.Connected.Length);
+            Assert.Equal(4, searchValues.Concatenated.Length);
             Assert.Equal(4, searchValues.Ranges.Length);
-            Assert.Equal((byte)'a', searchValues.Connected[0]);
-            Assert.Equal((byte)'b', searchValues.Connected[1]);
-            Assert.Equal((byte)'c', searchValues.Connected[2]);
-            Assert.Equal((byte)'d', searchValues.Connected[3]);
+            Assert.Equal((byte)'a', searchValues.Concatenated[0]);
+            Assert.Equal((byte)'b', searchValues.Concatenated[1]);
+            Assert.Equal((byte)'c', searchValues.Concatenated[2]);
+            Assert.Equal((byte)'d', searchValues.Concatenated[3]);
             Assert.Equal(1, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
             Assert.Equal(1, searchValues.Ranges[1].End.Value - searchValues.Ranges[1].Start.Value);
             Assert.Equal(1, searchValues.Ranges[2].End.Value - searchValues.Ranges[2].Start.Value);
@@ -329,7 +329,7 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(6, searchValues.Connected.Length);
+            Assert.Equal(6, searchValues.Concatenated.Length);
             Assert.Equal(6, searchValues.Ranges.Length);
         }
 
@@ -347,14 +347,14 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(6, searchValues.Connected.Length); // 各文字が 2 バイト
+            Assert.Equal(6, searchValues.Concatenated.Length); // 各文字が 2 バイト
             Assert.Equal(3, searchValues.Ranges.Length);
             Assert.Equal(2, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
             Assert.Equal(2, searchValues.Ranges[1].End.Value - searchValues.Ranges[1].Start.Value);
             Assert.Equal(2, searchValues.Ranges[2].End.Value - searchValues.Ranges[2].Start.Value);
-            Assert.True(searchValues.SearchBytes.Contains(searchValues.Connected[0]));
-            Assert.True(searchValues.SearchBytes.Contains(searchValues.Connected[2]));
-            Assert.True(searchValues.SearchBytes.Contains(searchValues.Connected[4]));
+            Assert.True(searchValues.SearchBytes.Contains(searchValues.Concatenated[0]));
+            Assert.True(searchValues.SearchBytes.Contains(searchValues.Concatenated[2]));
+            Assert.True(searchValues.SearchBytes.Contains(searchValues.Concatenated[4]));
             Assert.False(searchValues.SearchBytes.Contains(0));
         }
 
@@ -372,8 +372,8 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(1, searchValues.Connected.Length);
-            Assert.Equal(0, searchValues.Connected[0]);
+            Assert.Equal(1, searchValues.Concatenated.Length);
+            Assert.Equal(0, searchValues.Concatenated[0]);
         }
 
         /// <summary>
@@ -390,7 +390,7 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(3, searchValues.Connected.Length); // char.MaxValue は UTF-8 で 3 バイト
+            Assert.Equal(3, searchValues.Concatenated.Length); // char.MaxValue は UTF-8 で 3 バイト
             Assert.Equal(1, searchValues.Ranges.Length);
             Assert.Equal(3, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
         }
@@ -414,9 +414,9 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(1, searchValues.Connected.Length);
+            Assert.Equal(1, searchValues.Concatenated.Length);
             Assert.Equal(1, searchValues.Ranges.Length);
-            Assert.Equal((byte)'A', searchValues.Connected[0]);
+            Assert.Equal((byte)'A', searchValues.Concatenated[0]);
         }
 
         /// <summary>
@@ -433,11 +433,11 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(3, searchValues.Connected.Length);
+            Assert.Equal(3, searchValues.Concatenated.Length);
             Assert.Equal(3, searchValues.Ranges.Length);
-            Assert.Equal((byte)'a', searchValues.Connected[0]);
-            Assert.Equal((byte)'b', searchValues.Connected[1]);
-            Assert.Equal((byte)'c', searchValues.Connected[2]);
+            Assert.Equal((byte)'a', searchValues.Concatenated[0]);
+            Assert.Equal((byte)'b', searchValues.Concatenated[1]);
+            Assert.Equal((byte)'c', searchValues.Concatenated[2]);
         }
 
         /// <summary>
@@ -467,8 +467,8 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(1, searchValues.Connected.Length);
-            Assert.Equal(0, searchValues.Connected[0]);
+            Assert.Equal(1, searchValues.Concatenated.Length);
+            Assert.Equal(0, searchValues.Concatenated[0]);
         }
 
         /// <summary>
@@ -485,7 +485,7 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(4, searchValues.Connected.Length); // 0x10FFFF は UTF-8 で 4 バイト
+            Assert.Equal(4, searchValues.Concatenated.Length); // 0x10FFFF は UTF-8 で 4 バイト
             Assert.Equal(1, searchValues.Ranges.Length);
             Assert.Equal(4, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
         }
@@ -506,7 +506,7 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(4, searchValues.Connected.Length); // 絵文字は UTF-8 で 4 バイト
+            Assert.Equal(4, searchValues.Concatenated.Length); // 絵文字は UTF-8 で 4 バイト
             Assert.Equal(1, searchValues.Ranges.Length);
             Assert.Equal(4, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
         }
@@ -530,16 +530,16 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.NotNull(searchValues);
-            Assert.Equal(10, searchValues.Connected.Length); // 1+2+3+4 = 10
+            Assert.Equal(10, searchValues.Concatenated.Length); // 1+2+3+4 = 10
             Assert.Equal(4, searchValues.Ranges.Length);
             Assert.Equal(1, searchValues.Ranges[0].End.Value - searchValues.Ranges[0].Start.Value);
             Assert.Equal(2, searchValues.Ranges[1].End.Value - searchValues.Ranges[1].Start.Value);
             Assert.Equal(3, searchValues.Ranges[2].End.Value - searchValues.Ranges[2].Start.Value);
             Assert.Equal(4, searchValues.Ranges[3].End.Value - searchValues.Ranges[3].Start.Value);
-            Assert.True(searchValues.SearchBytes.Contains(searchValues.Connected[0]));
-            Assert.True(searchValues.SearchBytes.Contains(searchValues.Connected[1]));
-            Assert.True(searchValues.SearchBytes.Contains(searchValues.Connected[3]));
-            Assert.True(searchValues.SearchBytes.Contains(searchValues.Connected[6]));
+            Assert.True(searchValues.SearchBytes.Contains(searchValues.Concatenated[0]));
+            Assert.True(searchValues.SearchBytes.Contains(searchValues.Concatenated[1]));
+            Assert.True(searchValues.SearchBytes.Contains(searchValues.Concatenated[3]));
+            Assert.True(searchValues.SearchBytes.Contains(searchValues.Concatenated[6]));
             Assert.False(searchValues.SearchBytes.Contains(0));
 
         }

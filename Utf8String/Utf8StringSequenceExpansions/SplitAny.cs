@@ -25,9 +25,16 @@ namespace YuuSaku.Text
         /// <param name="separators">A set of separator bytes. / 区切りバイトのセット。</param>
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that yields the substrings. / サブ文字列を生成する列挙子。</returns>
+        /// <exception cref="ArgumentException">Thrown when any separator is empty.<br/>
+        /// 区切り文字が空の場合にスローされます。
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Utf8StringBytesSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, ReadOnlyMemory<byte> separators, StringSplitOptions options = StringSplitOptions.None)
         {
+            if (separators.Length == 0)
+            {
+                throw new ArgumentException("Separators cannot be empty.", nameof(separators));
+            }
             return new Utf8StringBytesSplitAnyEnumerable(source, separators, options);
         }
 
@@ -41,9 +48,16 @@ namespace YuuSaku.Text
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
+        /// <exception cref="ArgumentException">Thrown when any separator is empty.<br/>
+        /// 区切り文字が空の場合にスローされます。
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Utf8StringCharsSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
         {
+            if (separators.Length == 0)
+            {
+                throw new ArgumentException("Separators cannot be empty.", nameof(separators));
+            }
             return new Utf8StringCharsSplitAnyEnumerable(source, separators, options);
         }
 
@@ -55,9 +69,16 @@ namespace YuuSaku.Text
         /// <param name="separators">A span of Runes that delimit the substrings. / サブ文字列を区切る Rune のスパン。</param>
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
+        /// <exception cref="ArgumentException">Thrown when any separator is empty.<br/>
+        /// 区切り文字が空の場合にスローされます。
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Utf8StringRunesSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
         {
+            if (separators.Length == 0)
+            {
+                throw new ArgumentException("Separators cannot be empty.", nameof(separators));
+            }
             return new Utf8StringRunesSplitAnyEnumerable(source, separators, options);
         }
 

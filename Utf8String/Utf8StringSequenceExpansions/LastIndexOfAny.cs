@@ -226,7 +226,7 @@ namespace YuuSaku.Text
         private static long LastIndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues, out int hitIndex)
         {
             var searchBytes = searchValues.SearchBytes;
-            var bytesArray = searchValues.Connected;
+            var bytesArray = searchValues.Concatenated;
             var ranges = searchValues.Ranges;
             var reader = new SequenceReader<byte>(source);
             var lastHitIndex = -1;

@@ -88,13 +88,10 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long IndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<char> anyOf)
         {
-            var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.IndexOfAny(bytesArray, lengthOfBytesArray, out _);
+            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
+            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
+            return Utf8String.IndexOfAny(source, strings, out _);
         }
 
         /// <summary>
@@ -110,13 +107,10 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long IndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<Rune> anyOf)
         {
-            var maxByteCount = checked(anyOf.Length * 4);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.IndexOfAny(bytesArray, lengthOfBytesArray, out _);
+            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
+            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
+            return Utf8String.IndexOfAny(source, strings, out _);
         }
 
         /// <summary>
@@ -132,74 +126,10 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long IndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
-            long maxByteCountLong = 0;
-            for (int i = 0; i < anyOf.Length; i++)
-            {
-                maxByteCountLong += anyOf[i].Length;
-            }
-            var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.IndexOfAny(bytesArray, lengthOfBytesArray, out _);
-        }
-
-        [SkipLocalsInit]
-        internal static long IndexOfAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
-        {
-            if (bytesArrayLength.Length <= 0)
-            {
-                hitIndex = -1;
-                return -1;
-            }
-
-            using var buffer = new BytesAllocator(bytesArrayLength.Length, stackalloc byte[128]);
-            var startBytes = buffer.Span;
-            var startBytesLen = 0;
-            var trimBytesPos = 0;
-            var reader = new SequenceReader<byte>(source);
-
-            foreach (var length in bytesArrayLength)
-            {
-                if (length <= 0)
-                {
-                    hitIndex = startBytesLen;
-                    return 0;
-                }
-
-                startBytes[startBytesLen] = anyBytesArray[trimBytesPos];
-                trimBytesPos += length;
-                startBytesLen++;
-            }
-
-            startBytes = startBytes.Slice(0, startBytesLen);
-
-            while (reader.TryAdvanceToAny(startBytes, advancePastDelimiter: false))
-            {
-                hitIndex = -1;
-                trimBytesPos = 0;
-
-                foreach (var length in bytesArrayLength)
-                {
-                    hitIndex++;
-                    if (reader.Remaining >= length)
-                    {
-                        var charcter = anyBytesArray.Slice(trimBytesPos, length);
-
-                        if (reader.IsNext(charcter))
-                        {
-                            return reader.Consumed;
-                        }
-                    }
-
-                    trimBytesPos += length;
-                }
-                reader.Advance(1);
-            }
-            hitIndex = -1;
-            return -1;
+            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
+            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
+            return Utf8String.IndexOfAny(source, strings, out _);
         }
 
         /// <summary>
@@ -218,35 +148,9 @@ namespace YuuSaku.Text
             return source.IndexOfAny(searchValues, out _);
         }
 
-        internal static long IndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues, out int hitIndex)
+        internal static long IndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues, out int matchIndex)
         {
-            var searchBytes = searchValues.SearchBytes;
-            var bytesArray = searchValues.Connected;
-            var ranges = searchValues.Ranges;
-            var reader = new SequenceReader<byte>(source);
-
-            while (reader.TryAdvanceToAny(searchBytes, advancePastDelimiter: false))
-            {
-                hitIndex = -1;
-
-                foreach (var range in ranges)
-                {
-                    var length = range.End.Value - range.Start.Value;
-                    hitIndex++;
-                    if (reader.Remaining >= length)
-                    {
-                        var charcter = bytesArray[range];
-
-                        if (reader.IsNext(charcter))
-                        {
-                            return reader.Consumed;
-                        }
-                    }
-                }
-                reader.Advance(1);
-            }
-            hitIndex = -1;
-            return -1;
+            return Utf8String.IndexOfAny(source, searchValues, out matchIndex);
         }
 
         /// <summary>
@@ -265,37 +169,9 @@ namespace YuuSaku.Text
             return source.IndexOfAny(searchValues, out _);
         }
 
-        internal static long IndexOfAny(in this Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues, out int hitIndex)
+        internal static long IndexOfAny(in this Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues, out int matchIndex)
         {
-            if (searchValues.Length <= 0)
-            {
-                hitIndex = -1;
-                return -1;
-            }
-
-            var startBytes = searchValues.StartBytes;
-            var reader = new SequenceReader<byte>(source);
-
-            while (reader.TryAdvanceToAny(startBytes, advancePastDelimiter: false))
-            {
-                hitIndex = -1;
-
-                for (int i = 0; i < searchValues.Length; i++)
-                {
-                    var length = searchValues[i].Length;
-                    hitIndex++;
-                    if (reader.Remaining >= length)
-                    {
-                        if (reader.IsNext(searchValues[i]))
-                        {
-                            return reader.Consumed;
-                        }
-                    }
-                }
-                reader.Advance(1);
-            }
-            hitIndex = -1;
-            return -1;
+            return Utf8String.IndexOfAny(source, searchValues, out matchIndex);
         }
 
         /// <summary>

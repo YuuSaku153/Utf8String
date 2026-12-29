@@ -185,8 +185,7 @@ namespace YuuSaku.Text
     {
         private readonly Utf8StringSequence _source;
         private readonly StringSplitOptions _options;
-        private readonly ReadOnlyMemory<byte> _bytesArray;
-        private readonly ReadOnlyMemory<int> _lengthOfBytesArray;
+        private readonly Utf8SearchValues _searchValues;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8StringCharsSplitAnyEnumerable"/> struct and encodes each separator character to UTF-8.<br/>
@@ -204,15 +203,7 @@ namespace YuuSaku.Text
         {
             _source = source;
             _options = options;
-
-            var maxByteCount = Encoding.UTF8.GetMaxByteCount(separators.Length);
-            var bytesArray = new Memory<byte>(new byte[maxByteCount]);
-            var lengthOfBytesArray = new Memory<int>(new int[separators.Length]);
-            var bytesArraySpan = bytesArray.Span;
-            var lengthOfBytesArraySpan = lengthOfBytesArray.Span;
-            Utf8String.ConcatenateCharsToUtf8(separators, ref bytesArraySpan, ref lengthOfBytesArraySpan);
-            _bytesArray = bytesArray.Slice(0, bytesArraySpan.Length);
-            _lengthOfBytesArray = lengthOfBytesArray.Slice(0, lengthOfBytesArraySpan.Length);
+            _searchValues = new Utf8SearchValues(separators);
         }
 
         /// <summary>
@@ -249,11 +240,9 @@ namespace YuuSaku.Text
         {
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
+            private readonly Utf8SearchValues _searchValues;
             private Utf8StringSequence _sliced;
             private bool _last;
-
-            private ReadOnlyMemory<byte> _bytesArray;
-            private ReadOnlyMemory<int> _lengthOfBytesArray;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
@@ -265,12 +254,10 @@ namespace YuuSaku.Text
             {
                 _source = enumerable._source;
                 _options = enumerable._options;
+                _searchValues = enumerable._searchValues;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
                 Current = default;
-
-                _bytesArray = enumerable._bytesArray;
-                _lengthOfBytesArray = enumerable._lengthOfBytesArray;
             }
 
             /// <summary>
@@ -281,13 +268,13 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var lengthOfBytesArraySpan = _lengthOfBytesArray.Span;
-                var index = _sliced.IndexOfAny(_bytesArray.Span, lengthOfBytesArraySpan, out int hitIndex);
+                var index = _sliced.IndexOfAny(_searchValues, out int hitIndex);
 
                 while (index >= 0)
                 {
+                    var range = _searchValues.Ranges[hitIndex];
                     Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + lengthOfBytesArraySpan[hitIndex]);
+                    _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -296,7 +283,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_bytesArray.Span, lengthOfBytesArraySpan, out hitIndex);
+                        index = _sliced.IndexOfAny(_searchValues, out hitIndex);
                         continue;
                     }
 
@@ -358,8 +345,7 @@ namespace YuuSaku.Text
     {
         private readonly Utf8StringSequence _source;
         private readonly StringSplitOptions _options;
-        private readonly ReadOnlyMemory<byte> _bytesArray;
-        private readonly ReadOnlyMemory<int> _lengthOfBytesArray;
+        private readonly Utf8SearchValues _searchValues;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8StringRunesSplitAnyEnumerable"/> struct and encodes each separator rune to UTF-8.<br/>
@@ -375,15 +361,7 @@ namespace YuuSaku.Text
         {
             _source = source;
             _options = options;
-
-            var maxByteCount = separators.Length * 4;
-            var bytesArray = new Memory<byte>(new byte[maxByteCount]);
-            var lengthOfBytesArray = new Memory<int>(new int[separators.Length]);
-            var bytesArraySpan = bytesArray.Span;
-            var lengthOfBytesArraySpan = lengthOfBytesArray.Span;
-            Utf8String.ConcatenateRunesToUtf8(separators, ref bytesArraySpan, ref lengthOfBytesArraySpan);
-            _bytesArray = bytesArray.Slice(0, bytesArraySpan.Length);
-            _lengthOfBytesArray = lengthOfBytesArray.Slice(0, lengthOfBytesArraySpan.Length);
+            _searchValues = new Utf8SearchValues(separators);
         }
 
         /// <summary>
@@ -420,11 +398,9 @@ namespace YuuSaku.Text
         {
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
+            private readonly Utf8SearchValues _searchValues;
             private Utf8StringSequence _sliced;
             private bool _last;
-
-            private ReadOnlyMemory<byte> _bytesArray;
-            private ReadOnlyMemory<int> _lengthOfBytesArray;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
@@ -436,12 +412,10 @@ namespace YuuSaku.Text
             {
                 _source = enumerable._source;
                 _options = enumerable._options;
+                _searchValues = enumerable._searchValues;
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
-
-                _bytesArray = enumerable._bytesArray;
-                _lengthOfBytesArray = enumerable._lengthOfBytesArray;
             }
 
             /// <summary>
@@ -452,13 +426,13 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var lengthOfBytesArraySpan = _lengthOfBytesArray.Span;
-                var index = _sliced.IndexOfAny(_bytesArray.Span, lengthOfBytesArraySpan, out int hitIndex);
+                var index = _sliced.IndexOfAny(_searchValues, out int hitIndex);
 
                 while (index >= 0)
                 {
+                    var range = _searchValues.Ranges[hitIndex];
                     Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + lengthOfBytesArraySpan[hitIndex]);
+                    _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -467,7 +441,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_bytesArray.Span, lengthOfBytesArraySpan, out hitIndex);
+                        index = _sliced.IndexOfAny(_searchValues, out hitIndex);
                         continue;
                     }
 
@@ -529,8 +503,7 @@ namespace YuuSaku.Text
     {
         private readonly Utf8StringSequence _source;
         private readonly StringSplitOptions _options;
-        private readonly ReadOnlyMemory<byte> _bytesArray;
-        private readonly ReadOnlyMemory<int> _lengthOfBytesArray;
+        private readonly Utf8SearchValues _searchValues;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8StringStringsSplitAnyEnumerable"/> struct and copies each separator string into a single byte buffer.<br/>
@@ -546,19 +519,7 @@ namespace YuuSaku.Text
         {
             _source = source;
             _options = options;
-
-            var maxByteCount = 0;
-            for (int i = 0; i < separators.Length; i++)
-            {
-                maxByteCount += separators[i].Length;
-            }
-            var bytesArray = new Memory<byte>(new byte[maxByteCount]);
-            var lengthOfBytesArray = new Memory<int>(new int[separators.Length]);
-            var bytesArraySpan = bytesArray.Span;
-            var lengthOfBytesArraySpan = lengthOfBytesArray.Span;
-            Utf8String.ConcatenateUtf8Strings(separators, ref bytesArraySpan, ref lengthOfBytesArraySpan);
-            _bytesArray = bytesArray.Slice(0, bytesArraySpan.Length);
-            _lengthOfBytesArray = lengthOfBytesArray.Slice(0, lengthOfBytesArraySpan.Length);
+            _searchValues = new Utf8SearchValues(separators);
         }
 
         /// <summary>
@@ -595,11 +556,9 @@ namespace YuuSaku.Text
         {
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
+            private readonly Utf8SearchValues _searchValues;
             private Utf8StringSequence _sliced;
             private bool _last;
-
-            private ReadOnlyMemory<byte> _bytesArray;
-            private ReadOnlyMemory<int> _lengthOfBytesArray;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
@@ -611,12 +570,10 @@ namespace YuuSaku.Text
             {
                 _source = enumerable._source;
                 _options = enumerable._options;
+                _searchValues = enumerable._searchValues;
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
-
-                _bytesArray = enumerable._bytesArray;
-                _lengthOfBytesArray = enumerable._lengthOfBytesArray;
             }
 
             /// <summary>
@@ -627,13 +584,13 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var lengthOfBytesArraySpan = _lengthOfBytesArray.Span;
-                var index = _sliced.IndexOfAny(_bytesArray.Span, lengthOfBytesArraySpan, out int hitIndex);
+                var index = _sliced.IndexOfAny(_searchValues, out int hitIndex);
 
                 while (index >= 0)
                 {
+                    var range = _searchValues.Ranges[hitIndex];
                     Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + lengthOfBytesArraySpan[hitIndex]);
+                    _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -642,7 +599,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_bytesArray.Span, lengthOfBytesArraySpan, out hitIndex);
+                        index = _sliced.IndexOfAny(_searchValues, out hitIndex);
                         continue;
                     }
 
@@ -785,14 +742,13 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var ranges = _separators.Ranges;
                 var index = _sliced.IndexOfAny(_separators, out int hitIndex);
 
                 while (index >= 0)
                 {
+                    var range = _separators.Ranges[hitIndex];
                     Current = _sliced.Slice(0, index);
-                    var separator = ranges[hitIndex];
-                    _sliced = _sliced.Slice(index + (separator.End.Value - separator.Start.Value));
+                    _sliced = _sliced.Slice(index + (range.End.Value - range.Start.Value));
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {

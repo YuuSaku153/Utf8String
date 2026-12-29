@@ -193,7 +193,7 @@ namespace YuuSaku.Text
         internal static int LastIndexOfAny(this Utf8StringSpan source, Utf8SearchValues searchValues, out int hitIndex)
         {
             var searchBytes = searchValues.SearchBytes;
-            var bytesArray = searchValues.Connected;
+            var bytesArray = searchValues.Concatenated;
             var ranges = searchValues.Ranges;
             var index = 0;
             var sliced = source._source;

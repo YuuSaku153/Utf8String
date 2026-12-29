@@ -125,9 +125,9 @@ namespace YuuSaku.Text
             return Utf8String.IndexOfAny(source, searchValues, out _);
         }
 
-        internal static int IndexOfAny(in this Utf8StringSpan source, Utf8SearchValues searchValues, out int hitIndex)
+        internal static int IndexOfAny(in this Utf8StringSpan source, Utf8SearchValues searchValues, out int matchIndex)
         {
-            return Utf8String.IndexOfAny(source, searchValues, out hitIndex);
+            return Utf8String.IndexOfAny(source, searchValues, out matchIndex);
         }
 
         /// <summary>
@@ -146,9 +146,9 @@ namespace YuuSaku.Text
             return Utf8String.IndexOfAny(source, searchValues, out _);
         }
 
-        internal static int IndexOfAny(this Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int hitIndex)
+        internal static int IndexOfAny(this Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int matchIndex)
         {
-            return Utf8String.IndexOfAny(source, searchValues, out hitIndex);
+            return Utf8String.IndexOfAny(source, searchValues, out matchIndex);
         }
 
         /// <summary>

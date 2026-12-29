@@ -22,7 +22,7 @@ namespace YuuSaku.Text
     {
         private readonly ReadOnlyMemory<byte> _buffer;
         private readonly int _rengesLength;
-        private readonly ReadOnlyMemory<byte> _connected;
+        private readonly ReadOnlyMemory<byte> _concatenated;
         private readonly ReadOnlyMemory<byte> _startBytes;
         private readonly SearchValues<byte> _searchValues;
 
@@ -30,7 +30,7 @@ namespace YuuSaku.Text
         private readonly Range _highNibbleTable;
         private readonly Range _lowNibbleTable;
 
-        internal ReadOnlySpan<byte> Connected => _connected.Span;
+        internal ReadOnlySpan<byte> Concatenated => _concatenated.Span;
         internal ReadOnlySpan<Range> Ranges => MemoryMarshal.Cast<byte, Range>(_buffer.Span).Slice(0, _startBytes.Length);
         internal ReadOnlySpan<byte> StartBytes => _startBytes.Span;
         internal SearchValues<byte> SearchBytes => _searchValues;
@@ -97,7 +97,7 @@ namespace YuuSaku.Text
 
             _buffer = buffer;
             _rengesLength = ranges.Length;
-            _connected = connected;
+            _concatenated = connected;
             _startBytes = startBytes;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
@@ -157,7 +157,7 @@ namespace YuuSaku.Text
 
             _buffer = buffer;
             _rengesLength = ranges.Length;
-            _connected = connected;
+            _concatenated = connected;
             _startBytes = startBytes;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
@@ -219,7 +219,7 @@ namespace YuuSaku.Text
 
             _buffer = buffer;
             _rengesLength = ranges.Length;
-            _connected = connected;
+            _concatenated = connected;
             _startBytes = startBytes;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
@@ -281,7 +281,7 @@ namespace YuuSaku.Text
 
             _buffer = buffer;
             _rengesLength = ranges.Length;
-            _connected = connected;
+            _concatenated = connected;
             _startBytes = startBytes;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 

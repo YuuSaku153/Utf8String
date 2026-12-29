@@ -261,7 +261,7 @@ namespace YuuSaku.Text
             }
 
             var searchBytes = trimValues.SearchBytes;
-            var bytesArray = trimValues.Connected;
+            var bytesArray = trimValues.Concatenated;
             var ranges = trimValues.Ranges;
             var span = source._source.Span;
             var consumed = 0;
