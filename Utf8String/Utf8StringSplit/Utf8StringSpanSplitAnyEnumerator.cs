@@ -57,7 +57,7 @@ namespace YuuSaku.Text
         /// 空のエントリを除外する <see cref="StringSplitOptions.RemoveEmptyEntries"/> と、各サブ文字列から空白を削除する <see cref="StringSplitOptions.TrimEntries"/> の両方をサポートします。
         /// </remarks>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public ref struct Enumerator
+        public ref struct Enumerator : IDisposable
         {
             private readonly Utf8StringSpan _source;
             private readonly StringSplitOptions _options;
@@ -145,6 +145,14 @@ namespace YuuSaku.Text
                 _sliced = _source;
                 _last = _sliced.Length > 0;
             }
+
+            /// <summary>
+            /// Dispose
+            /// </summary>
+            public void Dispose()
+            {
+
+            }
         }
     }
 
@@ -191,12 +199,13 @@ namespace YuuSaku.Text
         /// 一致した区切り文字列全体が消費されるため、残りのソースは区切り文字列の直後から始まります。
         /// </remarks>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public ref struct Enumerator
+        public ref struct Enumerator : IDisposable
         {
             private readonly Utf8StringSpan _source;
             private readonly StringSplitOptions _options;
-            private readonly Utf8StringMultiSpan _separators;
-
+            private readonly ConcatenateUtf8Strings _separators;
+            private readonly Utf8String.IndexOfAnyHelper _helper;
+            private byte[] _buffer;
             private Utf8StringSpan _sliced;
             private bool _last;
 
@@ -210,7 +219,13 @@ namespace YuuSaku.Text
             {
                 _source = enumerable._source;
                 _options = enumerable._options;
-                _separators = enumerable._separators;
+
+                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(in enumerable._separators);
+                var bufferLength2 = Utf8String.IndexOfAnyHelper.GetBufferLength(enumerable._separators.StartBytes);
+                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength1 + bufferLength2);
+                _separators = ConcatenateUtf8Strings.Create(in enumerable._separators, _buffer.AsSpan(0, bufferLength1));
+                _helper = new Utf8String.IndexOfAnyHelper(_separators, _buffer.AsSpan(bufferLength1));
+
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
@@ -224,12 +239,13 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.IndexOfAny(in _separators, out int hitIndex);
+                var index = _helper.IndexOfAny(_sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
+                    var range = _separators.Ranges[matchIndex];
                     Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + _separators[hitIndex].Length);
+                    _sliced = _sliced.Slice(index + _separators.Concatenated[range].Length);
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -238,7 +254,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_separators, out hitIndex);
+                        index = _helper.IndexOfAny(_sliced, out matchIndex);
                         continue;
                     }
 
@@ -279,6 +295,18 @@ namespace YuuSaku.Text
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
+            }
+
+            /// <summary>
+            /// Dispose
+            /// </summary>
+            public void Dispose()
+            {
+                if (_buffer != null)
+                {
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = null!;
+                }
             }
         }
     }
@@ -325,11 +353,13 @@ namespace YuuSaku.Text
         /// 一致した区切り値全体が消費されるため、残りのソースは区切り値の直後から始まります。
         /// </remarks>
         [EditorBrowsable(EditorBrowsableState.Never)]
-        public ref struct Enumerator
+        public ref struct Enumerator : IDisposable
         {
             private readonly Utf8StringSpan _source;
             private readonly StringSplitOptions _options;
             private readonly Utf8SearchValues _separators;
+            private readonly Utf8String.IndexOfAnyHelper _helper;
+            private byte[] _buffer;
             private Utf8StringSpan _sliced;
             private bool _last;
 
@@ -344,6 +374,11 @@ namespace YuuSaku.Text
                 _source = enumerable._source;
                 _options = enumerable._options;
                 _separators = enumerable._separators;
+
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_separators.StartBytes);
+                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
+                _helper = new Utf8String.IndexOfAnyHelper(_separators, _buffer.AsSpan(0, bufferLength));
+
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
@@ -357,14 +392,13 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var ranges = _separators.Ranges;
-                var index = _sliced.IndexOfAny(_separators, out int hitIndex);
+                var index = _helper.IndexOfAny(_sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
+                    var range = _separators.Ranges[matchIndex];
                     Current = _sliced.Slice(0, index);
-                    var separator = ranges[hitIndex];
-                    _sliced = _sliced.Slice(index + (separator.End.Value - separator.Start.Value));
+                    _sliced = _sliced.Slice(index + (range.End.Value - range.Start.Value));
 
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
@@ -373,7 +407,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_separators, out hitIndex);
+                        index = _helper.IndexOfAny(_sliced, out matchIndex);
                         continue;
                     }
 
@@ -414,6 +448,18 @@ namespace YuuSaku.Text
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
+            }
+
+            /// <summary>
+            /// Dispose
+            /// </summary>
+            public void Dispose()
+            {
+                if (_buffer != null)
+                {
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = null!;
+                }
             }
         }
     }

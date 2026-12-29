@@ -43,7 +43,7 @@ namespace YuuSaku.Text
             private readonly ref Vector128<byte> _highNibbleTable;
             private readonly ref Vector128<byte> _lowNibbleTable;
 
-            private readonly ReadOnlySpan<byte> _connected;
+            private readonly ReadOnlySpan<byte> _concatenated;
             private readonly ReadOnlySpan<Range> _ranges;
             private readonly ReadOnlySpan<byte> _startBytes;
 
@@ -68,7 +68,7 @@ namespace YuuSaku.Text
                 _highNibbleTable = ref Unsafe.NullRef<Vector128<byte>>();
                 _lowNibbleTable = ref Unsafe.NullRef<Vector128<byte>>();
 
-                _connected = searchValues.Concatenated;
+                _concatenated = searchValues.Concatenated;
                 _ranges = searchValues.Ranges;
                 _startBytes = searchValues.StartBytes;
 
@@ -123,7 +123,7 @@ namespace YuuSaku.Text
                 _highNibbleTable = ref Unsafe.AsRef(in searchValues.HighNibbleTable[0]);
                 _lowNibbleTable = ref Unsafe.AsRef(in searchValues.LowNibbleTable[0]);
 
-                _connected = searchValues.Concatenated;
+                _concatenated = searchValues.Concatenated;
                 _ranges = searchValues.Ranges;
                 _startBytes = searchValues.StartBytes;
 
@@ -175,7 +175,7 @@ namespace YuuSaku.Text
                 while (remainingTarget.Remaining > 0)
                 {
                     var unreadSpan = remainingTarget.UnreadSpan;
-                    var processLength = (int)Math.Min(unreadSpan.Length, int.MaxValue);
+                    var processLength = Math.Min(unreadSpan.Length, int.MaxValue);
                     var inputVector = Vector512<byte>.Zero;
 
                     if (processLength >= sizeof(Vector512<byte>))
@@ -195,7 +195,7 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        remainingTarget.TryCopyTo(buffer.Slice(0, processLength));
+                        unreadSpan.CopyTo(buffer);
                         inputVector = Vector512.Create(Vector128.LoadUnsafe(in buffer[0]));
                     }
 
@@ -220,30 +220,21 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        for (int chunkIndex = 0; chunkIndex < _searchValueChunkCount; chunkIndex++)
+                        var matchedFlags = Vector512<byte>.Zero;
+                        var flag = Vector512<byte>.One;
+                        for (int i = 0; i < _startBytes.Length; i++)
                         {
-                            var remainingCount = Math.Min(8, _startBytes.Length - chunkIndex * 8);
-                            var values = _startBytes.Slice(chunkIndex * 8, remainingCount);
-                            ref var matchedFlags = ref Unsafe.Add(ref _matchedFlags, chunkIndex);
-
-                            matchedFlags = Vector512<byte>.Zero;
-
-                            var flag = Vector512<byte>.One;
-                            for (int i = 0; i < remainingCount; i++)
+                            var length = _ranges[i].End.Value - _ranges[i].Start.Value;
+                            if (remainingTarget.Remaining >= length)
                             {
-                                int valueIndex = i + chunkIndex * 8;
-                                var length = _ranges[valueIndex].End.Value - _ranges[valueIndex].Start.Value;
-                                if (remainingTarget.Remaining >= length)
-                                {
-                                    var matchBytes = Vector512.Equals(inputVector, Vector512.Create(values[i]));
-                                    var matchPosition = Vector512.BitwiseAnd(matchBytes, flag);
-                                    matchedFlags = Vector512.BitwiseOr(matchedFlags, matchPosition);
-                                }
-                                flag <<= 1;
+                                var matchBytes = Vector512.Equals(inputVector, Vector512.Create(_startBytes[i]));
+                                var matchPosition = Vector512.BitwiseAnd(matchBytes, flag);
+                                matchedFlags = Vector512.BitwiseOr(matchedFlags, matchPosition);
                             }
-
-                            matchedPositions |= Vector512.GreaterThan(matchedFlags, Vector512<byte>.Zero).ExtractMostSignificantBits();
+                            flag <<= 1;
                         }
+                        _matchedFlags = matchedFlags;
+                        matchedPositions |= Vector512.GreaterThan(matchedFlags, Vector512<byte>.Zero).ExtractMostSignificantBits();
                     }
 
                     matchedPositions &= (processLength >= 64 ? 0UL : (1UL << processLength)) - 1;
@@ -264,7 +255,7 @@ namespace YuuSaku.Text
                                 // 検索値配列 (values) の何番目 (0〜7) かを取得
                                 int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + chunkIndex * 8;
 
-                                var searchValue = _connected[_ranges[valueIndex]];
+                                var searchValue = _concatenated[_ranges[valueIndex]];
 
                                 if (searchValue.Length == 1)
                                 {
@@ -361,30 +352,21 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        for (int chunkIndex = 0; chunkIndex < _searchValueChunkCount; chunkIndex++)
+                        var matchedFlags = Vector512<byte>.Zero;
+                        var flag = Vector512<byte>.One;
+                        for (int i = 0; i < _startBytes.Length; i++)
                         {
-                            var remainingCount = Math.Min(8, _startBytes.Length - chunkIndex * 8);
-                            var values = _startBytes.Slice(chunkIndex * 8, remainingCount);
-                            ref var matchedFlags = ref Unsafe.Add(ref _matchedFlags, chunkIndex);
-
-                            matchedFlags = Vector512<byte>.Zero;
-
-                            var flag = Vector512<byte>.One;
-                            for (int i = 0; i < remainingCount; i++)
+                            var length = _ranges[i].End.Value - _ranges[i].Start.Value;
+                            if (remainingTarget.Length >= length)
                             {
-                                int valueIndex = i + chunkIndex * 8;
-                                var length = _ranges[valueIndex].End.Value - _ranges[valueIndex].Start.Value;
-                                if (remainingTarget.Length >= length)
-                                {
-                                    var matchBytes = Vector512.Equals(inputVector, Vector512.Create(values[i]));
-                                    var matchPosition = Vector512.BitwiseAnd(matchBytes, flag);
-                                    matchedFlags = Vector512.BitwiseOr(matchedFlags, matchPosition);
-                                }
-                                flag <<= 1;
+                                var matchBytes = Vector512.Equals(inputVector, Vector512.Create(_startBytes[i]));
+                                var matchPosition = Vector512.BitwiseAnd(matchBytes, flag);
+                                matchedFlags = Vector512.BitwiseOr(matchedFlags, matchPosition);
                             }
-
-                            matchedPositions |= Vector512.GreaterThan(matchedFlags, Vector512<byte>.Zero).ExtractMostSignificantBits();
+                            flag <<= 1;
                         }
+                        _matchedFlags = matchedFlags;
+                        matchedPositions |= Vector512.GreaterThan(matchedFlags, Vector512<byte>.Zero).ExtractMostSignificantBits();
                     }
 
                     matchedPositions &= (processLength >= 64 ? 0UL : (1UL << processLength)) - 1;
@@ -405,7 +387,7 @@ namespace YuuSaku.Text
                                 // 検索値配列 (values) の何番目 (0〜7) かを取得
                                 int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + chunkIndex * 8;
 
-                                var searchValue = _connected[_ranges[valueIndex]];
+                                var searchValue = _concatenated[_ranges[valueIndex]];
 
                                 if (searchValue.Length == 1)
                                 {
@@ -460,7 +442,7 @@ namespace YuuSaku.Text
                 while (remainingTarget.Remaining > 0)
                 {
                     var unreadSpan = remainingTarget.UnreadSpan;
-                    var processLength = (int)Math.Min(unreadSpan.Length, int.MaxValue);
+                    var processLength = Math.Min(unreadSpan.Length, int.MaxValue);
                     var inputVector = Vector256<byte>.Zero;
 
                     if (processLength >= sizeof(Vector256<byte>))
@@ -475,7 +457,7 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        remainingTarget.TryCopyTo(buffer.Slice(0, processLength));
+                        unreadSpan.CopyTo(buffer);
                         inputVector = Vector256.Create(Vector128.LoadUnsafe(in buffer[0]));
                     }
 
@@ -500,29 +482,22 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        for (int chunkIndex = 0; chunkIndex < _searchValueChunkCount; chunkIndex++)
+                        var matchedFlags = Vector256<byte>.Zero;
+                        var flag = Vector256<byte>.One;
+                        for (int i = 0; i < _startBytes.Length; i++)
                         {
-                            var remainingCount = Math.Min(8, _startBytes.Length - chunkIndex * 8);
-                            var values = _startBytes.Slice(chunkIndex * 8, remainingCount);
-                            var matchedFlags = Vector256<byte>.Zero;
-
-                            var flag = Vector256<byte>.One;
-                            for (int i = 0; i < remainingCount; i++)
+                            var length = _ranges[i].End.Value - _ranges[i].Start.Value;
+                            if (remainingTarget.Remaining >= length)
                             {
-                                int valueIndex = i + chunkIndex * 8;
-                                var length = _ranges[valueIndex].End.Value - _ranges[valueIndex].Start.Value;
-                                if (remainingTarget.Remaining >= length)
-                                {
-                                    var matchBytes = Vector256.Equals(inputVector, Vector256.Create(values[i]));
-                                    var matchPosition = Vector256.BitwiseAnd(matchBytes, flag);
-                                    matchedFlags = Vector256.BitwiseOr(matchedFlags, matchPosition);
-                                }
-                                flag <<= 1;
+                                var matchBytes = Vector256.Equals(inputVector, Vector256.Create(_startBytes[i]));
+                                var matchPosition = Vector256.BitwiseAnd(matchBytes, flag);
+                                matchedFlags = Vector256.BitwiseOr(matchedFlags, matchPosition);
                             }
-
-                            matchedPositions |= Vector256.GreaterThan(matchedFlags, Vector256<byte>.Zero).ExtractMostSignificantBits();
-                            Unsafe.As<Vector512<byte>, Vector256<byte>>(ref Unsafe.Add(ref _matchedFlags, chunkIndex)) = matchedFlags;
+                            flag <<= 1;
                         }
+
+                        matchedPositions |= Vector256.GreaterThan(matchedFlags, Vector256<byte>.Zero).ExtractMostSignificantBits();
+                        Unsafe.As<Vector512<byte>, Vector256<byte>>(ref _matchedFlags) = matchedFlags;
                     }
 
                     matchedPositions &= (processLength >= 64 ? 0UL : (1UL << processLength)) - 1;
@@ -543,7 +518,7 @@ namespace YuuSaku.Text
                                 // 検索値配列 (values) の何番目 (0〜7) かを取得
                                 int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + chunkIndex * 8;
 
-                                var searchValue = _connected[_ranges[valueIndex]];
+                                var searchValue = _concatenated[_ranges[valueIndex]];
 
                                 if (searchValue.Length == 1)
                                 {
@@ -635,29 +610,22 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        for (int chunkIndex = 0; chunkIndex < _searchValueChunkCount; chunkIndex++)
+                        var matchedFlags = Vector256<byte>.Zero;
+                        var flag = Vector256<byte>.One;
+                        for (int i = 0; i < _startBytes.Length; i++)
                         {
-                            var remainingCount = Math.Min(8, _startBytes.Length - chunkIndex * 8);
-                            var values = _startBytes.Slice(chunkIndex * 8, remainingCount);
-                            var matchedFlags = Vector256<byte>.Zero;
-
-                            var flag = Vector256<byte>.One;
-                            for (int i = 0; i < remainingCount; i++)
+                            var length = _ranges[i].End.Value - _ranges[i].Start.Value;
+                            if (remainingTarget.Length >= length)
                             {
-                                int valueIndex = i + chunkIndex * 8;
-                                var length = _ranges[valueIndex].End.Value - _ranges[valueIndex].Start.Value;
-                                if (remainingTarget.Length >= length)
-                                {
-                                    var matchBytes = Vector256.Equals(inputVector, Vector256.Create(values[i]));
-                                    var matchPosition = Vector256.BitwiseAnd(matchBytes, flag);
-                                    matchedFlags = Vector256.BitwiseOr(matchedFlags, matchPosition);
-                                }
-                                flag <<= 1;
+                                var matchBytes = Vector256.Equals(inputVector, Vector256.Create(_startBytes[i]));
+                                var matchPosition = Vector256.BitwiseAnd(matchBytes, flag);
+                                matchedFlags = Vector256.BitwiseOr(matchedFlags, matchPosition);
                             }
-
-                            matchedPositions |= Vector256.GreaterThan(matchedFlags, Vector256<byte>.Zero).ExtractMostSignificantBits();
-                            Unsafe.As<Vector512<byte>, Vector256<byte>>(ref Unsafe.Add(ref _matchedFlags, chunkIndex)) = matchedFlags;
+                            flag <<= 1;
                         }
+
+                        matchedPositions |= Vector256.GreaterThan(matchedFlags, Vector256<byte>.Zero).ExtractMostSignificantBits();
+                        Unsafe.As<Vector512<byte>, Vector256<byte>>(ref _matchedFlags) = matchedFlags;
                     }
 
                     matchedPositions &= (processLength >= 64 ? 0UL : (1UL << processLength)) - 1;
@@ -678,7 +646,7 @@ namespace YuuSaku.Text
                                 // 検索値配列 (values) の何番目 (0〜7) かを取得
                                 int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + chunkIndex * 8;
 
-                                var searchValue = _connected[_ranges[valueIndex]];
+                                var searchValue = _concatenated[_ranges[valueIndex]];
 
                                 if (searchValue.Length == 1)
                                 {
@@ -733,7 +701,7 @@ namespace YuuSaku.Text
                 while (remainingTarget.Remaining > 0)
                 {
                     var unreadSpan = remainingTarget.UnreadSpan;
-                    var processLength = (int)Math.Min(unreadSpan.Length, int.MaxValue);
+                    var processLength = Math.Min(unreadSpan.Length, int.MaxValue);
                     var inputVector = Vector128<byte>.Zero;
 
                     if (processLength >= sizeof(Vector128<byte>))
@@ -743,7 +711,7 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        remainingTarget.TryCopyTo(buffer.Slice(0, processLength));
+                        unreadSpan.CopyTo(buffer);
                         inputVector = Vector128.LoadUnsafe(in buffer[0]);
                     }
 
@@ -768,29 +736,22 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        for (int chunkIndex = 0; chunkIndex < _searchValueChunkCount; chunkIndex++)
+                        var matchedFlags = Vector128<byte>.Zero;
+                        var flag = Vector128<byte>.One;
+                        for (int i = 0; i < _startBytes.Length; i++)
                         {
-                            var remainingCount = Math.Min(8, _startBytes.Length - chunkIndex * 8);
-                            var values = _startBytes.Slice(chunkIndex * 8, remainingCount);
-                            var matchedFlags = Vector128<byte>.Zero;
-
-                            var flag = Vector128<byte>.One;
-                            for (int i = 0; i < remainingCount; i++)
+                            var length = _ranges[i].End.Value - _ranges[i].Start.Value;
+                            if (remainingTarget.Remaining >= length)
                             {
-                                int valueIndex = i + chunkIndex * 8;
-                                var length = _ranges[valueIndex].End.Value - _ranges[valueIndex].Start.Value;
-                                if (remainingTarget.Remaining >= length)
-                                {
-                                    var matchBytes = Vector128.Equals(inputVector, Vector128.Create(values[i]));
-                                    var matchPosition = Vector128.BitwiseAnd(matchBytes, flag);
-                                    matchedFlags = Vector128.BitwiseOr(matchedFlags, matchPosition);
-                                }
-                                flag <<= 1;
+                                var matchBytes = Vector128.Equals(inputVector, Vector128.Create(_startBytes[i]));
+                                var matchPosition = Vector128.BitwiseAnd(matchBytes, flag);
+                                matchedFlags = Vector128.BitwiseOr(matchedFlags, matchPosition);
                             }
-
-                            matchedPositions |= Vector128.GreaterThan(matchedFlags, Vector128<byte>.Zero).ExtractMostSignificantBits();
-                            Unsafe.As<Vector512<byte>, Vector128<byte>>(ref Unsafe.Add(ref _matchedFlags, chunkIndex)) = matchedFlags;
+                            flag <<= 1;
                         }
+
+                        matchedPositions |= Vector128.GreaterThan(matchedFlags, Vector128<byte>.Zero).ExtractMostSignificantBits();
+                        Unsafe.As<Vector512<byte>, Vector128<byte>>(ref _matchedFlags) = matchedFlags;
                     }
 
                     matchedPositions &= (processLength >= 64 ? 0UL : (1UL << processLength)) - 1;
@@ -811,7 +772,7 @@ namespace YuuSaku.Text
                                 // 検索値配列 (values) の何番目 (0〜7) かを取得
                                 int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + chunkIndex * 8;
 
-                                var searchValue = _connected[_ranges[valueIndex]];
+                                var searchValue = _concatenated[_ranges[valueIndex]];
 
                                 if (searchValue.Length == 1)
                                 {
@@ -898,29 +859,22 @@ namespace YuuSaku.Text
                     }
                     else
                     {
-                        for (int chunkIndex = 0; chunkIndex < _searchValueChunkCount; chunkIndex++)
+                        var matchedFlags = Vector128<byte>.Zero;
+                        var flag = Vector128<byte>.One;
+                        for (int i = 0; i < _startBytes.Length; i++)
                         {
-                            var remainingCount = Math.Min(8, _startBytes.Length - chunkIndex * 8);
-                            var values = _startBytes.Slice(chunkIndex * 8, remainingCount);
-                            var matchedFlags = Vector128<byte>.Zero;
-
-                            var flag = Vector128<byte>.One;
-                            for (int i = 0; i < remainingCount; i++)
+                            var length = _ranges[i].End.Value - _ranges[i].Start.Value;
+                            if (remainingTarget.Length >= length)
                             {
-                                int valueIndex = i + chunkIndex * 8;
-                                var length = _ranges[valueIndex].End.Value - _ranges[valueIndex].Start.Value;
-                                if (remainingTarget.Length >= length)
-                                {
-                                    var matchBytes = Vector128.Equals(inputVector, Vector128.Create(values[i]));
-                                    var matchPosition = Vector128.BitwiseAnd(matchBytes, flag);
-                                    matchedFlags = Vector128.BitwiseOr(matchedFlags, matchPosition);
-                                }
-                                flag <<= 1;
+                                var matchBytes = Vector128.Equals(inputVector, Vector128.Create(_startBytes[i]));
+                                var matchPosition = Vector128.BitwiseAnd(matchBytes, flag);
+                                matchedFlags = Vector128.BitwiseOr(matchedFlags, matchPosition);
                             }
-
-                            matchedPositions |= Vector128.GreaterThan(matchedFlags, Vector128<byte>.Zero).ExtractMostSignificantBits();
-                            Unsafe.As<Vector512<byte>, Vector128<byte>>(ref Unsafe.Add(ref _matchedFlags, chunkIndex)) = matchedFlags;
+                            flag <<= 1;
                         }
+
+                        matchedPositions |= Vector128.GreaterThan(matchedFlags, Vector128<byte>.Zero).ExtractMostSignificantBits();
+                        Unsafe.As<Vector512<byte>, Vector128<byte>>(ref _matchedFlags) = matchedFlags;
                     }
 
                     matchedPositions &= (processLength >= 64 ? 0UL : (1UL << processLength)) - 1;
@@ -941,7 +895,7 @@ namespace YuuSaku.Text
                                 // 検索値配列 (values) の何番目 (0〜7) かを取得
                                 int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + chunkIndex * 8;
 
-                                var searchValue = _connected[_ranges[valueIndex]];
+                                var searchValue = _concatenated[_ranges[valueIndex]];
 
                                 if (searchValue.Length == 1)
                                 {
@@ -1070,7 +1024,7 @@ namespace YuuSaku.Text
                                 // 検索値配列 (values) の何番目 (0〜7) かを取得
                                 int valueIndex = BitOperations.TrailingZeroCount(valueFlags) + chunkIndex * 8;
 
-                                var searchValue = _connected[_ranges[valueIndex]];
+                                var searchValue = _concatenated[_ranges[valueIndex]];
 
                                 if (searchValue.Length == 1)
                                 {
@@ -1416,11 +1370,10 @@ namespace YuuSaku.Text
             if (source.Length >= 64)
             {
                 var bufferLength1 = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
-                using var buffer1 = new BytesAllocator(bufferLength1, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-                var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer1.Span);
                 var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
-                using var buffer2 = new BytesAllocator(bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-                var helper = new IndexOfAnyHelper(concatenate, buffer2.Span);
+                using var buffer = new BytesAllocator(bufferLength1 + bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+                var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span.Slice(0, bufferLength1));
+                var helper = new IndexOfAnyHelper(concatenate, buffer.Span.Slice(bufferLength1));
                 return helper.IndexOfAny(source, out matchIndex);
             }
             else

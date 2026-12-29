@@ -84,6 +84,7 @@ namespace YuuSaku.Text
             private ReadOnlyMemory<byte> _separators;
             private Utf8StringSequence _sliced;
             private bool _last;
+            object IEnumerator.Current => Current;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
@@ -166,8 +167,6 @@ namespace YuuSaku.Text
                 _last = _sliced.Length > 0;
             }
 
-            object System.Collections.IEnumerator.Current => Current;
-
             void IDisposable.Dispose() { }
         }
     }
@@ -241,8 +240,10 @@ namespace YuuSaku.Text
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
             private readonly Utf8SearchValues _searchValues;
+            private byte[] _buffer;
             private Utf8StringSequence _sliced;
             private bool _last;
+            object IEnumerator.Current => Current;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
@@ -255,6 +256,10 @@ namespace YuuSaku.Text
                 _source = enumerable._source;
                 _options = enumerable._options;
                 _searchValues = enumerable._searchValues;
+
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
+                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
+
                 _sliced = _source;
                 _last = _sliced.Length > 0;
                 Current = default;
@@ -268,11 +273,12 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.IndexOfAny(_searchValues, out int hitIndex);
+                var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
+                var index = helper.IndexOfAny(_sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _searchValues.Ranges[hitIndex];
+                    var range = _searchValues.Ranges[matchIndex];
                     Current = _sliced.Slice(0, index);
                     _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
 
@@ -283,7 +289,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_searchValues, out hitIndex);
+                        index = helper.IndexOfAny(_sliced, out matchIndex);
                         continue;
                     }
 
@@ -326,9 +332,17 @@ namespace YuuSaku.Text
                 _last = _sliced.Length > 0;
             }
 
-            object System.Collections.IEnumerator.Current => Current;
-
-            void IDisposable.Dispose() { }
+            /// <summary>
+            /// Dispose
+            /// </summary>
+            public void Dispose()
+            {
+                if (_buffer != null)
+                {
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = null!;
+                }
+            }
         }
     }
 
@@ -399,8 +413,10 @@ namespace YuuSaku.Text
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
             private readonly Utf8SearchValues _searchValues;
+            private byte[] _buffer;
             private Utf8StringSequence _sliced;
             private bool _last;
+            object IEnumerator.Current => Current;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
@@ -413,6 +429,10 @@ namespace YuuSaku.Text
                 _source = enumerable._source;
                 _options = enumerable._options;
                 _searchValues = enumerable._searchValues;
+
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
+                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
+
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
@@ -426,11 +446,12 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.IndexOfAny(_searchValues, out int hitIndex);
+                var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
+                var index = helper.IndexOfAny(_sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _searchValues.Ranges[hitIndex];
+                    var range = _searchValues.Ranges[matchIndex];
                     Current = _sliced.Slice(0, index);
                     _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
 
@@ -441,7 +462,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_searchValues, out hitIndex);
+                        index = helper.IndexOfAny(_sliced, out matchIndex);
                         continue;
                     }
 
@@ -484,9 +505,17 @@ namespace YuuSaku.Text
                 _last = _sliced.Length > 0;
             }
 
-            object System.Collections.IEnumerator.Current => Current;
-
-            void IDisposable.Dispose() { }
+            /// <summary>
+            /// Dispose
+            /// </summary>
+            public void Dispose()
+            {
+                if (_buffer != null)
+                {
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = null!;
+                }
+            }
         }
     }
 
@@ -557,8 +586,10 @@ namespace YuuSaku.Text
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
             private readonly Utf8SearchValues _searchValues;
+            private byte[] _buffer;
             private Utf8StringSequence _sliced;
             private bool _last;
+            object IEnumerator.Current => Current;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
@@ -571,6 +602,10 @@ namespace YuuSaku.Text
                 _source = enumerable._source;
                 _options = enumerable._options;
                 _searchValues = enumerable._searchValues;
+
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
+                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
+
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
@@ -584,11 +619,12 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.IndexOfAny(_searchValues, out int hitIndex);
+                var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
+                var index = helper.IndexOfAny(_sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _searchValues.Ranges[hitIndex];
+                    var range = _searchValues.Ranges[matchIndex];
                     Current = _sliced.Slice(0, index);
                     _sliced = _sliced.Slice(index + range.End.Value - range.Start.Value);
 
@@ -599,7 +635,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_searchValues, out hitIndex);
+                        index = helper.IndexOfAny(_sliced, out matchIndex);
                         continue;
                     }
 
@@ -642,9 +678,17 @@ namespace YuuSaku.Text
                 _last = _sliced.Length > 0;
             }
 
-            object System.Collections.IEnumerator.Current => Current;
-
-            void IDisposable.Dispose() { }
+            /// <summary>
+            /// Dispose
+            /// </summary>
+            public void Dispose()
+            {
+                if (_buffer != null)
+                {
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = null!;
+                }
+            }
         }
     }
 
@@ -714,9 +758,11 @@ namespace YuuSaku.Text
         {
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
-            private readonly Utf8SearchValues _separators;
+            private readonly Utf8SearchValues _searchValues;
+            private byte[] _buffer;
             private Utf8StringSequence _sliced;
             private bool _last;
+            object IEnumerator.Current => Current;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
@@ -728,7 +774,11 @@ namespace YuuSaku.Text
             {
                 _source = enumerable._source;
                 _options = enumerable._options;
-                _separators = enumerable._separators;
+                _searchValues = enumerable._separators;
+
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
+                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
+
                 Current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
@@ -742,11 +792,12 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.IndexOfAny(_separators, out int hitIndex);
+                var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
+                var index = helper.IndexOfAny(_sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _separators.Ranges[hitIndex];
+                    var range = _searchValues.Ranges[matchIndex];
                     Current = _sliced.Slice(0, index);
                     _sliced = _sliced.Slice(index + (range.End.Value - range.Start.Value));
 
@@ -757,7 +808,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOfAny(_separators, out hitIndex);
+                        index = helper.IndexOfAny(_sliced, out matchIndex);
                         continue;
                     }
 
@@ -800,9 +851,17 @@ namespace YuuSaku.Text
                 _last = _sliced.Length > 0;
             }
 
-            object System.Collections.IEnumerator.Current => Current;
-
-            void IDisposable.Dispose() { }
+            /// <summary>
+            /// Dispose
+            /// </summary>
+            public void Dispose()
+            {
+                if (_buffer != null)
+                {
+                    ArrayPool<byte>.Shared.Return(_buffer);
+                    _buffer = null!;
+                }
+            }
         }
     }
 }
