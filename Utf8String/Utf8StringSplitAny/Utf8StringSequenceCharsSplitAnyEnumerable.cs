@@ -102,7 +102,7 @@ namespace YuuSaku.Text
                 _options = enumerable._options;
                 _searchValues = enumerable._searchValues;
 
-                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes.Length);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
 
                 _current = default;
@@ -199,7 +199,7 @@ namespace YuuSaku.Text
     {
         private readonly Utf8StringSequence _source;
         private readonly StringSplitOptions _options;
-        private readonly Utf8SearchValues _searchValues;
+        private readonly ReadOnlySpan<char> _separators;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8StringSequenceCharsSplitAnyRefEnumerable"/> struct and encodes each separator character to UTF-8.<br/>
@@ -217,7 +217,7 @@ namespace YuuSaku.Text
         {
             _source = source;
             _options = options;
-            _searchValues = new Utf8SearchValues(separators);
+            _separators = separators;
         }
 
         /// <summary>
@@ -244,7 +244,8 @@ namespace YuuSaku.Text
         {
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
-            private readonly Utf8SearchValues _searchValues;
+            private readonly ConcatenateUtf8Strings _separators;
+            private readonly Utf8String.IndexOfAnyHelper _helper;
             private byte[] _buffer;
             private Utf8StringSequence _sliced;
             private Utf8StringSequence _current;
@@ -260,10 +261,12 @@ namespace YuuSaku.Text
             {
                 _source = enumerable._source;
                 _options = enumerable._options;
-                _searchValues = enumerable._searchValues;
 
-                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
-                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
+                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(in enumerable._separators);
+                var bufferLength2 = Utf8String.IndexOfAnyHelper.GetBufferLength(enumerable._separators.Length);
+                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength1 + bufferLength2);
+                _separators = ConcatenateUtf8Strings.Create(in enumerable._separators, _buffer.AsSpan(0, bufferLength1));
+                _helper = new Utf8String.IndexOfAnyHelper(_separators, _buffer.AsSpan(bufferLength1));
 
                 _current = default;
                 _sliced = _source;
@@ -278,8 +281,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                var index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
@@ -290,7 +292,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                        index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out matchIndex);
                         continue;
                     }
 

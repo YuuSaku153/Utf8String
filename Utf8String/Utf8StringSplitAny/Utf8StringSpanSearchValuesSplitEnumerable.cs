@@ -80,7 +80,7 @@ namespace YuuSaku.Text
                 _options = enumerable._options;
                 _separators = enumerable._separators;
 
-                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_separators.StartBytes);
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_separators.StartBytes.Length);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
                 _helper = new Utf8String.IndexOfAnyHelper(_separators, _buffer.AsSpan(0, bufferLength));
 

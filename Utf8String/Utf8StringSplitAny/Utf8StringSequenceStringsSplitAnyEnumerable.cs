@@ -100,7 +100,7 @@ namespace YuuSaku.Text
                 _options = enumerable._options;
                 _searchValues = enumerable._searchValues;
 
-                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes.Length);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
 
                 _current = default;
@@ -197,7 +197,7 @@ namespace YuuSaku.Text
     {
         private readonly Utf8StringSequence _source;
         private readonly StringSplitOptions _options;
-        private readonly Utf8SearchValues _searchValues;
+        private readonly Utf8StringMultiSpan _separators;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8StringSequenceStringsSplitAnyRefEnumerable"/> struct and copies each separator string into a single byte buffer.<br/>
@@ -209,11 +209,11 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Utf8StringMemory"/> のセット。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringSequenceStringsSplitAnyRefEnumerable(in Utf8StringSequence source, scoped in ReadOnlySpan<Utf8StringMemory> separators, StringSplitOptions options)
+        internal Utf8StringSequenceStringsSplitAnyRefEnumerable(in Utf8StringSequence source, scoped in Utf8StringMultiSpan separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
-            _searchValues = new Utf8SearchValues(separators);
+            _separators = separators;
         }
 
         /// <summary>
@@ -240,7 +240,8 @@ namespace YuuSaku.Text
         {
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
-            private readonly Utf8SearchValues _searchValues;
+            private readonly ConcatenateUtf8Strings _separators;
+            private readonly Utf8String.IndexOfAnyHelper _helper;
             private byte[] _buffer;
             private Utf8StringSequence _sliced;
             private Utf8StringSequence _current;
@@ -256,10 +257,12 @@ namespace YuuSaku.Text
             {
                 _source = enumerable._source;
                 _options = enumerable._options;
-                _searchValues = enumerable._searchValues;
 
-                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
-                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
+                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(in enumerable._separators);
+                var bufferLength2 = Utf8String.IndexOfAnyHelper.GetBufferLength(enumerable._separators.StartBytes.Length);
+                _buffer = ArrayPool<byte>.Shared.Rent(bufferLength1 + bufferLength2);
+                _separators = ConcatenateUtf8Strings.Create(in enumerable._separators, _buffer.AsSpan(0, bufferLength1));
+                _helper = new Utf8String.IndexOfAnyHelper(_separators, _buffer.AsSpan(bufferLength1));
 
                 _current = default;
                 _sliced = _source;
@@ -274,8 +277,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(_sliced, out var readSequence, out var unreadSequence, out int matchIndex);
+                var index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
@@ -286,7 +288,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                        index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out matchIndex);
                         continue;
                     }
 

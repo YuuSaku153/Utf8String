@@ -100,7 +100,7 @@ namespace YuuSaku.Text
                 _options = enumerable._options;
                 _searchValues = enumerable._separators;
 
-                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes.Length);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
 
                 _current = default;
@@ -258,7 +258,7 @@ namespace YuuSaku.Text
                 _options = enumerable._options;
                 _searchValues = enumerable._separators;
 
-                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
+                var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes.Length);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
 
                 _current = default;
