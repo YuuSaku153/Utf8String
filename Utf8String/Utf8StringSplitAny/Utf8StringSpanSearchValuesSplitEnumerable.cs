@@ -65,13 +65,14 @@ namespace YuuSaku.Text
             private readonly Utf8String.IndexOfAnyHelper _helper;
             private byte[] _buffer;
             private Utf8StringSpan _sliced;
+            private Utf8StringSpan _current;
             private bool _last;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
             /// 反復処理中の現在のサブ文字列を取得します。
             /// </summary>
-            public Utf8StringSpan Current { get; private set; }
+            public Utf8StringSpan Current => _current;
 
             internal Enumerator(scoped in Utf8StringSpanSearchValuesSplitEnumerable enumerable)
             {
@@ -83,7 +84,7 @@ namespace YuuSaku.Text
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
                 _helper = new Utf8String.IndexOfAnyHelper(_separators, _buffer.AsSpan(0, bufferLength));
 
-                Current = default;
+                _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
             }
@@ -96,22 +97,18 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _helper.IndexOfAny(_sliced, out int matchIndex);
+                var index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out int matchIndex);
 
                 while (index >= 0)
                 {
-                    var range = _separators.Ranges[matchIndex];
-                    Current = _sliced.Slice(0, index);
-                    _sliced = _sliced.Slice(index + (range.End.Value - range.Start.Value));
-
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
-                        Current = Current.Trim();
+                        _current = _current.Trim();
                     }
 
-                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
+                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = _helper.IndexOfAny(_sliced, out matchIndex);
+                        index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out matchIndex);
                         continue;
                     }
 
@@ -121,16 +118,15 @@ namespace YuuSaku.Text
 
                 if (_options.HasFlag(StringSplitOptions.TrimEntries))
                 {
-                    _sliced = _sliced.Trim();
+                    _current = _current.Trim();
                 }
 
                 if (_last)
                 {
                     _last = false;
-                    Current = _sliced;
                     _sliced = default;
 
-                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
+                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
                         return false;
                     }
@@ -149,7 +145,7 @@ namespace YuuSaku.Text
             /// </summary>
             public void Reset()
             {
-                Current = default;
+                _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
             }

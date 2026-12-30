@@ -303,12 +303,14 @@ namespace YuuSaku.Text
             /// </summary>
             /// <param name="source">The UTF-8 data to search. <br/>
             /// 探索対象の UTF-8 データ。</param>
+            /// <param name="readSequence">When the method returns, contains the data read.</param>
+            /// <param name="unreadSequence">The unread portion of the Utf8StringSpan.</param>
             /// <param name="matchIndex">When this method returns, the index of the matched search value within the search values, or -1 if nothing matched. <br/>
             /// このメソッドが返るとき、検索値集合の中の一致した検索値のインデックス。一致しなかった場合は -1。</param>
             /// <returns>The index, within <paramref name="source"/>, at which a search value matches completely, or -1 if nothing matched. <br/>
             /// <paramref name="source"/> 内で検索値が完全に一致した位置。一致しなかった場合は -1。</returns>
             [SkipLocalsInit]
-            private int IndexOfAnyVector512(Utf8StringSpan source, out int matchIndex)
+            private int IndexOfAnyVector512(Utf8StringSpan source, out Utf8StringSpan readSequence, out Utf8StringSpan unreadSequence, out int matchIndex)
             {
                 var buffer = (stackalloc byte[sizeof(Vector128<byte>)]);
                 ulong matchedPositions = 0;
@@ -401,8 +403,11 @@ namespace YuuSaku.Text
 
                                 if (searchValue.Length == 1)
                                 {
+                                    index += targetIndex;
+                                    readSequence = source.Slice(0, index);
+                                    unreadSequence = source.Slice(index + 1);
                                     matchIndex = valueIndex;
-                                    return index + targetIndex;
+                                    return index;
                                 }
 
                                 var sliced = remainingTarget.Slice(targetIndex);
@@ -411,8 +416,11 @@ namespace YuuSaku.Text
                                 {
                                     if (sliced.Slice(0, searchValue.Length).SequenceEqual(searchValue))
                                     {
+                                        index += targetIndex;
+                                        readSequence = source.Slice(0, index);
+                                        unreadSequence = source.Slice(index + searchValue.Length);
                                         matchIndex = valueIndex;
-                                        return index + targetIndex;
+                                        return index;
                                     }
                                 }
 
@@ -427,6 +435,8 @@ namespace YuuSaku.Text
                     remainingTarget = remainingTarget.Slice(processLength);
                 }
 
+                readSequence = source;
+                unreadSequence = default;
                 matchIndex = -1;
                 return -1;
             }
@@ -575,12 +585,14 @@ namespace YuuSaku.Text
             /// </summary>
             /// <param name="source">The UTF-8 data to search. <br/>
             /// 探索対象の UTF-8 データ。</param>
+            /// <param name="readSequence">When the method returns, contains the data read.</param>
+            /// <param name="unreadSequence">The unread portion of the Utf8StringSpan.</param>
             /// <param name="matchIndex">When this method returns, the index of the matched search value within the search values, or -1 if nothing matched. <br/>
             /// このメソッドが返るとき、検索値集合の中の一致した検索値のインデックス。一致しなかった場合は -1。</param>
             /// <returns>The index, within <paramref name="source"/>, at which a search value matches completely, or -1 if nothing matched. <br/>
             /// <paramref name="source"/> 内で検索値が完全に一致した位置。一致しなかった場合は -1。</returns>
             [SkipLocalsInit]
-            private int IndexOfAnyVector256(Utf8StringSpan source, out int matchIndex)
+            private int IndexOfAnyVector256(Utf8StringSpan source, out Utf8StringSpan readSequence, out Utf8StringSpan unreadSequence, out int matchIndex)
             {
                 var buffer = (stackalloc byte[sizeof(Vector128<byte>)]);
                 ulong matchedPositions = 0;
@@ -669,8 +681,11 @@ namespace YuuSaku.Text
 
                                 if (searchValue.Length == 1)
                                 {
+                                    index += targetIndex;
+                                    readSequence = source.Slice(0, index);
+                                    unreadSequence = source.Slice(index + 1);
                                     matchIndex = valueIndex;
-                                    return index + targetIndex;
+                                    return index;
                                 }
 
                                 var sliced = remainingTarget.Slice(targetIndex);
@@ -679,8 +694,11 @@ namespace YuuSaku.Text
                                 {
                                     if (sliced.Slice(0, searchValue.Length).SequenceEqual(searchValue))
                                     {
+                                        index += targetIndex;
+                                        readSequence = source.Slice(0, index);
+                                        unreadSequence = source.Slice(index + searchValue.Length);
                                         matchIndex = valueIndex;
-                                        return index + targetIndex;
+                                        return index;
                                     }
                                 }
 
@@ -695,6 +713,8 @@ namespace YuuSaku.Text
                     remainingTarget = remainingTarget.Slice(processLength);
                 }
 
+                readSequence = source;
+                unreadSequence = default;
                 matchIndex = -1;
                 return -1;
             }
@@ -837,12 +857,14 @@ namespace YuuSaku.Text
             /// </summary>
             /// <param name="source">The UTF-8 data to search. <br/>
             /// 探索対象の UTF-8 データ。</param>
+            /// <param name="readSequence">When the method returns, contains the data read.</param>
+            /// <param name="unreadSequence">The unread portion of the Utf8StringSpan.</param>
             /// <param name="matchIndex">When this method returns, the index of the matched search value within the search values, or -1 if nothing matched. <br/>
             /// このメソッドが返るとき、検索値集合の中の一致した検索値のインデックス。一致しなかった場合は -1。</param>
             /// <returns>The index, within <paramref name="source"/>, at which a search value matches completely, or -1 if nothing matched. <br/>
             /// <paramref name="source"/> 内で検索値が完全に一致した位置。一致しなかった場合は -1。</returns>
             [SkipLocalsInit]
-            private int IndexOfAnyVector128(Utf8StringSpan source, out int matchIndex)
+            private int IndexOfAnyVector128(Utf8StringSpan source, out Utf8StringSpan readSequence, out Utf8StringSpan unreadSequence, out int matchIndex)
             {
                 var buffer = (stackalloc byte[sizeof(Vector128<byte>)]);
                 ulong matchedPositions = 0;
@@ -926,8 +948,11 @@ namespace YuuSaku.Text
 
                                 if (searchValue.Length == 1)
                                 {
+                                    index += targetIndex;
+                                    readSequence = source.Slice(0, index);
+                                    unreadSequence = source.Slice(index + 1);
                                     matchIndex = valueIndex;
-                                    return index + targetIndex;
+                                    return index;
                                 }
 
                                 var sliced = remainingTarget.Slice(targetIndex);
@@ -936,8 +961,11 @@ namespace YuuSaku.Text
                                 {
                                     if (sliced.Slice(0, searchValue.Length).SequenceEqual(searchValue))
                                     {
+                                        index += targetIndex;
+                                        readSequence = source.Slice(0, index);
+                                        unreadSequence = source.Slice(index + searchValue.Length);
                                         matchIndex = valueIndex;
-                                        return index + targetIndex;
+                                        return index;
                                     }
                                 }
 
@@ -952,6 +980,8 @@ namespace YuuSaku.Text
                     remainingTarget = remainingTarget.Slice(processLength);
                 }
 
+                readSequence = source;
+                unreadSequence = default;
                 matchIndex = -1;
                 return -1;
             }
@@ -1092,7 +1122,7 @@ namespace YuuSaku.Text
             /// <param name="source">The UTF-8 data to search. <br/>
             /// 探索対象の UTF-8 データ。</param>
             /// <param name="readSequence">When the method returns, contains the data read.</param>
-            /// <param name="unreadSequence">The unread portion of the System.Buffers.SequenceReader`1.Sequence.</param>
+            /// <param name="unreadSequence">The unread portion of the Utf8StringSequence.</param>
             /// <param name="matchIndex">When this method returns, the index of the matched search value within the search values, or -1 if nothing matched. <br/>
             /// このメソッドが返るとき、検索値集合の中の一致した検索値のインデックス。一致しなかった場合は -1。</param>
             /// <returns>The index, within <paramref name="source"/>, at which a search value matches completely, or -1 if nothing matched. <br/>
@@ -1114,28 +1144,30 @@ namespace YuuSaku.Text
             }
 
             /// <summary>
-            /// Searches <paramref name="source"/> for the first occurrence of any of the search values and reports which search value matched. The <see cref="IndexOfAnyVector512(Utf8StringSpan, out int)"/> path is used when <see cref="is512Supported"/> is set, the <see cref="IndexOfAnyVector256(Utf8StringSpan, out int)"/> path when only <see cref="is256Supported"/> is set, and the <see cref="IndexOfAnyVector128(Utf8StringSpan, out int)"/> path otherwise.<br/>
-            /// <paramref name="source"/> 内に検索値のいずれかが最初に現れる位置を探し、どの検索値に一致したかを返す。<see cref="is512Supported"/> が設定されていれば <see cref="IndexOfAnyVector512(Utf8StringSpan, out int)"/> 経路、<see cref="is256Supported"/> のみが設定されていれば <see cref="IndexOfAnyVector256(Utf8StringSpan, out int)"/> 経路、いずれでもなければ <see cref="IndexOfAnyVector128(Utf8StringSpan, out int)"/> 経路を使用する。
+            /// Searches <paramref name="source"/> for the first occurrence of any of the search values and reports which search value matched. The <see cref="IndexOfAnyVector512(Utf8StringSpan, out Utf8StringSpan, out Utf8StringSpan, out int)"/> path is used when <see cref="is512Supported"/> is set, the <see cref="IndexOfAnyVector256(Utf8StringSpan, out Utf8StringSpan, out Utf8StringSpan, out int)"/> path when only <see cref="is256Supported"/> is set, and the <see cref="IndexOfAnyVector128(Utf8StringSpan, out Utf8StringSpan, out Utf8StringSpan, out int)"/> path otherwise.<br/>
+            /// <paramref name="source"/> 内に検索値のいずれかが最初に現れる位置を探し、どの検索値に一致したかを返す。<see cref="is512Supported"/> が設定されていれば <see cref="IndexOfAnyVector512(Utf8StringSpan, out Utf8StringSpan, out Utf8StringSpan, out int)"/> 経路、<see cref="is256Supported"/> のみが設定されていれば <see cref="IndexOfAnyVector256(Utf8StringSpan, out Utf8StringSpan, out Utf8StringSpan, out int)"/> 経路、いずれでもなければ <see cref="IndexOfAnyVector128(Utf8StringSpan, out Utf8StringSpan, out Utf8StringSpan, out int)"/> 経路を使用する。
             /// </summary>
             /// <param name="source">The UTF-8 data to search. <br/>
             /// 探索対象の UTF-8 データ。</param>
+            /// <param name="readSequence">When the method returns, contains the data read.</param>
+            /// <param name="unreadSequence">The unread portion of the Utf8StringSpan.</param>
             /// <param name="matchIndex">When this method returns, the index of the matched search value within the search values, or -1 if nothing matched. <br/>
             /// このメソッドが返るとき、検索値集合の中の一致した検索値のインデックス。一致しなかった場合は -1。</param>
             /// <returns>The index, within <paramref name="source"/>, at which a search value matches completely, or -1 if nothing matched. <br/>
             /// <paramref name="source"/> 内で検索値が完全に一致した位置。一致しなかった場合は -1。</returns>
-            public int IndexOfAny(Utf8StringSpan source, out int matchIndex)
+            public int IndexOfAny(Utf8StringSpan source, out Utf8StringSpan readSequence, out Utf8StringSpan unreadSequence, out int matchIndex)
             {
                 if (is512Supported)
                 {
-                    return IndexOfAnyVector512(source, out matchIndex);
+                    return IndexOfAnyVector512(source, out readSequence, out unreadSequence, out matchIndex);
                 }
                 else if (is256Supported)
                 {
-                    return IndexOfAnyVector256(source, out matchIndex);
+                    return IndexOfAnyVector256(source, out readSequence, out unreadSequence, out matchIndex);
                 }
                 else
                 {
-                    return IndexOfAnyVector128(source, out matchIndex);
+                    return IndexOfAnyVector128(source, out readSequence, out unreadSequence, out matchIndex);
                 }
             }
         }
@@ -1203,7 +1235,7 @@ namespace YuuSaku.Text
         /// Searches for the first occurrence of any of the specified byte values in the Utf8StringSequence.<br/>
         /// Utf8StringSequence 内で、指定されたバイト値のいずれかの最初の出現位置を検索します。
         /// </summary>
-        /// <param name="source">The Utf8StringSequence to search. / 検索対象の Utf8StringSequence。</param>
+        /// <param name="source">The ReadOnlySpan to search. / 検索対象の ReadOnlySpan。</param>
         /// <param name="searchValues">The byte values to search for. / 検索するバイト値。</param>
         /// <param name="readSequence">When the method returns, contains the data read.</param>
         /// <param name="unreadSequence">The unread portion of the System.Buffers.SequenceReader`1.Sequence.</param>
@@ -1220,6 +1252,33 @@ namespace YuuSaku.Text
                 readSequence = source.Slice(0, reader.Position);
                 unreadSequence = source.Slice(source.GetPosition(1, reader.Position));
                 return reader.Consumed;
+            }
+            readSequence = source;
+            unreadSequence = default;
+            return -1;
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified byte values in the Utf8StringSpan.<br/>
+        /// Utf8StringSpan 内で、指定されたバイト値のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="source">The ReadOnlySpan to search. / 検索対象の ReadOnlySpan。</param>
+        /// <param name="searchValues">The byte values to search for. / 検索するバイト値。</param>
+        /// <param name="readSequence">When the method returns, contains the data read.</param>
+        /// <param name="unreadSequence">The unread portion of the Utf8StringSpan.</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
+        /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
+        /// </returns>
+        internal static int IndexOfAny(Utf8StringSpan source, scoped ReadOnlySpan<byte> searchValues, out Utf8StringSpan readSequence, out Utf8StringSpan unreadSequence)
+        {
+            var index = source.IndexOfAny(searchValues);
+
+            if (index >= 0)
+            {
+                readSequence = source.Slice(0, index);
+                unreadSequence = source.Slice(index + 1);
+                return index;
             }
             readSequence = source;
             unreadSequence = default;
@@ -1288,7 +1347,7 @@ namespace YuuSaku.Text
                 var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
                 using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
-                return helper.IndexOfAny(source, out matchIndex);
+                return helper.IndexOfAny(source, out _, out _, out matchIndex);
             }
             else
             {
@@ -1405,7 +1464,7 @@ namespace YuuSaku.Text
                 var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
                 using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
-                return helper.IndexOfAny(source, out matchIndex);
+                return helper.IndexOfAny(source, out _, out _, out matchIndex);
             }
             else
             {
@@ -1527,7 +1586,7 @@ namespace YuuSaku.Text
                 var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes);
                 using var buffer2 = new BytesAllocator(bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(concatenate, buffer2.Span);
-                return helper.IndexOfAny(source, out matchIndex);
+                return helper.IndexOfAny(source, out _, out _, out matchIndex);
             }
             else
             {
