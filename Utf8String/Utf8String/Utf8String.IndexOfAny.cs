@@ -47,6 +47,8 @@ namespace YuuSaku.Text
             private readonly ReadOnlySpan<Range> _ranges;
             private readonly ReadOnlySpan<byte> _startBytes;
 
+            public bool IsEmpty => _startBytes.IsEmpty;
+
             /// <summary>
             /// Initializes a new instance of the <see cref="IndexOfAnyHelper"/> struct that searches for any of the strings described by <paramref name="searchValues"/>, building the nibble shuffle tables from <see cref="ConcatenateUtf8Strings.StartBytes"/> into <paramref name="buffer"/>.<br/>
             /// <paramref name="searchValues"/> が表す文字列のいずれかを探す <see cref="IndexOfAnyHelper"/> のインスタンスを初期化し、<see cref="ConcatenateUtf8Strings.StartBytes"/> からニブル用シャッフルテーブルを <paramref name="buffer"/> 内に構築する。
@@ -262,7 +264,7 @@ namespace YuuSaku.Text
                                 if (searchValue.Length == 1)
                                 {
                                     readSequence = source.Slice(0, source.GetPosition(targetIndex, remainingTarget.Position));
-                                    unreadSequence = remainingTarget.UnreadSequence.Slice(targetIndex + 1);
+                                    unreadSequence = source.Slice(source.GetPosition(targetIndex + 1, remainingTarget.Position));
                                     matchIndex = valueIndex;
                                     return index + targetIndex;
                                 }
@@ -273,7 +275,7 @@ namespace YuuSaku.Text
                                 if (sliced.IsNext(searchValue))
                                 {
                                     readSequence = source.Slice(0, source.GetPosition(targetIndex, remainingTarget.Position));
-                                    unreadSequence = remainingTarget.UnreadSequence.Slice(targetIndex + searchValue.Length);
+                                    unreadSequence = source.Slice(source.GetPosition(targetIndex + searchValue.Length, remainingTarget.Position));
                                     matchIndex = valueIndex;
                                     return index + targetIndex;
                                 }
@@ -533,6 +535,7 @@ namespace YuuSaku.Text
                                 if (searchValue.Length == 1)
                                 {
                                     readSequence = source.Slice(0, source.GetPosition(targetIndex, remainingTarget.Position));
+                                    unreadSequence = source.Slice(source.GetPosition(targetIndex + 1, remainingTarget.Position));
                                     unreadSequence = remainingTarget.UnreadSequence.Slice(targetIndex + 1);
                                     matchIndex = valueIndex;
                                     return index + targetIndex;
@@ -544,7 +547,7 @@ namespace YuuSaku.Text
                                 if (sliced.IsNext(searchValue))
                                 {
                                     readSequence = source.Slice(0, source.GetPosition(targetIndex, remainingTarget.Position));
-                                    unreadSequence = remainingTarget.UnreadSequence.Slice(targetIndex + searchValue.Length);
+                                    unreadSequence = source.Slice(source.GetPosition(targetIndex + searchValue.Length, remainingTarget.Position));
                                     matchIndex = valueIndex;
                                     return index + targetIndex;
                                 }
@@ -795,7 +798,7 @@ namespace YuuSaku.Text
                                 if (searchValue.Length == 1)
                                 {
                                     readSequence = source.Slice(0, source.GetPosition(targetIndex, remainingTarget.Position));
-                                    unreadSequence = remainingTarget.UnreadSequence.Slice(targetIndex + 1);
+                                    unreadSequence = source.Slice(source.GetPosition(targetIndex + 1, remainingTarget.Position));
                                     matchIndex = valueIndex;
                                     return index + targetIndex;
                                 }
@@ -806,7 +809,7 @@ namespace YuuSaku.Text
                                 if (sliced.IsNext(searchValue))
                                 {
                                     readSequence = source.Slice(0, source.GetPosition(targetIndex, remainingTarget.Position));
-                                    unreadSequence = remainingTarget.UnreadSequence.Slice(targetIndex + searchValue.Length);
+                                    unreadSequence = source.Slice(source.GetPosition(targetIndex + searchValue.Length, remainingTarget.Position));
                                     matchIndex = valueIndex;
                                     return index + targetIndex;
                                 }
@@ -1094,7 +1097,7 @@ namespace YuuSaku.Text
             /// このメソッドが返るとき、検索値集合の中の一致した検索値のインデックス。一致しなかった場合は -1。</param>
             /// <returns>The index, within <paramref name="source"/>, at which a search value matches completely, or -1 if nothing matched. <br/>
             /// <paramref name="source"/> 内で検索値が完全に一致した位置。一致しなかった場合は -1。</returns>
-            public long IndexOfAny(Utf8StringSequence source, out Utf8StringSequence readSequence, out Utf8StringSequence unreadSequence, out int matchIndex)
+            public long IndexOfAny(in Utf8StringSequence source, out Utf8StringSequence readSequence, out Utf8StringSequence unreadSequence, out int matchIndex)
             {
                 if (is512Supported)
                 {
@@ -1137,6 +1140,91 @@ namespace YuuSaku.Text
             }
         }
         #endregion
+
+        /// <summary>
+        /// Searches <paramref name="source"/> for the first occurrence of any of the search values and reports which search value matched.<br/>
+        /// <paramref name="source"/> 内に検索値のいずれかが最初に現れる位置を探し、どの検索値に一致したかを返す。
+        /// </summary>
+        /// <param name="source">The UTF-8 data to search. <br/>
+        /// 探索対象の UTF-8 データ。</param>
+        /// <param name="searchValues">The reusable search values produced by <see cref="Utf8SearchValues"/>.</param>
+        /// <param name="readSequence">When the method returns, contains the data read.</param>
+        /// <param name="unreadSequence">The unread portion of the System.Buffers.SequenceReader`1.Sequence.</param>
+        /// <returns>The index, within <paramref name="source"/>, at which a search value matches completely, or -1 if nothing matched.<br/>
+        /// <paramref name="source"/> 内で検索値が完全に一致した位置。一致しなかった場合は -1。</returns>
+        [SkipLocalsInit]
+        internal static long IndexOfAny(in Utf8StringSequence source, Utf8SearchValues searchValues, out Utf8StringSequence readSequence, out Utf8StringSequence unreadSequence)
+        {
+            var buffer1 = (stackalloc byte[16]);
+            var startBytes = searchValues.StartBytes;
+            startBytes.CopyTo(buffer1);
+            var reader = new SequenceReader<byte>(source);
+            var searchVector = Vector128.LoadUnsafe(in buffer1[0]);
+
+            while (reader.TryRead(out var value))
+            {
+                var target = Vector128.Create(value);
+                var ans = Vector128.Equals(searchVector, target);
+
+                if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
+                {
+                    for (int k = 0; k < startBytes.Length; k++)
+                    {
+                        if (ans.GetElement(k) != 0)
+                        {
+                            var searchValue = searchValues.Concatenated[searchValues.Ranges[k]];
+                            var i = reader.Consumed - 1;
+
+                            if (searchValue.Length == 1)
+                            {
+                                readSequence = source.Slice(0, i);
+                                unreadSequence = reader.UnreadSequence;
+                                return i;
+                            }
+
+                            if (reader.IsNext(searchValue.Slice(1)))
+                            {
+                                readSequence = source.Slice(0, i);
+                                reader.Advance(searchValue.Length - 1);
+                                unreadSequence = reader.UnreadSequence;
+                                return i;
+                            }
+                        }
+                    }
+                }
+            }
+
+            readSequence = source;
+            unreadSequence = default;
+            return -1;
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified byte values in the Utf8StringSequence.<br/>
+        /// Utf8StringSequence 内で、指定されたバイト値のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="source">The Utf8StringSequence to search. / 検索対象の Utf8StringSequence。</param>
+        /// <param name="searchValues">The byte values to search for. / 検索するバイト値。</param>
+        /// <param name="readSequence">When the method returns, contains the data read.</param>
+        /// <param name="unreadSequence">The unread portion of the System.Buffers.SequenceReader`1.Sequence.</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
+        /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
+        /// </returns>
+        internal static long IndexOfAny(in Utf8StringSequence source, scoped ReadOnlySpan<byte> searchValues, out Utf8StringSequence readSequence, out Utf8StringSequence unreadSequence)
+        {
+            var reader = new SequenceReader<byte>(source);
+
+            while (reader.TryAdvanceToAny(searchValues, advancePastDelimiter: false))
+            {
+                readSequence = source.Slice(0, reader.Position);
+                unreadSequence = source.Slice(source.GetPosition(1, reader.Position));
+                return reader.Consumed;
+            }
+            readSequence = source;
+            unreadSequence = default;
+            return -1;
+        }
 
         /// <summary>
         /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>

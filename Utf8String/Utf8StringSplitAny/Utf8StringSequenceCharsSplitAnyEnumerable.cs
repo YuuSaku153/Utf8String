@@ -86,14 +86,15 @@ namespace YuuSaku.Text
             private readonly Utf8SearchValues _searchValues;
             private byte[] _buffer;
             private Utf8StringSequence _sliced;
+            private Utf8StringSequence _current;
             private bool _last;
-            object IEnumerator.Current => Current;
+            object IEnumerator.Current => _current;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
             /// 反復処理中の現在のサブ文字列を取得します。
             /// </summary>
-            public Utf8StringSequence Current { get; private set; }
+            public Utf8StringSequence Current => _current;
 
             internal Enumerator(Utf8StringSequenceCharsSplitAnyEnumerable enumerable)
             {
@@ -104,9 +105,9 @@ namespace YuuSaku.Text
                 var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
 
+                _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
-                Current = default;
             }
 
             /// <summary>
@@ -118,21 +119,18 @@ namespace YuuSaku.Text
             public bool MoveNext()
             {
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(_sliced, out var readSequence, out var unreadSequence, out int matchIndex);
+                var index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
 
                 while (index >= 0)
                 {
-                    Current = readSequence;
-                    _sliced = unreadSequence;
-
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
-                        Current = Current.Trim();
+                        _current = _current.Trim();
                     }
 
-                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
+                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = helper.IndexOfAny(_sliced, out readSequence, out unreadSequence, out matchIndex);
+                        index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
                         continue;
                     }
 
@@ -142,16 +140,15 @@ namespace YuuSaku.Text
 
                 if (_options.HasFlag(StringSplitOptions.TrimEntries))
                 {
-                    _sliced = _sliced.Trim();
+                    _current = _current.Trim();
                 }
 
                 if (_last)
                 {
                     _last = false;
-                    Current = _sliced;
                     _sliced = default;
 
-                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
+                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
                         return false;
                     }
@@ -170,7 +167,7 @@ namespace YuuSaku.Text
             /// </summary>
             public void Reset()
             {
-                Current = default;
+                _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
             }
@@ -250,13 +247,14 @@ namespace YuuSaku.Text
             private readonly Utf8SearchValues _searchValues;
             private byte[] _buffer;
             private Utf8StringSequence _sliced;
+            private Utf8StringSequence _current;
             private bool _last;
 
             /// <summary>
             /// Gets the current substring in the iteration.<br/>
             /// 反復処理中の現在のサブ文字列を取得します。
             /// </summary>
-            public Utf8StringSequence Current { get; private set; }
+            public Utf8StringSequence Current => _current;
 
             internal Enumerator(scoped in Utf8StringSequenceCharsSplitAnyRefEnumerable enumerable)
             {
@@ -267,9 +265,9 @@ namespace YuuSaku.Text
                 var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
 
+                _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
-                Current = default;
             }
 
             /// <summary>
@@ -281,21 +279,18 @@ namespace YuuSaku.Text
             public bool MoveNext()
             {
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(_sliced, out var readSequence, out var unreadSequence, out int matchIndex);
+                var index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
 
                 while (index >= 0)
                 {
-                    Current = readSequence;
-                    _sliced = unreadSequence;
-
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
-                        Current = Current.Trim();
+                        _current = _current.Trim();
                     }
 
-                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
+                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = helper.IndexOfAny(_sliced, out readSequence, out unreadSequence, out matchIndex);
+                        index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
                         continue;
                     }
 
@@ -305,16 +300,15 @@ namespace YuuSaku.Text
 
                 if (_options.HasFlag(StringSplitOptions.TrimEntries))
                 {
-                    _sliced = _sliced.Trim();
+                    _current = _current.Trim();
                 }
 
                 if (_last)
                 {
                     _last = false;
-                    Current = _sliced;
                     _sliced = default;
 
-                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
+                    if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
                         return false;
                     }
@@ -333,7 +327,7 @@ namespace YuuSaku.Text
             /// </summary>
             public void Reset()
             {
-                Current = default;
+                _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
             }
