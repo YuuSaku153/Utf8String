@@ -241,6 +241,7 @@ namespace YuuSaku.Text
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
             private readonly Utf8SearchValues _searchValues;
+            private readonly Utf8String.IndexOfAnyHelper _helper;
             private byte[] _buffer;
             private Utf8StringSequence _sliced;
             private Utf8StringSequence _current;
@@ -260,6 +261,7 @@ namespace YuuSaku.Text
 
                 var bufferLength = Utf8String.IndexOfAnyHelper.GetBufferLength(_searchValues.StartBytes.Length);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength);
+                _helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
 
                 _current = default;
                 _sliced = _source;
@@ -274,8 +276,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                var index = _helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
 
                 while (index >= 0)
                 {
@@ -286,7 +287,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                        index = _helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
                         continue;
                     }
 

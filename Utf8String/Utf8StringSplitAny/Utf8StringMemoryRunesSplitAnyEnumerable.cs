@@ -40,7 +40,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Rune"/> のセット。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryRunesSplitAnyEnumerable(in Utf8StringMemory source, scoped in ReadOnlySpan<Rune> separators, StringSplitOptions options)
+        internal Utf8StringMemoryRunesSplitAnyEnumerable(in Utf8StringMemory source, scoped ReadOnlySpan<Rune> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -209,7 +209,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Rune"/> のセット。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryRunesSplitAnyRefEnumerable(in Utf8StringMemory source, scoped in ReadOnlySpan<Rune> separators, StringSplitOptions options)
+        internal Utf8StringMemoryRunesSplitAnyRefEnumerable(in Utf8StringMemory source, ReadOnlySpan<Rune> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;

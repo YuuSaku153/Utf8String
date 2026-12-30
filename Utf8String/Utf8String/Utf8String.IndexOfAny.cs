@@ -1636,6 +1636,42 @@ namespace YuuSaku.Text
         {
             var reader = new SequenceReader<byte>(source);
 
+            while (!reader.End)
+            {
+                var span = reader.UnreadSpan;
+                var index = span.IndexOfAny(searchValues);
+
+                if (index >= 0)
+                {
+                    readSequence = source.Slice(0, source.GetPosition(index, reader.Position));
+                    unreadSequence = source.Slice(source.GetPosition(1 + index, reader.Position));
+                    return reader.Consumed + index;
+                }
+
+                reader.Advance(span.Length);
+            }
+
+            readSequence = source;
+            unreadSequence = default;
+            return -1;
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified byte values in the Utf8StringSequence.<br/>
+        /// Utf8StringSequence 内で、指定されたバイト値のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="source">The ReadOnlySpan to search. / 検索対象の ReadOnlySpan。</param>
+        /// <param name="searchValues">The byte values to search for. / 検索するバイト値。</param>
+        /// <param name="readSequence">When the method returns, contains the data read.</param>
+        /// <param name="unreadSequence">The unread portion of the System.Buffers.SequenceReader`1.Sequence.</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
+        /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
+        /// </returns>
+        internal static long IndexOfAny(in Utf8StringSequence source, SearchValues<byte> searchValues, out Utf8StringSequence readSequence, out Utf8StringSequence unreadSequence)
+        {
+            var reader = new SequenceReader<byte>(source);
+
             if (reader.TryAdvanceToAny(searchValues, advancePastDelimiter: false))
             {
                 readSequence = source.Slice(0, reader.Position);
@@ -1660,6 +1696,32 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         internal static long IndexOfAny(in Utf8StringMemory source, scoped ReadOnlySpan<byte> searchValues, out Utf8StringMemory readSequence, out Utf8StringMemory unreadSequence)
+        {
+            var index = source.Span.IndexOfAny(searchValues);
+            if (index >= 0)
+            {
+                readSequence = source.Slice(0, index);
+                unreadSequence = source.Slice(index + 1);
+                return index;
+            }
+            readSequence = source;
+            unreadSequence = default;
+            return -1;
+        }
+
+        /// <summary>
+        /// Searches for the first occurrence of any of the specified byte values in the Utf8StringSequence.<br/>
+        /// Utf8StringSequence 内で、指定されたバイト値のいずれかの最初の出現位置を検索します。
+        /// </summary>
+        /// <param name="source">The ReadOnlySpan to search. / 検索対象の ReadOnlySpan。</param>
+        /// <param name="searchValues">The byte values to search for. / 検索するバイト値。</param>
+        /// <param name="readSequence">When the method returns, contains the data read.</param>
+        /// <param name="unreadSequence">The unread portion of the System.Buffers.SequenceReader`1.Sequence.</param>
+        /// <returns>
+        /// The zero-based index of the first occurrence of any of the specified byte values, or -1 if not found.<br/>
+        /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
+        /// </returns>
+        internal static long IndexOfAny(in Utf8StringMemory source, SearchValues<byte> searchValues, out Utf8StringMemory readSequence, out Utf8StringMemory unreadSequence)
         {
             var index = source.Span.IndexOfAny(searchValues);
             if (index >= 0)

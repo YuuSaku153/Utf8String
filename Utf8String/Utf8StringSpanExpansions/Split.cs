@@ -25,7 +25,7 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the results. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpanByteSplitEnumerable Split(this scoped in Utf8StringSpan source, byte separator, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSpanByteSplitEnumerable Split(this Utf8StringSpan source, byte separator, StringSplitOptions options = StringSplitOptions.None)
         {
             return new Utf8StringSpanByteSplitEnumerable(source, separator, options);
         }
@@ -37,7 +37,7 @@ namespace YuuSaku.Text
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpanCharSplitEnumerable Split(this scoped in Utf8StringSpan source, char separator, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSpanCharSplitEnumerable Split(this Utf8StringSpan source, char separator, StringSplitOptions options = StringSplitOptions.None)
         {
             return new Utf8StringSpanCharSplitEnumerable(source, separator, options);
         }
@@ -51,7 +51,7 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that yields the substrings. / サブ文字列を生成する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpanRuneSplitEnumerable Split(this scoped in Utf8StringSpan source, Rune separator, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSpanRuneSplitEnumerable Split(this Utf8StringSpan source, Rune separator, StringSplitOptions options = StringSplitOptions.None)
         {
             return new Utf8StringSpanRuneSplitEnumerable(source, separator, options);
         }
@@ -66,7 +66,7 @@ namespace YuuSaku.Text
         /// <returns>An enumerator that yields the substrings. / サブ文字列を生成する列挙子。</returns>
         /// <exception cref="ArgumentException">Thrown when the separator is empty.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpanStringSplitEnumerable Split(this scoped in Utf8StringSpan source, Utf8StringSpan separator, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSpanStringSplitEnumerable Split(this Utf8StringSpan source, Utf8StringSpan separator, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separator.Length == 0)
             {

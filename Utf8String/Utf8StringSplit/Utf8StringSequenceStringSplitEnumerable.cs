@@ -110,7 +110,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.IndexOf(_separator, StringComparison.Ordinal);
+                var index = _sliced.IndexOf(_separator);
 
                 while (index >= 0)
                 {
@@ -124,7 +124,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOf(_separator, StringComparison.Ordinal);
+                        index = _sliced.IndexOf(_separator);
                         continue;
                     }
 
@@ -186,7 +186,7 @@ namespace YuuSaku.Text
     public readonly ref struct Utf8StringSequenceStringSplitRefEnumerable
     {
         private readonly Utf8StringSequence _source;
-        private readonly Utf8StringMemory _separator;
+        private readonly Utf8StringSpan _separator;
         private readonly StringSplitOptions _options;
 
         /// <summary>
@@ -195,11 +195,11 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="source">The <see cref="Utf8StringSequence"/> to split. <br/>
         /// 分割対象の <see cref="Utf8StringSequence"/>。</param>
-        /// <param name="separator">The <see cref="Utf8StringMemory"/> that delimits the substrings. <br/>
-        /// サブ文字列を区切る <see cref="Utf8StringMemory"/>。</param>
+        /// <param name="separator">The <see cref="Utf8StringSpan"/> that delimits the substrings. <br/>
+        /// サブ文字列を区切る <see cref="Utf8StringSpan"/>。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringSequenceStringSplitRefEnumerable(in Utf8StringSequence source, Utf8StringMemory separator, StringSplitOptions options)
+        internal Utf8StringSequenceStringSplitRefEnumerable(in Utf8StringSequence source, Utf8StringSpan separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -229,7 +229,7 @@ namespace YuuSaku.Text
         public ref struct Enumerator : IDisposable
         {
             private readonly Utf8StringSequence _source;
-            private readonly Utf8StringMemory _separator;
+            private readonly Utf8StringSpan _separator;
             private readonly StringSplitOptions _options;
             private Utf8StringSequence _sliced;
             private bool _last;
@@ -258,7 +258,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.IndexOf(_separator, StringComparison.Ordinal);
+                var index = _sliced.IndexOf(_separator);
 
                 while (index >= 0)
                 {
@@ -272,7 +272,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOf(_separator, StringComparison.Ordinal);
+                        index = _sliced.IndexOf(_separator);
                         continue;
                     }
 

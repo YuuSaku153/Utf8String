@@ -42,7 +42,7 @@ namespace YuuSaku.Text
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
         /// <exception cref="EncoderFallbackException">Thrown when a character in <paramref name="separators"/> cannot be encoded to UTF-8.<br/>
         /// <paramref name="separators"/> 内の文字を UTF-8 にエンコードできない場合にスローされます。</exception>
-        internal Utf8StringMemoryCharsSplitAnyEnumerable(in Utf8StringMemory source, scoped in ReadOnlySpan<char> separators, StringSplitOptions options)
+        internal Utf8StringMemoryCharsSplitAnyEnumerable(in Utf8StringMemory source, scoped ReadOnlySpan<char> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -213,7 +213,7 @@ namespace YuuSaku.Text
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
         /// <exception cref="EncoderFallbackException">Thrown when a character in <paramref name="separators"/> cannot be encoded to UTF-8.<br/>
         /// <paramref name="separators"/> 内の文字を UTF-8 にエンコードできない場合にスローされます。</exception>
-        internal Utf8StringMemoryCharsSplitAnyRefEnumerable(in Utf8StringMemory source, scoped in ReadOnlySpan<char> separators, StringSplitOptions options)
+        internal Utf8StringMemoryCharsSplitAnyRefEnumerable(in Utf8StringMemory source, ReadOnlySpan<char> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;

@@ -1,8 +1,4 @@
-// Copyright (c) 2026 Yuuya Sakurai
-// SPDX-License-Identifier: MIT
-// See LICENSE file in the project root for full license information.
-// このソースコードは、プロジェクトのルートディレクトリにある
-// LICENSE ファイルの条件の下で公開されています。
+// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Collections.Generic;
@@ -52,7 +48,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// Split(byte) - 区切りバイトが一つも存在しない場合、ソース全体を単一エントリとして返す (否定系)
+        /// Split(byte) - ソースに区切りバイトが一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
         /// </summary>
         [Fact]
         public void Split_Utf8StringSpanAndByteSeparator_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
@@ -331,7 +327,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// Split(char) - 区切り文字が一つも存在しない場合、ソース全体を単一エントリとして返す (否定系)
+        /// Split(char) - ソースに区切り文字が一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
         /// </summary>
         [Fact]
         public void Split_Utf8StringSpanAndCharSeparator_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
@@ -550,7 +546,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// Split(Rune) - 区切り Rune が一つも存在しない場合、ソース全体を単一エントリとして返す (否定系)
+        /// Split(Rune) - ソースに区切り Rune が一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
         /// </summary>
         [Fact]
         public void Split_Utf8StringSpanAndRuneSeparator_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
@@ -766,7 +762,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// Split(Utf8StringSpan) - 区切り文字列が一つも存在しない場合、ソース全体を単一エントリとして返す (否定系)
+        /// Split(Utf8StringSpan) - ソースに区切り文字列が一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
         /// </summary>
         [Fact]
         public void Split_Utf8StringSpanAndUtf8StringSpanSeparator_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()

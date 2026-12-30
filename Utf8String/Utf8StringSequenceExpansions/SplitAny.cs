@@ -29,13 +29,13 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringBytesSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, ReadOnlyMemory<byte> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSequenceBytesSplitAnyRefEnumerable SplitAny(in this Utf8StringSequence source, ReadOnlySpan<byte> separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Length == 0)
             {
                 throw new ArgumentException("Separators cannot be empty.", nameof(separators));
             }
-            return new Utf8StringBytesSplitAnyEnumerable(source, separators, options);
+            return new Utf8StringSequenceBytesSplitAnyRefEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -52,13 +52,13 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringCharsSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSequenceCharsSplitAnyRefEnumerable SplitAny(in this Utf8StringSequence source, ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Length == 0)
             {
                 throw new ArgumentException("Separators cannot be empty.", nameof(separators));
             }
-            return new Utf8StringCharsSplitAnyEnumerable(source, separators, options);
+            return new Utf8StringSequenceCharsSplitAnyRefEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -73,13 +73,13 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringRunesSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSequenceRunesSplitAnyRefEnumerable SplitAny(in this Utf8StringSequence source, ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Length == 0)
             {
                 throw new ArgumentException("Separators cannot be empty.", nameof(separators));
             }
-            return new Utf8StringRunesSplitAnyEnumerable(source, separators, options);
+            return new Utf8StringSequenceRunesSplitAnyRefEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -94,20 +94,13 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringStringsSplitAnyEnumerable SplitAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<Utf8StringMemory> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSequenceStringsSplitAnyRefEnumerable SplitAny(in this Utf8StringSequence source, in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Length == 0)
             {
                 throw new ArgumentException("Separators cannot be empty.", nameof(separators));
             }
-            foreach (var separator in separators)
-            {
-                if (separator.Length == 0)
-                {
-                    throw new ArgumentException("Separator cannot be empty.", nameof(separators));
-                }
-            }
-            return new Utf8StringStringsSplitAnyEnumerable(source, separators, options);
+            return new Utf8StringSequenceStringsSplitAnyRefEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -119,10 +112,11 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSearchValuesSplitEnumerable SplitAny(in this Utf8StringSequence source, Utf8SearchValues separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSequenceSearchValuesSplitRefEnumerable SplitAny(in this Utf8StringSequence source, Utf8SearchValues separators, StringSplitOptions options = StringSplitOptions.None)
         {
-            return new Utf8StringSearchValuesSplitEnumerable(source, separators, options);
+            return new Utf8StringSequenceSearchValuesSplitRefEnumerable(source, separators, options);
         }
+
 
         /// <summary>
         /// Do not use this overload. This method is obsolete and will throw a <see cref="NotSupportedException"/>.
@@ -133,7 +127,7 @@ namespace YuuSaku.Text
         /// </exception>
         [EditorBrowsable(EditorBrowsableState.Never)]
         [Obsolete("Do not use this overload. Use SplitAny(ReadOnlySpan<char> separators, StringSplitOptions options) instead.", true)]
-        public static Utf8StringCharsSplitAnyEnumerable SplitAny(this Utf8StringSequence source, string separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSequenceCharsSplitAnyRefEnumerable SplitAny(this Utf8StringSequence source, string separators, StringSplitOptions options = StringSplitOptions.None)
         {
             throw new NotSupportedException();
         }

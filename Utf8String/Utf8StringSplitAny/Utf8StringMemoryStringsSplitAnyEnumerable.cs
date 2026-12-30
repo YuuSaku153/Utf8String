@@ -40,7 +40,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Utf8StringMemory"/> のセット。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryStringsSplitAnyEnumerable(in Utf8StringMemory source, scoped in ReadOnlySpan<Utf8StringMemory> separators, StringSplitOptions options)
+        internal Utf8StringMemoryStringsSplitAnyEnumerable(in Utf8StringMemory source, in Utf8StringMultiSpan separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -209,7 +209,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Utf8StringMemory"/> のセット。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryStringsSplitAnyRefEnumerable(in Utf8StringMemory source, scoped in Utf8StringMultiSpan separators, StringSplitOptions options)
+        internal Utf8StringMemoryStringsSplitAnyRefEnumerable(in Utf8StringMemory source, in Utf8StringMultiSpan separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -298,7 +298,7 @@ namespace YuuSaku.Text
 
                 if (_options.HasFlag(StringSplitOptions.TrimEntries))
                 {
-                    _sliced = _sliced.Trim();
+                    _current = _current.Trim();
                 }
 
                 if (_last)

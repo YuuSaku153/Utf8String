@@ -28,7 +28,55 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Utf8StringSpanBytesSplitAnyEnumerable SplitAny(this in Utf8StringSpan source, ReadOnlySpan<byte> separators, StringSplitOptions options = StringSplitOptions.None)
         {
+            if (separators.Length == 0)
+            {
+                throw new ArgumentException("Separators cannot be empty.", nameof(separators));
+            }
             return new Utf8StringSpanBytesSplitAnyEnumerable(source, separators, options);
+        }
+
+        /// <summary>
+        /// Splits a Utf8StringSpan into substrings based on a set of separator characters.<br/>
+        /// 文字のセットに基づいて Utf8StringSpan をサブ文字列に分割します。
+        /// </summary>
+        /// <param name="source">The Utf8StringSpan to split. / 分割する Utf8StringSpan。</param>
+        /// <param name="separators">A span of characters that delimit the substrings. / サブ文字列を区切る文字のスパン。</param>
+        /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
+        /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
+        /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
+        /// 無効な文字に遭遇した場合にスローされます。</exception>
+        /// <exception cref="ArgumentException">Thrown when any separator is empty.<br/>
+        /// 区切り文字が空の場合にスローされます。
+        /// </exception>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Utf8StringSpanCharsSplitAnyEnumerable SplitAny(this in Utf8StringSpan source, ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
+        {
+            if (separators.Length == 0)
+            {
+                throw new ArgumentException("Separators cannot be empty.", nameof(separators));
+            }
+            return new Utf8StringSpanCharsSplitAnyEnumerable(source, separators, options);
+        }
+
+        /// <summary>
+        /// Splits a <see cref="Utf8StringSpan"/> into substrings based on a set of separator Runes.<br/>
+        /// Rune のセットに基づいて <see cref="Utf8StringSpan"/> をサブ文字列に分割します。
+        /// </summary>
+        /// <param name="source">The <see cref="Utf8StringSpan"/> to split. / 分割する <see cref="Utf8StringSpan"/>。</param>
+        /// <param name="separators">A span of Runes that delimit the substrings. / サブ文字列を区切る Rune のスパン。</param>
+        /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
+        /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
+        /// <exception cref="ArgumentException">Thrown when any separator is empty.<br/>
+        /// 区切り文字が空の場合にスローされます。
+        /// </exception>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Utf8StringSpanRunesSplitAnyEnumerable SplitAny(in this Utf8StringSpan source, ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
+        {
+            if (separators.Length == 0)
+            {
+                throw new ArgumentException("Separators cannot be empty.", nameof(separators));
+            }
+            return new Utf8StringSpanRunesSplitAnyEnumerable(source, separators, options);
         }
 
         /// <summary>
@@ -39,12 +87,15 @@ namespace YuuSaku.Text
         /// <param name="separators">A span of <see cref="Utf8StringMultiSpan"/> that delimit the substrings. / サブ文字列を区切る <see cref="Utf8StringMultiSpan"/> 。</param>
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
-        /// <exception cref="ArgumentOutOfRangeException">Thrown when any separators has a length of zero or less.<br/>
+        /// <exception cref="ArgumentException">Thrown when any separators has a length of zero or less.<br/>
         /// separators の長さが 0 以下である場合、スローされます。</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSpanStringsSplitAnyEnumerable SplitAny(this in Utf8StringSpan source, scoped in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSpanStringsSplitAnyEnumerable SplitAny(this in Utf8StringSpan source, in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(separators.Length, nameof(separators));
+            if (separators.Length == 0)
+            {
+                throw new ArgumentException("Separators cannot be empty.", nameof(separators));
+            }
             return new Utf8StringSpanStringsSplitAnyEnumerable(source, separators, options);
         }
 

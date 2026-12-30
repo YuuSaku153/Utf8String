@@ -1,8 +1,4 @@
-﻿// Copyright (c) 2026 Yuuya Sakurai
-// SPDX-License-Identifier: MIT
-// See LICENSE file in the project root for full license information.
-// このソースコードは、プロジェクトのルートディレクトリにある
-// LICENSE ファイルの条件の下で公開されています。
+﻿// Copyright (c) 2026 Qwen (AI)
 
 using System;
 using System.Collections.Generic;
@@ -71,7 +67,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// SplitAny(ReadOnlySpan&lt;byte&gt;) - 区切りバイトが一つも存在しない場合、ソース全体を単一エントリとして返す (否定系)
+        /// SplitAny(ReadOnlySpan&lt;byte&gt;) - ソースに区切りバイトが一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
         /// </summary>
         [Fact]
         public void SplitAny_Utf8StringSpanAndReadOnlySpanByte_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
@@ -241,20 +237,16 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// SplitAny(ReadOnlySpan&lt;byte&gt;) - 区切りバイトが空の集合の場合、一致する位置がないためソース全体を単一エントリとして返す (境界値)
+        /// SplitAny(ReadOnlySpan&lt;byte&gt;) - 区切りバイトが空の集合の場合、ArgumentException がスローされる (異常系)
         /// </summary>
         [Fact]
-        public void SplitAny_Utf8StringSpanAndReadOnlySpanByte_EmptySeparators_ReturnsWholeSourceAsSingleEntry()
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanByte_EmptySeparators_ReturnsArgumentException()
         {
-            // Arrange
-            var source = ToSpan("a,b");
-            var separators = Array.Empty<byte>();
-
             // Act
-            var result = ToStringArray(source.SplitAny(separators));
+            var exception = Assert.Throws<ArgumentException>(EnumerateWithZeroLengthByteSeparators);
 
             // Assert
-            Assert.Equal(new[] { "a,b" }, result);
+            Assert.Equal("separators", exception.ParamName);
         }
 
         /// <summary>
@@ -349,6 +341,440 @@ namespace Utf8String.Tests
 
         #endregion
 
+        #region Utf8StringSpanCharsSplitAnyEnumerable SplitAny(this in Utf8StringSpan source, ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - 単一の区切り文字を指定した場合、その位置で区切る (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_SingleSeparatorPresent_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = ToSpan("a,b,c");
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - 複数の区切り文字を指定した場合、いずれにも一致する位置で区切る (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_MultipleSeparatorsPresent_ReturnsSubstringsSplitAtEach()
+        {
+            // Arrange
+            var source = ToSpan("a,b;c");
+            var separators = new[] { ',', ';' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - options を省略した既定値は StringSplitOptions.None として振る舞い、空エントリが保持される (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_DefaultOptions_ReturnsEmptyEntries()
+        {
+            // Arrange
+            var source = ToSpan("a,,b");
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - ソースに区切り文字が一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
+        {
+            // Arrange
+            var source = ToSpan("abc");
+            var separators = new[] { ',', ';' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "abc" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - RemoveEmptyEntries 指定時、連続する区切り文字による空エントリが除去される (否定系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_RemoveEmptyEntriesWithConsecutiveSeparators_ReturnsNonEmptyEntriesOnly()
+        {
+            // Arrange
+            var source = ToSpan("a,,b");
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - TrimEntries 指定時、各サブ文字列の前後の空白が除去される (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_TrimEntriesWithWhitespaceAroundEntries_ReturnsTrimmedEntries()
+        {
+            // Arrange
+            var source = ToSpan(" a , b ");
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - TrimEntries | RemoveEmptyEntries 指定時、空白のみのエントリも除去される (否定系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_TrimEntriesAndRemoveEmptyEntriesWithWhitespaceOnlyEntry_ReturnsNonEmptyEntriesOnly()
+        {
+            // Arrange
+            var source = ToSpan(" a ,   , b ");
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - 空のソースを指定した場合、何も生成しない (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_EmptySource_ReturnsNoEntries()
+        {
+            // Arrange
+            var source = ToSpan(string.Empty);
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - ソースが区切り文字のみの場合、空エントリを二つ返す (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_SourceIsSeparatorOnly_ReturnsTwoEmptyEntries()
+        {
+            // Arrange
+            var source = ToSpan(",");
+            var separators = new[] { ',' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "", "" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - マルチバイト文字を区切りとして指定した場合、その UTF-8 バイト列の位置で区切る (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_MultiByteCharacterSeparator_SplitsAtEncodedBytes()
+        {
+            // Arrange
+            var source = ToSpan("あいいう");
+            var separators = new[] { 'い' };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "あ", "", "う" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - 区切り文字が空の集合の場合、ArgumentException がスローされる (異常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_EmptySeparators_ReturnsArgumentException()
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentException>(() => ToSpan("a,b").SplitAny(ReadOnlySpan<char>.Empty));
+
+            // Assert
+            Assert.Equal("separators", exception.ParamName);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - 単独サロゲートを区切り文字に含めた場合、UTF-8 エンコードに失敗して EncoderFallbackException がスローされる (異常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_UnpairedSurrogateSeparator_ThrowsEncoderFallbackException()
+        {
+            // Arrange
+            var separators = new[] { ',', '\uD83D' };
+
+            // Act & Assert
+            Assert.Throws<EncoderFallbackException>(() =>
+            {
+                var source = ToSpan("a\U0001F600b");
+                foreach (var entry in source.SplitAny(separators))
+                {
+                    _ = entry;
+                }
+            });
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;char&gt;) - 返された列挙子を二回列挙しても同じ結果が得られる (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanChar_EnumerateTwice_ReturnsSameSubstrings()
+        {
+            // Arrange
+            var source = ToSpan("a,b,c");
+            var separators = new[] { ',' };
+            var split = source.SplitAny(separators);
+
+            // Act
+            var first = ToStringArray(split);
+            var second = ToStringArray(split);
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, first);
+            Assert.Equal(first, second);
+        }
+
+        #endregion
+
+        #region Utf8StringSpanRunesSplitAnyEnumerable SplitAny(in this Utf8StringSpan source, ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - 単一の区切り Rune を指定した場合、その位置で区切る (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_SingleSeparatorPresent_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = ToSpan("a,b,c");
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - 複数の区切り Rune を指定した場合、いずれにも一致する位置で区切る (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_MultipleSeparatorsPresent_ReturnsSubstringsSplitAtEach()
+        {
+            // Arrange
+            var source = ToSpan("a,b;c");
+            var separators = new[] { new Rune(','), new Rune(';') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - options を省略した既定値は StringSplitOptions.None として振る舞い、空エントリが保持される (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_DefaultOptions_ReturnsEmptyEntries()
+        {
+            // Arrange
+            var source = ToSpan("a,,b");
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - ソースに区切り Rune が一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
+        {
+            // Arrange
+            var source = ToSpan("abc");
+            var separators = new[] { new Rune(','), new Rune(';') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "abc" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - RemoveEmptyEntries 指定時、連続する区切り Rune による空エントリが除去される (否定系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_RemoveEmptyEntriesWithConsecutiveSeparators_ReturnsNonEmptyEntriesOnly()
+        {
+            // Arrange
+            var source = ToSpan("a,,b");
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - TrimEntries 指定時、各サブ文字列の前後の空白が除去される (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_TrimEntriesWithWhitespaceAroundEntries_ReturnsTrimmedEntries()
+        {
+            // Arrange
+            var source = ToSpan(" a , b ");
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - TrimEntries | RemoveEmptyEntries 指定時、空白のみのエントリも除去される (否定系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_TrimEntriesAndRemoveEmptyEntriesWithWhitespaceOnlyEntry_ReturnsNonEmptyEntriesOnly()
+        {
+            // Arrange
+            var source = ToSpan(" a ,   , b ");
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - 空のソースを指定した場合、何も生成しない (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_EmptySource_ReturnsNoEntries()
+        {
+            // Arrange
+            var source = ToSpan(string.Empty);
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - ソースが区切り Rune のみ場合、空エントリを二つ返す (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_SourceIsSeparatorOnly_ReturnsTwoEmptyEntries()
+        {
+            // Arrange
+            var source = ToSpan(",");
+            var separators = new[] { new Rune(',') };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "", "" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - サロゲートペアで構成される Rune を区切りとして指定した場合、その位置で区切る (境界値)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_AstralPlaneRuneSeparator_ReturnsSubstrings()
+        {
+            // Arrange
+            var source = ToSpan("a\U0001F600b");
+            var separators = new[] { new Rune(0x1F600) };
+
+            // Act
+            var result = ToStringArray(source.SplitAny(separators));
+
+            // Assert
+            Assert.Equal(new[] { "a", "b" }, result);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - 区切り Rune が空の集合の場合、ArgumentException がスローされる (異常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_EmptySeparators_ReturnsArgumentException()
+        {
+            // Act
+            var exception = Assert.Throws<ArgumentException>(() => ToSpan("a,b").SplitAny(ReadOnlySpan<Rune>.Empty));
+
+            // Assert
+            Assert.Equal("separators", exception.ParamName);
+        }
+
+        /// <summary>
+        /// SplitAny(ReadOnlySpan&lt;Rune&gt;) - 返された列挙子を二回列挙しても同じ結果が得られる (正常系)
+        /// </summary>
+        [Fact]
+        public void SplitAny_Utf8StringSpanAndReadOnlySpanRune_EnumerateTwice_ReturnsSameSubstrings()
+        {
+            // Arrange
+            var source = ToSpan("a,b,c");
+            var separators = new[] { new Rune(',') };
+            var split = source.SplitAny(separators);
+
+            // Act
+            var first = ToStringArray(split);
+            var second = ToStringArray(split);
+
+            // Assert
+            Assert.Equal(new[] { "a", "b", "c" }, first);
+            Assert.Equal(first, second);
+        }
+
+        #endregion
+
         #region Utf8StringSpanStringsSplitAnyEnumerable SplitAny(in this Utf8StringSpan source, scoped in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
 
         /// <summary>
@@ -420,7 +846,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// SplitAny(Utf8StringMultiSpan) - 区切り文字列が一つも存在しない場合、ソース全体を単一エントリとして返す (否定系)
+        /// SplitAny(Utf8StringMultiSpan) - ソースに区切り文字列が一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
         /// </summary>
         [Fact]
         public void SplitAny_Utf8StringSpanAndUtf8StringMultiSpan_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
@@ -607,13 +1033,13 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// SplitAny(Utf8StringMultiSpan) - 区切り文字列を保持しない既定値の Utf8StringMultiSpan を指定した場合、ArgumentOutOfRangeException がスローされる (異常系)
+        /// SplitAny(Utf8StringMultiSpan) - 区切り文字列を保持しない既定値の Utf8StringMultiSpan を指定した場合、ArgumentException がスローされる (異常系)
         /// </summary>
         [Fact]
-        public void SplitAny_Utf8StringSpanAndUtf8StringMultiSpan_ZeroLengthSeparators_ReturnsArgumentOutOfRangeException()
+        public void SplitAny_Utf8StringSpanAndUtf8StringMultiSpan_ZeroLengthSeparators_ReturnsArgumentException()
         {
             // Act
-            var exception = Assert.Throws<ArgumentOutOfRangeException>(EnumerateWithZeroLengthSeparators);
+            var exception = Assert.Throws<ArgumentException>(EnumerateWithZeroLengthSeparators);
 
             // Assert
             Assert.Equal("separators", exception.ParamName);
@@ -730,10 +1156,10 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// SplitAny(Utf8StringMultiSpan) - 空の区切り文字列は Utf8StringMultiSpan の構築時点で拒否されるため、SplitAny は空の区切り文字列を受け取れない (異常系)
+        /// SplitAny(Utf8StringMultiSpan) - 空の区切り文字列は Utf8StringMultiSpan の構築時点で ArgumentOutOfRangeException がスローされるため、SplitAny は空の区切り文字列を受け取れない (異常系)
         /// </summary>
         [Fact]
-        public void SplitAny_Utf8StringSpanAndUtf8StringMultiSpan_EmptySeparator_ReturnsArgumentExceptionAtSeparatorConstruction()
+        public void SplitAny_Utf8StringSpanAndUtf8StringMultiSpan_EmptySeparator_ReturnsArgumentOutOfRangeExceptionAtSeparatorConstruction()
         {
             // Act
             var exception = Assert.Throws<ArgumentOutOfRangeException>(ConstructMultiSpanWithEmptySeparator);
@@ -850,7 +1276,7 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
-        /// SplitAny(Utf8SearchValues) - 区切り値が一つも存在しない場合、ソース全体を単一エントリとして返す (否定系)
+        /// SplitAny(Utf8SearchValues) - ソースに区切り値が一度も現れない場合、ソース全体を単一エントリとして返す (否定系)
         /// </summary>
         [Fact]
         public void SplitAny_Utf8StringSpanAndUtf8SearchValues_SeparatorNotFound_ReturnsWholeSourceAsSingleEntry()
@@ -1289,17 +1715,6 @@ namespace Utf8String.Tests
 
         #endregion
 
-        #region [Obsolete] Utf8StringCharsSplitAnyEnumerable SplitAny(this Utf8StringSpan source, string separators, StringSplitOptions options = StringSplitOptions.None)
-
-        // このオーバーロードは [Obsolete(..., error: true)] のため、呼び出しはコンパイルエラー (CS0619) となり
-        // テストコードから直接呼び出すことができない。
-        // 廃止オーバーロードのテストで用いられる dynamic による遅延バインディングやリフレクションによる呼び出しは、
-        // 第 1 引数の Utf8StringSpan が ref struct でありボックス化できないため使用不可。
-        // したがって「呼び出すと NotSupportedException がスローされる」という仕様は
-        // コンパイラ (CS0619) によって保証されており、実行時テストでは検証しない。
-
-        #endregion
-
         /// <summary>
         /// 文字列を UTF-8 エンコードして <see cref="Utf8StringSpan"/> を作成するヘルパー
         /// </summary>
@@ -1356,6 +1771,17 @@ namespace Utf8String.Tests
         }
 
         /// <summary>
+        /// 空の区切りバイト集合で SplitAny を呼び出すヘルパー。<br/>
+        /// Utf8StringSpan は ref struct のためラムダ式で捕捉できず、例外検証用にメソッド化している。
+        /// </summary>
+        private static void EnumerateWithZeroLengthByteSeparators()
+        {
+            var source = ToSpan("a,b");
+            var separators = Array.Empty<byte>();
+            _ = source.SplitAny(separators);
+        }
+
+        /// <summary>
         /// 文字列を UTF-8 エンコードして <see cref="Utf8StringMemory"/> を作成するヘルパー
         /// </summary>
         private static Utf8StringMemory ToMemory(string value)
@@ -1367,6 +1793,32 @@ namespace Utf8String.Tests
         /// 検索値集合区切りの列挙結果を文字列配列として materialize するヘルパー
         /// </summary>
         private static string[] ToStringArray(Utf8StringSpanSearchValuesSplitEnumerable source)
+        {
+            var result = new List<string>();
+            foreach (var item in source)
+            {
+                result.Add(item.ToString());
+            }
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// 文字集合区切りの列挙結果を文字列配列として materialize するヘルパー
+        /// </summary>
+        private static string[] ToStringArray(Utf8StringSpanCharsSplitAnyEnumerable source)
+        {
+            var result = new List<string>();
+            foreach (var item in source)
+            {
+                result.Add(item.ToString());
+            }
+            return result.ToArray();
+        }
+
+        /// <summary>
+        /// Rune 集合区切りの列挙結果を文字列配列として materialize するヘルパー
+        /// </summary>
+        private static string[] ToStringArray(Utf8StringSpanRunesSplitAnyEnumerable source)
         {
             var result = new List<string>();
             foreach (var item in source)

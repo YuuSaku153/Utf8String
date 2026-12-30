@@ -171,7 +171,8 @@ Every operation exists on all three types unless the table says otherwise.
 | Prefix / suffix | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
 | Trim | `Trim`, `TrimStart`, `TrimEnd` | ✅ | ✅ | ✅ | same type |
 | Trim affix | `TrimPrefix`, `TrimSuffix` | ✅ | ✅ | ✅ | same type |
-| Split | `Split`, `SplitAny` | ✅ | ✅ | ✅ | enumerator of `Utf8StringSpan` / `Utf8StringSequence` |
+| Split (`foreach`) | `Split`, `SplitAny` | ✅ | ✅ | ✅ | `ref struct` enumerator of `Utf8StringSpan` / `Utf8StringMemory` / `Utf8StringSequence` |
+| Split (LINQ) | `SplitEnumerable`, `SplitAnyEnumerable` | ❌ | ✅ | ✅ | `IEnumerable<Utf8StringMemory>` / `IEnumerable<Utf8StringSequence>` |
 | Pad | `PadLeft`, `PadRight` | ✅ | ✅ | ✅ | same type |
 | Slice | `Slice(int, int)`, `Slice(Range)`, `this[Range]` | ✅ | ✅ | ✅ | same type |
 | Copy out | `CopyTo`, `TryCopyTo` | ✅ | ✅ | ✅ | `void` / `bool` |
@@ -381,14 +382,24 @@ An invalid or truncated sequence counts as one rune, matching `EnumerateRunes(re
 
 ### Split
 
-`Split` and `SplitAny` return **enumerators**, not arrays, so splitting allocates nothing up front. On
-`Utf8StringMemory` and `Utf8StringSequence` each item is a `Utf8StringSequence`; on `Utf8StringSpan` each
-item is a `Utf8StringSpan`, so a stack-only parse never leaves the stack.
+`Split` and `SplitAny` return **lazy enumerators**, not arrays, so splitting allocates nothing up front.
+Every one of them is a `ref struct`: fast and allocation-free in a `foreach`, but it does not implement
+`IEnumerable<T>`, so **LINQ is not available on them**. When you need LINQ, use the parallel pair
+`SplitEnumerable` / `SplitAnyEnumerable`, which returns a plain `IEnumerable<T>` instead.
+
+| API | Returns | Usable with |
+| --- | --- | --- |
+| `Split`, `SplitAny` | `ref struct` enumerator | `foreach` only |
+| `SplitEnumerable`, `SplitAnyEnumerable` | `IEnumerable<Utf8StringMemory>` / `IEnumerable<Utf8StringSequence>` | `foreach` **and** LINQ |
+
+Each item keeps the type of its source — `Utf8StringSpan` yields `Utf8StringSpan`, `Utf8StringMemory`
+yields `Utf8StringMemory` and `Utf8StringSequence` yields `Utf8StringSequence` — so a stack-only parse
+never leaves the stack.
 
 ```csharp
 Utf8StringMemory csv = Utf8String.Convert("apple,banana,cherry");
 
-foreach (Utf8StringSequence field in csv.Split((byte)',', StringSplitOptions.RemoveEmptyEntries))
+foreach (Utf8StringMemory field in csv.Split((byte)',', StringSplitOptions.RemoveEmptyEntries))
 {
 	Console.WriteLine(field.ToString());   // apple / banana / cherry
 }
@@ -396,18 +407,43 @@ foreach (Utf8StringSequence field in csv.Split((byte)',', StringSplitOptions.Rem
 Utf8StringMemory mixed = Utf8String.Convert("apple,banana;cherry orange");
 Utf8SearchValues separators = new(',', ';', ' ');
 
-foreach (Utf8StringSequence field in mixed.SplitAny(separators))
+foreach (Utf8StringMemory field in mixed.SplitAny(separators))
 {
 	Console.WriteLine(field.ToString());   // apple / banana / cherry / orange
 }
 ```
 
+`SplitEnumerable` and `SplitAnyEnumerable` take exactly the same separators and options as their
+`foreach`-only counterparts; they are the way to feed a split into LINQ:
+
+```csharp
+Utf8StringMemory csv = Utf8String.Convert("apple,banana,cherry");
+
+string[] upper = csv.SplitEnumerable((byte)',', StringSplitOptions.RemoveEmptyEntries)
+					.Select(field => field.ToString().ToUpperInvariant())
+					.ToArray();                       // APPLE / BANANA / CHERRY
+
+int count = csv.SplitEnumerable((byte)',').Count();   // 3
+```
+
+The pieces are handed out as `Utf8StringMemory` / `Utf8StringSequence` values through the generic
+`IEnumerator<T>`, so nothing is boxed per element and the split no longer has to be materialized into an
+intermediate array or `List<T>` just to make it enumerable. A `foreach` over `Split` / `SplitAny` stays
+completely allocation-free, which is why it remains the default choice.
+
 | Source | `Split` separators | `SplitAny` separators | Items |
 | --- | --- | --- | --- |
-| `Utf8StringMemory`, `Utf8StringSequence` | `byte`, `char`, `Rune`, `Utf8StringMemory` | `ReadOnlyMemory<byte>`, `ReadOnlySpan<char>`, `ReadOnlySpan<Rune>`, `ReadOnlySpan<Utf8StringMemory>`, `Utf8SearchValues` | `Utf8StringSequence` |
-| `Utf8StringSpan` | `byte`, `char`, `Rune`, `Utf8StringSpan` | `ReadOnlySpan<byte>`, `Utf8StringMultiSpan`, `Utf8SearchValues` | `Utf8StringSpan` |
+| `Utf8StringMemory`, `Utf8StringSequence` | `byte`, `char`, `Rune`, `Utf8StringSpan` | `ReadOnlySpan<byte>`, `ReadOnlySpan<char>`, `ReadOnlySpan<Rune>`, `Utf8StringMultiSpan`, `Utf8SearchValues` | `Utf8StringMemory`, `Utf8StringSequence` |
+| `Utf8StringSpan` | `byte`, `char`, `Rune`, `Utf8StringSpan` | `ReadOnlySpan<byte>`, `ReadOnlySpan<char>`, `ReadOnlySpan<Rune>`, `Utf8StringMultiSpan`, `Utf8SearchValues` | `Utf8StringSpan` |
 
 All of them take `StringSplitOptions`; `RemoveEmptyEntries` and `TrimEntries` are both honoured.
+
+`SplitEnumerable` / `SplitAnyEnumerable` accept the same separators, with one exception: their
+multi-character separator is a `Utf8StringMemory`, not a `Utf8StringSpan`, because the LINQ sequence is a
+class and a class cannot hold a `ref struct` field. A `Utf8StringMemory` converts implicitly to
+`Utf8StringSpan`, so a separator that works with `SplitEnumerable` also works with `Split` — but not the
+other way round: `SplitEnumerable` will not take a `"…"u8` literal, so pass it `Utf8String.Convert("::")`
+or a `byte[]`.
 
 The `Utf8StringSpan` separator sets are byte-shaped because a `ReadOnlySpan<Utf8StringSpan>` cannot exist
 — a `ref struct` cannot be a type argument. `Utf8StringMultiSpan` fills that gap: it holds up to 16
@@ -455,9 +491,17 @@ foreach (Utf8StringSpan field in list.SplitAny(new Utf8StringMultiSpan(" , "u8, 
 The whole matched separator is consumed. When several values match at the same position, the one listed
 **first** in the set wins, so put `"::"` before `":"` if you want both in one set.
 
-The `Utf8StringSpan` enumerators are `ref struct`s: they work in a `foreach` but do not implement
-`IEnumerable<Utf8StringSpan>`, so LINQ (`ToList()`, `Select`, …) is not available — use the
-`Utf8StringMemory` overloads when you need that.
+Every split enumerator is a `ref struct`, so `Split` / `SplitAny` are `foreach`-only on all three types.
+For LINQ use `SplitEnumerable` / `SplitAnyEnumerable`, which exist on `Utf8StringMemory` and
+`Utf8StringSequence` because those keep their bytes off the stack. There is deliberately no
+`Utf8StringSpan` version: `Utf8StringSpan` is a `ref struct` and cannot be a type argument, so
+`IEnumerable<Utf8StringSpan>` cannot exist. If a `foreach` really is not enough for a stack-only parse,
+collect the pieces you need as you go, or start from a `Utf8StringMemory`.
+
+The `ReadOnlySpan<byte>` / `ReadOnlySpan<char>` / `ReadOnlySpan<Rune>` overloads of `SplitAnyEnumerable`
+are `scoped`: the lazy sequence keeps the separator span, so the separator buffer must stay alive at
+least as long as the sequence does. Prefer a `Utf8SearchValues` for reused separators, and never hand
+`SplitAnyEnumerable` a `stackalloc` span.
 
 ### Replace and case conversion
 
@@ -794,13 +838,16 @@ Verified against the current build — these are the things that surprise people
    default comparison; pass one explicitly.
 3. **`PadLeft` / `PadRight` count *bytes*, not runes**, and pad with a single `byte`. To pad to a
    character width, compare against `RuneCount` and pad with a multi-byte character yourself.
-4. **`Split` / `SplitAny` yield `Utf8StringSpan` on `Utf8StringSpan`** and `Utf8StringSequence` on
-   `Utf8StringMemory` / `Utf8StringSequence` — never `Utf8StringMemory` or `string`.
-5. **The `Utf8StringSpan` split enumerators are `ref struct`s** and do not implement
-   `IEnumerable<Utf8StringSpan>`, so LINQ is unavailable on them. Their `SplitAny` takes
-   `ReadOnlySpan<byte>`, `Utf8StringMultiSpan` (up to 16 separators) or `Utf8SearchValues` — there is no
-   `ReadOnlySpan<char>` / `ReadOnlySpan<Rune>` overload, and a `Utf8StringMultiSpan` holding no separator
-   throws `ArgumentOutOfRangeException`.
+4. **`Split` / `SplitAny` yield the same type as their source**: `Utf8StringSpan` on `Utf8StringSpan`,
+   `Utf8StringMemory` on `Utf8StringMemory` and `Utf8StringSequence` on `Utf8StringSequence` — never
+   `string`. (`foreach (Utf8StringSequence f in memory.Split(…))` still compiles, because
+   `Utf8StringMemory` converts implicitly to `Utf8StringSequence`.) The multi-character **separator**
+   follows the opposite rule: `Split` takes a `Utf8StringSpan`, `SplitEnumerable` a `Utf8StringMemory`.
+5. **All split enumerators are `ref struct`s**, on all three types, so `Split` / `SplitAny` cannot be used
+   with LINQ at all — use `SplitEnumerable` / `SplitAnyEnumerable` on `Utf8StringMemory` or
+   `Utf8StringSequence` when you need `Select`, `ToList` and friends. `Utf8StringSpan` has no LINQ option.
+   A `Utf8StringMultiSpan` holding no separator throws `ArgumentOutOfRangeException`, and an empty
+   `ReadOnlySpan<…>` separator set throws `ArgumentException`.
 6. **`Replace` returns `Utf8StringSequence`**, even when the source is a `Utf8StringMemory`.
 7. **`Slice(Range)` on `Utf8StringSequence` can only *name* `int` offsets.** The bounds are computed with
    `long` arithmetic, so sequences longer than 2 GiB slice correctly — but a `Range` endpoint is an `Int32`,
@@ -1049,7 +1096,8 @@ stackString = stackString.Slice(0, 5);
 | 接頭辞 / 接尾辞 | `StartsWith`, `EndsWith` | ✅ | ✅ | ✅ | `bool` |
 | トリミング | `Trim`, `TrimStart`, `TrimEnd` | ✅ | ✅ | ✅ | 同一型 |
 | 接頭辞 / 接尾辞除去 | `TrimPrefix`, `TrimSuffix` | ✅ | ✅ | ✅ | 同一型 |
-| 分割 | `Split`, `SplitAny` | ✅ | ✅ | ✅ | `Utf8StringSpan` / `Utf8StringSequence` の列挙子 |
+| 分割（`foreach`） | `Split`, `SplitAny` | ✅ | ✅ | ✅ | `Utf8StringSpan` / `Utf8StringMemory` / `Utf8StringSequence` の `ref struct` 列挙子 |
+| 分割（LINQ） | `SplitEnumerable`, `SplitAnyEnumerable` | ❌ | ✅ | ✅ | `IEnumerable<Utf8StringMemory>` / `IEnumerable<Utf8StringSequence>` |
 | 埋め | `PadLeft`, `PadRight` | ✅ | ✅ | ✅ | 同一型 |
 | 切り出し | `Slice(int, int)`, `Slice(Range)`, `this[Range]` | ✅ | ✅ | ✅ | 同一型 |
 | 外へのコピー | `CopyTo`, `TryCopyTo` | ✅ | ✅ | ✅ | `void` / `bool` |
@@ -1258,14 +1306,24 @@ emoji.RuneCount;   // 4 文字
 
 ### 分割
 
-`Split` と `SplitAny` は配列ではなく **列挙子** を返すため、分割の時点でアロケーションは発生しません。
-`Utf8StringMemory` と `Utf8StringSequence` では各要素が `Utf8StringSequence`、`Utf8StringSpan` では
-`Utf8StringSpan` になるので、スタック上の解析はスタックから出ません。
+`Split` と `SplitAny` は配列ではなく **遅延列挙子** を返すため、分割の時点でアロケーションは発生しません。
+ただし列挙子はすべて `ref struct` です。`foreach` では最速でアロケーションフリーですが
+`IEnumerable<T>` を実装していないため、**LINQ は使えません**。LINQ が必要な場合は対になる
+`SplitEnumerable` / `SplitAnyEnumerable` を使ってください。こちらは通常の `IEnumerable<T>` を返します。
+
+| API | 戻り値 | 使える場所 |
+| --- | --- | --- |
+| `Split`, `SplitAny` | `ref struct` の列挙子 | `foreach` のみ |
+| `SplitEnumerable`, `SplitAnyEnumerable` | `IEnumerable<Utf8StringMemory>` / `IEnumerable<Utf8StringSequence>` | `foreach` と LINQ の両方 |
+
+要素の型は呼び出し元に追随します。`Utf8StringSpan` なら `Utf8StringSpan`、`Utf8StringMemory` なら
+`Utf8StringMemory`、`Utf8StringSequence` なら `Utf8StringSequence` になるので、スタック上の解析は
+スタックから出ません。
 
 ```csharp
 Utf8StringMemory csv = Utf8String.Convert("apple,banana,cherry");
 
-foreach (Utf8StringSequence field in csv.Split((byte)',', StringSplitOptions.RemoveEmptyEntries))
+foreach (Utf8StringMemory field in csv.Split((byte)',', StringSplitOptions.RemoveEmptyEntries))
 {
     Console.WriteLine(field.ToString());   // apple / banana / cherry
 }
@@ -1273,18 +1331,42 @@ foreach (Utf8StringSequence field in csv.Split((byte)',', StringSplitOptions.Rem
 Utf8StringMemory mixed = Utf8String.Convert("apple,banana;cherry orange");
 Utf8SearchValues separators = new(',', ';', ' ');
 
-foreach (Utf8StringSequence field in mixed.SplitAny(separators))
+foreach (Utf8StringMemory field in mixed.SplitAny(separators))
 {
     Console.WriteLine(field.ToString());   // apple / banana / cherry / orange
 }
 ```
 
+`SplitEnumerable` と `SplitAnyEnumerable` は、`foreach` 専用のものとまったく同じ区切りとオプションを
+受け取ります。分割結果を LINQ に渡す場合はこちらを使ってください。
+
+```csharp
+Utf8StringMemory csv = Utf8String.Convert("apple,banana,cherry");
+
+string[] upper = csv.SplitEnumerable((byte)',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(field => field.ToString().ToUpperInvariant())
+                    .ToArray();                       // APPLE / BANANA / CHERRY
+
+int count = csv.SplitEnumerable((byte)',').Count();   // 3
+```
+
+分割の切れ端は `Utf8StringMemory` / `Utf8StringSequence` の値として汎用 `IEnumerator<T>` 経由で
+渡されるため、要素ごとのボックス化は発生せず、列挙可能にするために中間の配列や `List<T>` を
+作る必要もありません。`Split` / `SplitAny` の `foreach` は引き続き完全にアロケーションフリーです。
+
 | 呼び出し元 | `Split` の区切り | `SplitAny` の区切り | 要素の型 |
 | --- | --- | --- | --- |
-| `Utf8StringMemory` / `Utf8StringSequence` | `byte`・`char`・`Rune`・`Utf8StringMemory` | `ReadOnlyMemory<byte>`・`ReadOnlySpan<char>`・`ReadOnlySpan<Rune>`・`ReadOnlySpan<Utf8StringMemory>`・`Utf8SearchValues` | `Utf8StringSequence` |
-| `Utf8StringSpan` | `byte`・`char`・`Rune`・`Utf8StringSpan` | `ReadOnlySpan<byte>`・`Utf8StringMultiSpan`・`Utf8SearchValues` | `Utf8StringSpan` |
+| `Utf8StringMemory` / `Utf8StringSequence` | `byte`・`char`・`Rune`・`Utf8StringSpan` | `ReadOnlySpan<byte>`・`ReadOnlySpan<char>`・`ReadOnlySpan<Rune>`・`Utf8StringMultiSpan`・`Utf8SearchValues` | `Utf8StringMemory`、`Utf8StringSequence` |
+| `Utf8StringSpan` | `byte`・`char`・`Rune`・`Utf8StringSpan` | `ReadOnlySpan<byte>`・`ReadOnlySpan<char>`・`ReadOnlySpan<Rune>`・`Utf8StringMultiSpan`・`Utf8SearchValues` | `Utf8StringSpan` |
 
 いずれも `StringSplitOptions`（`RemoveEmptyEntries` と `TrimEntries` の両方）を指定できます。
+
+`SplitEnumerable` / `SplitAnyEnumerable` も同じ区切りを受け取りますが、複数文字の区切りだけは
+`Utf8StringSpan` ではなく `Utf8StringMemory` です（LINQ 用のシーケンスはクラスで、クラスは
+`ref struct` のフィールドを持てないため）。`Utf8StringMemory` から `Utf8StringSpan` への暗黙変換が
+あるので `SplitEnumerable` で使える区切りは `Split` でも使えますが、逆は成り立ちません。
+`SplitEnumerable` に `"…"u8` リテラルは渡せないため、`Utf8String.Convert("::")` や `byte[]` を
+渡してください。
 
 `Utf8StringSpan` 版の区切り集合がバイト形式なのは、`ReadOnlySpan<Utf8StringSpan>` が作れないためです
 （`ref struct` は型引数に指定できません）。その代わりが `Utf8StringMultiSpan` で、最大 16 個の
@@ -1333,9 +1415,17 @@ foreach (Utf8StringSpan field in list.SplitAny(new Utf8StringMultiSpan(" , "u8, 
 マッチした区切りはまとめて消費されます。同じ位置で複数の値がマッチする場合は、集合で **先に並べた** 方が
 優先されます。`"::"` と `":"` を同じ集合に入れるなら `"::"` を先に置いてください。
 
-`Utf8StringSpan` 版の列挙子は `ref struct` です。`foreach` では使えますが
-`IEnumerable<Utf8StringSpan>` は実装していないため LINQ（`ToList()` や `Select` など）は使えません。
-必要な場合は `Utf8StringMemory` 版を使ってください。
+分割の列挙子はすべて `ref struct` なので、`Split` / `SplitAny` は 3 種類共通で `foreach` 専用です。
+LINQ を使いたい場合は、バイトがスタックの外にある `Utf8StringMemory` と `Utf8StringSequence` でのみ
+使える `SplitEnumerable` / `SplitAnyEnumerable` を使ってください。`Utf8StringSpan` 版が意図的に
+存在しないのは、`Utf8StringSpan` が `ref struct` で型引数に指定できず、
+`IEnumerable<Utf8StringSpan>` が作れないためです。スタック上の解析で `foreach` では足りない場合は、
+必要な切れ端をその場で集めるか、`Utf8StringMemory` から始めてください。
+
+`SplitAnyEnumerable` の `ReadOnlySpan<byte>` / `ReadOnlySpan<char>` / `ReadOnlySpan<Rune>`
+オーバーロードは `scoped` です。遅延シーケンスが区切りのスパンを保持するため、区切りのバッファは
+シーケンスと同じ期間生存させてください。区切りを再利用するなら `Utf8SearchValues` を使い、
+`stackalloc` したスパンを `SplitAnyEnumerable` に渡してはいけません。
 
 ### 置換と大文字 / 小文字変換
 
@@ -1675,14 +1765,17 @@ bad.Span.IsUtf8Valid();       // False
    `…AnyIndex` に比較の既定値はないので明示的に渡します。
 3. **`PadLeft` / `PadRight` が数えるのは文字数ではなく *バイト数** です。埋めも 1 バイトです。
    文字幅に揃えたい場合は `RuneCount` と比較し、マルチバイト文字での埋めは自身で実装してください。
-4. **`Split` / `SplitAny` の要素は、`Utf8StringSpan` に対しては `Utf8StringSpan`**、
-   `Utf8StringMemory` / `Utf8StringSequence` に対しては `Utf8StringSequence` です
-   （`Utf8StringMemory` でも `string` でもありません）。
-5. **`Utf8StringSpan` 版の分割列挙子は `ref struct`** で、`IEnumerable<Utf8StringSpan>` を実装しないため
-   LINQ は使えません。`SplitAny` が受け取るのは `ReadOnlySpan<byte>`・`Utf8StringMultiSpan`
-   （最大 16 個）・`Utf8SearchValues` だけで、`ReadOnlySpan<char>` / `ReadOnlySpan<Rune>` の
-   オーバーロードはありません。区切りを 1 つも保持しない `Utf8StringMultiSpan` では
-   `ArgumentOutOfRangeException` がスローされます。
+4. **`Split` / `SplitAny` の要素は呼び出し元と同じ型** です。`Utf8StringSpan` なら `Utf8StringSpan`、
+   `Utf8StringMemory` なら `Utf8StringMemory`、`Utf8StringSequence` なら `Utf8StringSequence`
+   （`string` ではありません）。`foreach (Utf8StringSequence f in memory.Split(…))` が今も
+   コンパイルされるのは、`Utf8StringMemory` から `Utf8StringSequence` への暗黙変換があるからです。
+   逆に複数文字の **区切り** は型が異なり、`Split` は `Utf8StringSpan`、`SplitEnumerable` は
+   `Utf8StringMemory` を受け取ります。
+5. **分割の列挙子はすべて `ref struct`** なので、3 種類共通で `Split` / `SplitAny` は LINQ を
+   一切使えません。`Select` や `ToList` が必要なら `Utf8StringMemory` / `Utf8StringSequence` の
+   `SplitEnumerable` / `SplitAnyEnumerable` を使ってください。`Utf8StringSpan` に LINQ の選択肢は
+   ありません。区切りを 1 つも保持しない `Utf8StringMultiSpan` では `ArgumentOutOfRangeException`、
+   空の `ReadOnlySpan<…>` の区切り集合では `ArgumentException` がスローされます。
 6. **`Replace` の戻り値は `Utf8StringSequence`** です。元が `Utf8StringMemory` でもそうです。
 7. **`Utf8StringSequence` の `Slice(Range)` が *指定できる* オフセットは `int` まで**です。境界の計算自体は
    `long` の演算で行うので 2 GiB を超えるシーケンスでも正しくスライスできますが、`Range` の端点は `Int32` のため

@@ -28,7 +28,7 @@ namespace YuuSaku.Text
     {
         private readonly Utf8StringSequence _source;
         private readonly StringSplitOptions _options;
-        private readonly ReadOnlyMemory<byte> _separators;
+        private readonly SearchValues<byte> _searchValues;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8StringSequenceBytesSplitAnyEnumerable"/> struct.<br/>
@@ -40,11 +40,11 @@ namespace YuuSaku.Text
         /// サブ文字列を区切るバイトのセット。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringSequenceBytesSplitAnyEnumerable(in Utf8StringSequence source, ReadOnlyMemory<byte> separators, StringSplitOptions options)
+        internal Utf8StringSequenceBytesSplitAnyEnumerable(in Utf8StringSequence source, scoped ReadOnlySpan<byte> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
-            _separators = separators;
+            _searchValues = SearchValues.Create(separators);
         }
 
         /// <summary>
@@ -81,7 +81,7 @@ namespace YuuSaku.Text
         {
             private readonly Utf8StringSequence _source;
             private readonly StringSplitOptions _options;
-            private ReadOnlyMemory<byte> _separators;
+            private readonly SearchValues<byte> _searchValues;
             private Utf8StringSequence _sliced;
             private Utf8StringSequence _current;
             private bool _last;
@@ -97,7 +97,7 @@ namespace YuuSaku.Text
             {
                 _source = enumerable._source;
                 _options = enumerable._options;
-                _separators = enumerable._separators;
+                _searchValues = enumerable._searchValues;
                 _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;
@@ -111,7 +111,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = Utf8String.IndexOfAny(in _sliced, _separators.Span, out _current, out _sliced);
+                var index = Utf8String.IndexOfAny(in _sliced, _searchValues, out _current, out _sliced);
 
                 while (index >= 0)
                 {
@@ -122,7 +122,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = Utf8String.IndexOfAny(in _sliced, _separators.Span, out _current, out _sliced);
+                        index = Utf8String.IndexOfAny(in _sliced, _searchValues, out _current, out _sliced);
                         continue;
                     }
 
@@ -236,7 +236,7 @@ namespace YuuSaku.Text
             /// Gets the current substring in the iteration.<br/>
             /// 反復処理中の現在のサブ文字列を取得します。
             /// </summary>
-            public Utf8StringSequence Current { get; private set; }
+            public Utf8StringSequence Current => _current;
 
             internal Enumerator(scoped in Utf8StringSequenceBytesSplitAnyRefEnumerable enumerable)
             {
@@ -262,7 +262,7 @@ namespace YuuSaku.Text
                 {
                     if (_options.HasFlag(StringSplitOptions.TrimEntries))
                     {
-                        Current = Current.Trim();
+                        _current = _current.Trim();
                     }
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))

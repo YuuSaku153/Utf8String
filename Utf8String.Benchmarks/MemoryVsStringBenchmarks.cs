@@ -192,7 +192,7 @@ public class MemoryVsStringBenchmarks : Utf8VsStringBenchmarkBase
     public long SplitString_Utf8()
     {
         long total = 0;
-        foreach (Utf8StringSequence entry in Utf8Memory.Split(StringSeparatorMemory))
+        foreach (Utf8StringMemory entry in Utf8Memory.Split(StringSeparatorMemory))
         {
             total += entry.Length;
         }
@@ -205,7 +205,7 @@ public class MemoryVsStringBenchmarks : Utf8VsStringBenchmarkBase
     public long SplitAny_Utf8()
     {
         long total = 0;
-        foreach (Utf8StringSequence entry in Utf8Memory.SplitAny(AnyOfBytes))
+        foreach (Utf8StringMemory entry in Utf8Memory.SplitAny(AnyOfBytes))
         {
             total += entry.Length;
         }
@@ -218,7 +218,7 @@ public class MemoryVsStringBenchmarks : Utf8VsStringBenchmarkBase
     public long SplitAnySearchValues_Utf8()
     {
         long total = 0;
-        foreach (Utf8StringSequence entry in Utf8Memory.SplitAny(AnyUtf8Values))
+        foreach (Utf8StringMemory entry in Utf8Memory.SplitAny(AnyUtf8Values))
         {
             total += entry.Length;
         }
