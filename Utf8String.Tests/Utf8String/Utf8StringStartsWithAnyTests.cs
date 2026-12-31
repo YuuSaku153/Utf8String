@@ -293,23 +293,6 @@ namespace Utf8String.Tests
             Assert.True(threw);
         }
 
-        /// <summary>
-        /// 空の検索値を渡すと StartBytes の対応する要素が初期化されない（バッファの残骸がそのまま残る）ことを示す。
-        /// </summary>
-        [Fact]
-        public void ConcatenateUtf8Strings_DoesNotInitializeStartByteForEmptyValue()
-        {
-            var values = ToMemories(B(""));
-            ReadOnlySpan<Utf8StringMemory> searchValues = values;
-            var buffer = new byte[ConcatenateUtf8Strings.GetBufferLength(in searchValues)];
-            buffer.AsSpan().Fill(0x61);
-
-            var concatenated = ConcatenateUtf8Strings.Create(in searchValues, buffer);
-
-            Assert.Equal(0, concatenated.Ranges[0].End.Value - concatenated.Ranges[0].Start.Value);
-            Assert.Equal((byte)'a', concatenated.StartBytes[0]);
-        }
-
         [Fact]
         public void RuneOverload_EncodesAsUtf8()
         {

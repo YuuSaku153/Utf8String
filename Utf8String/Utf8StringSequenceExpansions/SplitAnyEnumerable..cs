@@ -96,7 +96,7 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Utf8StringSequenceStringsSplitAnyEnumerable SplitAnyEnumerable(in this Utf8StringSequence source, scoped Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
         {
-            if (separators.Length == 0)
+            if (separators.Count == 0)
             {
                 throw new ArgumentException("Separators cannot be empty.", nameof(separators));
             }

@@ -274,7 +274,7 @@ namespace YuuSaku.Text
 
         private static long LastIndexOfAny(in this Utf8StringSequence source, Utf8StringMultiSpan searchValues, out int hitIndex)
         {
-            if (searchValues.Length <= 0)
+            if (searchValues.Count <= 0)
             {
                 hitIndex = -1;
                 return -1;
@@ -289,7 +289,7 @@ namespace YuuSaku.Text
             {
                 hitIndex = -1;
 
-                for (int i = 0; i < searchValues.Length; i++)
+                for (int i = 0; i < searchValues.Count; i++)
                 {
                     var length = searchValues[i].Length;
                     hitIndex++;

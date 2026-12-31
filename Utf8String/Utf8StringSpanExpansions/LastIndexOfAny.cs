@@ -241,7 +241,7 @@ namespace YuuSaku.Text
 
         internal static int LastIndexOfAny(this Utf8StringSpan source, Utf8StringMultiSpan searchValues, out int hitIndex)
         {
-            if (searchValues.Length <= 0)
+            if (searchValues.Count <= 0)
             {
                 hitIndex = -1;
                 return -1;
@@ -262,7 +262,7 @@ namespace YuuSaku.Text
                 var candidate = sliced.Slice(index);
                 hitIndex = -1;
 
-                for (int i = 0; i < searchValues.Length; i++)
+                for (int i = 0; i < searchValues.Count; i++)
                 {
                     var length = searchValues[i].Length;
                     if (candidate.Length >= length && candidate.Slice(0, length).SequenceEqual(searchValues[i]))

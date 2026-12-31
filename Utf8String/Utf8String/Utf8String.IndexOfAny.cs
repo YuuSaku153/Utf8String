@@ -59,8 +59,7 @@ namespace YuuSaku.Text
             /// 作業用バッファ。<see cref="GetBufferLength"/> が返す長さ以上が必要。</param>
             public IndexOfAnyHelper(scoped in ConcatenateUtf8Strings searchValues, scoped in Span<byte> buffer)
             {
-                var startBytes = searchValues.StartBytes;
-                var chunkCount = (startBytes.Length + 7) >> 3;
+                var chunkCount = (searchValues.Count + 7) >> 3;
                 var sizeVector = sizeof(Vector512<byte>);
                 int alignment = sizeVector - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeVector - 1));
 
@@ -74,7 +73,7 @@ namespace YuuSaku.Text
                 _ranges = searchValues.Ranges;
                 _startBytes = searchValues.StartBytes;
 
-                if (startBytes.Length >= ShuffleThreshold)
+                if (searchValues.Count >= ShuffleThreshold)
                 {
                     _isEnableShuffle = true;
                     _highNibbleTable = ref Unsafe.As<byte, Vector128<byte>>(ref buffer[alignment + sizeVector * chunkCount]);
@@ -86,8 +85,8 @@ namespace YuuSaku.Text
 
                     for (int chunkIndex = 0; chunkIndex < chunkCount; chunkIndex++)
                     {
-                        var remainingCount = Math.Min(8, startBytes.Length - chunkIndex * 8);
-                        var values = startBytes.Slice(chunkIndex * 8, remainingCount);
+                        var remainingCount = Math.Min(8, searchValues.Count - chunkIndex * 8);
+                        var values = _startBytes.Slice(chunkIndex * 8, remainingCount);
 
                         Unsafe.InitBlock(tableSpan, 0, 32);
                         byte flag = 1;
@@ -108,28 +107,27 @@ namespace YuuSaku.Text
             /// Initializes a new instance of the <see cref="IndexOfAnyHelper"/> struct that searches for any of the strings described by <paramref name="searchValues"/>, reusing the nibble shuffle tables that <see cref="Utf8SearchValues"/> has already prepared.<br/>
             /// <paramref name="searchValues"/> が表す文字列のいずれかを探す <see cref="IndexOfAnyHelper"/> のインスタンスを初期化し、<see cref="Utf8SearchValues"/> が事前に用意したニブル用シャッフルテーブルを再利用する。
             /// </summary>
-            /// <param name="searchValues">The prepared search values, which supply <see cref="Utf8SearchValues.StartBytes"/>, <see cref="Utf8SearchValues.Ranges"/>, <see cref="Utf8SearchValues.Concatenated"/>, <see cref="Utf8SearchValues.HighNibbleTable"/> and <see cref="Utf8SearchValues.LowNibbleTable"/>. <br/>
-            /// 事前に用意された検索値。<see cref="Utf8SearchValues.StartBytes"/>、<see cref="Utf8SearchValues.Ranges"/>、<see cref="Utf8SearchValues.Concatenated"/>、<see cref="Utf8SearchValues.HighNibbleTable"/>、<see cref="Utf8SearchValues.LowNibbleTable"/> を提供する。</param>
+            /// <param name="searchValues">The prepared search values, which supply <see cref="Utf8SearchValues.StartBytes"/>, <see cref="Utf8SearchValues.Ranges"/>, <see cref="Utf8SearchValues.Concatenated"/>, <see cref="Utf8SearchValues.HighNibbleTableSta"/> and <see cref="Utf8SearchValues.LowNibbleTableSta"/>. <br/>
+            /// 事前に用意された検索値。<see cref="Utf8SearchValues.StartBytes"/>、<see cref="Utf8SearchValues.Ranges"/>、<see cref="Utf8SearchValues.Concatenated"/>、<see cref="Utf8SearchValues.HighNibbleTableSta"/>、<see cref="Utf8SearchValues.LowNibbleTableSta"/> を提供する。</param>
             /// <param name="buffer">The scratch buffer, which must be at least as long as the value returned by <see cref="GetBufferLength"/>. <br/>
             /// 作業用バッファ。<see cref="GetBufferLength"/> が返す長さ以上が必要。</param>
             public IndexOfAnyHelper(Utf8SearchValues searchValues, scoped in Span<byte> buffer)
             {
-                var startBytes = searchValues.StartBytes;
-                var chunkCount = (startBytes.Length + 7) >> 3;
+                var chunkCount = (searchValues.Count + 7) >> 3;
                 var sizeVector = sizeof(Vector512<byte>);
                 int alignment = sizeVector - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeVector - 1));
 
                 _searchValueChunkCount = chunkCount;
                 _matchedFlags = ref Unsafe.As<byte, Vector512<byte>>(ref buffer[alignment]);
                 _isEnableShuffle = false;
-                _highNibbleTable = ref Unsafe.AsRef(in searchValues.HighNibbleTable[0]);
-                _lowNibbleTable = ref Unsafe.AsRef(in searchValues.LowNibbleTable[0]);
+                _highNibbleTable = ref Unsafe.AsRef(in searchValues.HighNibbleTableSta[0]);
+                _lowNibbleTable = ref Unsafe.AsRef(in searchValues.LowNibbleTableSta[0]);
 
                 _concatenated = searchValues.Concatenated;
                 _ranges = searchValues.Ranges;
                 _startBytes = searchValues.StartBytes;
 
-                if (startBytes.Length >= ShuffleThreshold)
+                if (searchValues.Count >= ShuffleThreshold)
                 {
                     _isEnableShuffle = true;
                 }
@@ -690,7 +688,6 @@ namespace YuuSaku.Text
                                 {
                                     readSequence = source.Slice(0, source.GetPosition(targetIndex, remainingTarget.Position));
                                     unreadSequence = source.Slice(source.GetPosition(targetIndex + 1, remainingTarget.Position));
-                                    unreadSequence = remainingTarget.UnreadSequence.Slice(targetIndex + 1);
                                     matchIndex = valueIndex;
                                     return index + targetIndex;
                                 }
@@ -1776,15 +1773,15 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static long IndexOfAny(in Utf8StringSequence source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
         {
-            if (searchValues.StartBytes.Length <= 0)
+            if (searchValues.Count <= 0)
             {
                 matchIndex = -1;
                 return -1;
             }
 
-            if (source.Length >= 64 || searchValues.StartBytes.Length > 16)
+            if (source.Length >= 64 || searchValues.Count > 16)
             {
-                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes.Length);
+                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
                 using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
                 return helper.IndexOfAny(source, out _, out _, out matchIndex);
@@ -1812,15 +1809,15 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int IndexOfAny(Utf8StringSpan source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
         {
-            if (searchValues.StartBytes.Length <= 0)
+            if (searchValues.Count <= 0)
             {
                 matchIndex = -1;
                 return -1;
             }
 
-            if (source.Length >= 64 || searchValues.StartBytes.Length > 16)
+            if (source.Length >= 64 || searchValues.Count > 16)
             {
-                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes.Length);
+                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
                 using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
                 return helper.IndexOfAny(source, out _, out _, out matchIndex);
@@ -1836,7 +1833,7 @@ namespace YuuSaku.Text
         {
             var buffer = (stackalloc byte[16]);
             var startBytes = searchValues.StartBytes;
-            startBytes.Slice(0, startBytes.Length).CopyTo(buffer);
+            startBytes.Slice(0, searchValues.Count).CopyTo(buffer);
             var searchVector = Vector128.LoadUnsafe(in buffer[0]);
 
             for (int j = 0; j < source.Length; j++)
@@ -1847,7 +1844,7 @@ namespace YuuSaku.Text
 
                 if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
                 {
-                    for (int k = 0; k < startBytes.Length; k++)
+                    for (int k = 0; k < searchValues.Count; k++)
                     {
                         if (ans.GetElement(k) != 0)
                         {
@@ -1893,15 +1890,15 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static long IndexOfAny(in Utf8StringSequence source, Utf8SearchValues searchValues, out int matchIndex)
         {
-            if (searchValues.StartBytes.Length <= 0)
+            if (searchValues.Count <= 0)
             {
                 matchIndex = -1;
                 return -1;
             }
 
-            if (source.Length >= 32 || searchValues.StartBytes.Length > 16)
+            if (source.Length >= 32 || searchValues.Count > 16)
             {
-                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes.Length);
+                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
                 using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
                 return helper.IndexOfAny(source, out _, out _, out matchIndex);
@@ -1929,15 +1926,15 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int IndexOfAny(Utf8StringSpan source, Utf8SearchValues searchValues, out int matchIndex)
         {
-            if (searchValues.StartBytes.Length <= 0)
+            if (searchValues.Count <= 0)
             {
                 matchIndex = -1;
                 return -1;
             }
 
-            if (source.Length >= 32 || searchValues.StartBytes.Length > 16)
+            if (source.Length >= 32 || searchValues.Count > 16)
             {
-                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes.Length);
+                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
                 using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
                 return helper.IndexOfAny(source, out _, out _, out matchIndex);
@@ -1953,7 +1950,7 @@ namespace YuuSaku.Text
         {
             var buffer = (stackalloc byte[16]);
             var startBytes = searchValues.StartBytes;
-            startBytes.Slice(0, startBytes.Length).CopyTo(buffer);
+            startBytes.Slice(0, searchValues.Count).CopyTo(buffer);
             var searchVector = Vector128.LoadUnsafe(in buffer[0]);
 
             for (int j = 0; j < source.Length; j++)
@@ -1964,7 +1961,7 @@ namespace YuuSaku.Text
 
                 if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
                 {
-                    for (int k = 0; k < startBytes.Length; k++)
+                    for (int k = 0; k < searchValues.Count; k++)
                     {
                         if (ans.GetElement(k) != 0)
                         {
@@ -2010,7 +2007,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static long IndexOfAny(in Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues, out int matchIndex)
         {
-            if (searchValues.Length <= 0)
+            if (searchValues.Count <= 0)
             {
                 matchIndex = -1;
                 return -1;
@@ -2019,7 +2016,7 @@ namespace YuuSaku.Text
             if (source.Length >= 64)
             {
                 var bufferLength1 = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
-                var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes.Length);
+                var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
                 using var buffer = new BytesAllocator(bufferLength1 + bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span.Slice(0, bufferLength1));
                 var helper = new IndexOfAnyHelper(concatenate, buffer.Span.Slice(bufferLength1));
@@ -2048,7 +2045,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int IndexOfAny(Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int matchIndex)
         {
-            if (searchValues.Length <= 0)
+            if (searchValues.Count <= 0)
             {
                 matchIndex = -1;
                 return -1;
@@ -2059,7 +2056,7 @@ namespace YuuSaku.Text
                 var bufferLength1 = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
                 using var buffer1 = new BytesAllocator(bufferLength1, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer1.Span);
-                var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.StartBytes.Length);
+                var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
                 using var buffer2 = new BytesAllocator(bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(concatenate, buffer2.Span);
                 return helper.IndexOfAny(source, out _, out _, out matchIndex);
@@ -2083,7 +2080,7 @@ namespace YuuSaku.Text
 
                 if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
                 {
-                    for (int k = 0; k < searchValues.Length; k++)
+                    for (int k = 0; k < searchValues.Count; k++)
                     {
                         if (ans.GetElement(k) != 0)
                         {

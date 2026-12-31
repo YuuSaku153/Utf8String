@@ -28,8 +28,10 @@ namespace YuuSaku.Text
         private readonly SearchValues<byte> _searchValues;
 
         private readonly ReadOnlyMemory<byte> _nibbleTable;
-        private readonly Range _highNibbleTable;
-        private readonly Range _lowNibbleTable;
+        private readonly Range _highNibbleTableSta;
+        private readonly Range _lowNibbleTableSta;
+        private readonly Range _highNibbleTableEnd;
+        private readonly Range _lowNibbleTableEnd;
 
         internal ReadOnlySpan<byte> Concatenated => _concatenated.Span;
         internal ReadOnlySpan<Range> Ranges => MemoryMarshal.Cast<byte, Range>(_buffer.Span).Slice(0, _startBytes.Length);
@@ -38,8 +40,10 @@ namespace YuuSaku.Text
         internal readonly int Count;
         internal readonly int MaxLength;
         internal SearchValues<byte> SearchBytes => _searchValues;
-        internal ReadOnlySpan<Vector128<byte>> HighNibbleTable => MemoryMarshal.Cast<byte, Vector128<byte>>(_nibbleTable.Span[_highNibbleTable]);
-        internal ReadOnlySpan<Vector128<byte>> LowNibbleTable => MemoryMarshal.Cast<byte, Vector128<byte>>(_nibbleTable.Span[_lowNibbleTable]);
+        internal ReadOnlySpan<Vector128<byte>> HighNibbleTableSta => MemoryMarshal.Cast<byte, Vector128<byte>>(_nibbleTable.Span[_highNibbleTableSta]);
+        internal ReadOnlySpan<Vector128<byte>> LowNibbleTableSta => MemoryMarshal.Cast<byte, Vector128<byte>>(_nibbleTable.Span[_lowNibbleTableSta]);
+        internal ReadOnlySpan<Vector128<byte>> HighNibbleTableEnd => MemoryMarshal.Cast<byte, Vector128<byte>>(_nibbleTable.Span[_highNibbleTableEnd]);
+        internal ReadOnlySpan<Vector128<byte>> LowNibbleTableEnd => MemoryMarshal.Cast<byte, Vector128<byte>>(_nibbleTable.Span[_lowNibbleTableEnd]);
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8SearchValues"/> class with the specified values.<br/>
@@ -69,7 +73,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Length, nameof(values));
 
             var chunkCount = (values.Length + 7) / 8;
-            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 2);
+            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4);
 
             foreach (var s in values)
             {
@@ -113,19 +117,24 @@ namespace YuuSaku.Text
             MaxLength = maxLength;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
-            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length * 2 + connected.Length);
+            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length + endBytes.Length + connected.Length);
             var nibbleTableSpan = nibbleTable.Span;
             int alignment = sizeof(Vector128<byte>) - (int)((nint)Unsafe.AsPointer(ref nibbleTableSpan[0]) & (sizeof(Vector128<byte>) - 1));
 
             _nibbleTable = nibbleTable.Slice(alignment);
             nibbleTableSpan = nibbleTableSpan.Slice(alignment);
 
-            _highNibbleTable = new Range(0, sizeof(Vector128<byte>) * chunkCount);
-            _lowNibbleTable = new Range(_highNibbleTable.End.Value, _highNibbleTable.End.Value + sizeof(Vector128<byte>) * chunkCount);
-            var highNibbleTableSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTable]);
-            var lowNibbleTableSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTable]);
+            _highNibbleTableSta = new Range(0, sizeof(Vector128<byte>) * chunkCount);
+            _lowNibbleTableSta = new Range(_highNibbleTableSta.End.Value, _highNibbleTableSta.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            _highNibbleTableEnd = new Range(_lowNibbleTableSta.End.Value, _lowNibbleTableSta.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            _lowNibbleTableEnd = new Range(_highNibbleTableEnd.End.Value, _highNibbleTableEnd.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            var highNibbleTableStaSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTableSta]);
+            var lowNibbleTableStaSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTableSta]);
+            var highNibbleTableEndSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTableEnd]);
+            var lowNibbleTableEndSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTableEnd]);
 
-            CreateNibbleTable(highNibbleTableSpan, lowNibbleTableSpan, startBytesSpan);
+            CreateNibbleTable(highNibbleTableStaSpan, lowNibbleTableStaSpan, startBytesSpan);
+            CreateNibbleTable(highNibbleTableEndSpan, lowNibbleTableEndSpan, endBytesSpan);
         }
 
         /// <summary>
@@ -139,27 +148,27 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public Utf8SearchValues(scoped in Utf8StringMultiSpan values)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Length, nameof(values));
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Count, nameof(values));
 
-            var chunkCount = (values.Length + 7) / 8;
-            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 2);
+            var chunkCount = (values.Count + 7) / 8;
+            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4);
 
-            for (int i = 0; i < values.Length; i++)
+            for (int i = 0; i < values.Count; i++)
             {
                 length += (long)values[i].Length + 2 + sizeof(Range);
             }
 
             var buffer = new Memory<byte>(new byte[checked((int)length)]);
-            var ranges = MemoryMarshal.Cast<byte, Range>(buffer.Span).Slice(0, values.Length);
-            var endBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
-            var startBytes = buffer.Slice(ranges.Length * sizeof(Range) + values.Length, values.Length);
-            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length + values.Length);
+            var ranges = MemoryMarshal.Cast<byte, Range>(buffer.Span).Slice(0, values.Count);
+            var endBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Count);
+            var startBytes = buffer.Slice(ranges.Length * sizeof(Range) + values.Count, values.Count);
+            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Count + values.Count);
             var startBytesSpan = startBytes.Span;
             var endBytesSpan = endBytes.Span;
             var position = 0;
             var maxLength = 0;
 
-            for (int i = 0; i < values.Length; i++)
+            for (int i = 0; i < values.Count; i++)
             {
                 var slice = connected.Slice(position, values[i].Length).Span;
                 values[i].CopyTo(slice);
@@ -179,21 +188,26 @@ namespace YuuSaku.Text
             _startBytes = startBytes;
             Count = startBytes.Length;
             MaxLength = maxLength;
-            _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
+            _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Count));
 
-            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length * 2 + connected.Length);
+            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length + endBytes.Length + connected.Length);
             var nibbleTableSpan = nibbleTable.Span;
             int alignment = sizeof(Vector128<byte>) - (int)((nint)Unsafe.AsPointer(ref nibbleTableSpan[0]) & (sizeof(Vector128<byte>) - 1));
 
             _nibbleTable = nibbleTable.Slice(alignment);
             nibbleTableSpan = nibbleTableSpan.Slice(alignment);
 
-            _highNibbleTable = new Range(0, sizeof(Vector128<byte>) * chunkCount);
-            _lowNibbleTable = new Range(_highNibbleTable.End.Value, _highNibbleTable.End.Value + sizeof(Vector128<byte>) * chunkCount);
-            var highNibbleTableSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTable]);
-            var lowNibbleTableSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTable]);
+            _highNibbleTableSta = new Range(0, sizeof(Vector128<byte>) * chunkCount);
+            _lowNibbleTableSta = new Range(_highNibbleTableSta.End.Value, _highNibbleTableSta.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            _highNibbleTableEnd = new Range(_lowNibbleTableSta.End.Value, _lowNibbleTableSta.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            _lowNibbleTableEnd = new Range(_highNibbleTableEnd.End.Value, _highNibbleTableEnd.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            var highNibbleTableStaSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTableSta]);
+            var lowNibbleTableStaSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTableSta]);
+            var highNibbleTableEndSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTableEnd]);
+            var lowNibbleTableEndSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTableEnd]);
 
-            CreateNibbleTable(highNibbleTableSpan, lowNibbleTableSpan, startBytesSpan);
+            CreateNibbleTable(highNibbleTableStaSpan, lowNibbleTableStaSpan, startBytesSpan);
+            CreateNibbleTable(highNibbleTableEndSpan, lowNibbleTableEndSpan, endBytesSpan);
         }
 
         /// <summary>
@@ -211,7 +225,7 @@ namespace YuuSaku.Text
 
             var tmp = (stackalloc byte[4]);
             var chunkCount = (values.Length + 7) / 8;
-            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 2);
+            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4);
 
             for (int i = 0; i < values.Length; i++)
             {
@@ -251,19 +265,24 @@ namespace YuuSaku.Text
             MaxLength = maxLength;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
-            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length * 2 + connected.Length);
+            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length + endBytes.Length + connected.Length);
             var nibbleTableSpan = nibbleTable.Span;
             int alignment = sizeof(Vector128<byte>) - (int)((nint)Unsafe.AsPointer(ref nibbleTableSpan[0]) & (sizeof(Vector128<byte>) - 1));
 
             _nibbleTable = nibbleTable.Slice(alignment);
             nibbleTableSpan = nibbleTableSpan.Slice(alignment);
 
-            _highNibbleTable = new Range(0, sizeof(Vector128<byte>) * chunkCount);
-            _lowNibbleTable = new Range(_highNibbleTable.End.Value, _highNibbleTable.End.Value + sizeof(Vector128<byte>) * chunkCount);
-            var highNibbleTableSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTable]);
-            var lowNibbleTableSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTable]);
+            _highNibbleTableSta = new Range(0, sizeof(Vector128<byte>) * chunkCount);
+            _lowNibbleTableSta = new Range(_highNibbleTableSta.End.Value, _highNibbleTableSta.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            _highNibbleTableEnd = new Range(_lowNibbleTableSta.End.Value, _lowNibbleTableSta.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            _lowNibbleTableEnd = new Range(_highNibbleTableEnd.End.Value, _highNibbleTableEnd.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            var highNibbleTableStaSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTableSta]);
+            var lowNibbleTableStaSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTableSta]);
+            var highNibbleTableEndSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTableEnd]);
+            var lowNibbleTableEndSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTableEnd]);
 
-            CreateNibbleTable(highNibbleTableSpan, lowNibbleTableSpan, startBytesSpan);
+            CreateNibbleTable(highNibbleTableStaSpan, lowNibbleTableStaSpan, startBytesSpan);
+            CreateNibbleTable(highNibbleTableEndSpan, lowNibbleTableEndSpan, endBytesSpan);
         }
 
         /// <summary>
@@ -281,7 +300,7 @@ namespace YuuSaku.Text
 
             var tmp = (stackalloc byte[4]);
             var chunkCount = (values.Length + 7) / 8;
-            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 2);
+            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4);
 
             for (int i = 0; i < values.Length; i++)
             {
@@ -321,19 +340,24 @@ namespace YuuSaku.Text
             MaxLength = maxLength;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
-            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length * 2 + connected.Length);
+            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length + endBytes.Length + connected.Length);
             var nibbleTableSpan = nibbleTable.Span;
             int alignment = sizeof(Vector128<byte>) - (int)((nint)Unsafe.AsPointer(ref nibbleTableSpan[0]) & (sizeof(Vector128<byte>) - 1));
 
             _nibbleTable = nibbleTable.Slice(alignment);
             nibbleTableSpan = nibbleTableSpan.Slice(alignment);
 
-            _highNibbleTable = new Range(0, sizeof(Vector128<byte>) * chunkCount);
-            _lowNibbleTable = new Range(_highNibbleTable.End.Value, _highNibbleTable.End.Value + sizeof(Vector128<byte>) * chunkCount);
-            var highNibbleTableSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTable]);
-            var lowNibbleTableSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTable]);
+            _highNibbleTableSta = new Range(0, sizeof(Vector128<byte>) * chunkCount);
+            _lowNibbleTableSta = new Range(_highNibbleTableSta.End.Value, _highNibbleTableSta.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            _highNibbleTableEnd = new Range(_lowNibbleTableSta.End.Value, _lowNibbleTableSta.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            _lowNibbleTableEnd = new Range(_highNibbleTableEnd.End.Value, _highNibbleTableEnd.End.Value + sizeof(Vector128<byte>) * chunkCount);
+            var highNibbleTableStaSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTableSta]);
+            var lowNibbleTableStaSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTableSta]);
+            var highNibbleTableEndSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_highNibbleTableEnd]);
+            var lowNibbleTableEndSpan = MemoryMarshal.Cast<byte, Vector128<byte>>(nibbleTableSpan[_lowNibbleTableEnd]);
 
-            CreateNibbleTable(highNibbleTableSpan, lowNibbleTableSpan, startBytesSpan);
+            CreateNibbleTable(highNibbleTableStaSpan, lowNibbleTableStaSpan, startBytesSpan);
+            CreateNibbleTable(highNibbleTableEndSpan, lowNibbleTableEndSpan, endBytesSpan);
         }
 
         [SkipLocalsInit]

@@ -17,13 +17,13 @@ namespace YuuSaku.Text
     /// <remarks>
     /// This structure is 168 bytes on 64-bit processes: sixteen references to the spans (128 bytes), the sixteen
     /// span lengths (16 bytes), the sixteen first bytes used to prefilter separator matches (16 bytes), and
-    /// <see cref="Length"/> (4 bytes) plus padding. Only the location of each UTF-8 byte sequence is held; the
+    /// <see cref="Count"/> (4 bytes) plus padding. Only the location of each UTF-8 byte sequence is held; the
     /// bytes themselves stay in the source passed to the constructor and are never copied into the structure.
     /// The 255 byte limit enforced by the constructors follows from storing each span length as a single byte,
     /// not from reserving inline storage for the strings. The container allocates no memory of its own and the
     /// total number of bytes it can describe is unbounded.<br/>
     /// この構造体のサイズは 64 ビットプロセスで 168 バイトです（スパンへの参照 16 個で 128 バイト、各スパンの長さ
-    /// 16 バイト、分離候補の絞り込みに使う各スパンの先頭バイト 16 バイト、<see cref="Length"/> 4 バイト、および
+    /// 16 バイト、分離候補の絞り込みに使う各スパンの先頭バイト 16 バイト、<see cref="Count"/> 4 バイト、および
     /// パディング）。保持するのは各 UTF-8 バイト列の位置だけであり、バイト列自体はコンストラクタに渡されたソース側に
     /// 留まり、構造体にはコピーされません。コンストラクタが課す 255 バイトの制限は、各スパンの長さを 1 バイトで
     /// 保存していることに由来するもので、文字列用の領域をインラインで確保していることによるものではありません。
@@ -66,7 +66,7 @@ namespace YuuSaku.Text
             get
             {
                 ref readonly byte firstRef = ref MemoryMarshal.AsRef<byte>(_startBytes);
-                return MemoryMarshal.CreateReadOnlySpan(in firstRef, Length);
+                return MemoryMarshal.CreateReadOnlySpan(in firstRef, Count);
             }
         }
 
@@ -74,7 +74,7 @@ namespace YuuSaku.Text
         /// Gets the number of spans held by this instance.<br/>
         /// このインスタンスが保持するスパンの数。
         /// </summary>
-        public readonly int Length { get; }
+        public readonly int Count { get; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Utf8StringMultiSpan"/> structure from one UTF-8 string span.<br/>
@@ -90,7 +90,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span0.Length, nameof(span0));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span0.Length, 255, nameof(span0));
 
-            Length = 1;
+            Count = 1;
             _lens = default;
             _startBytes = default;
 
@@ -131,7 +131,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span1.Length, nameof(span1));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span1.Length, 255, nameof(span1));
 
-            Length = 2;
+            Count = 2;
             _lens = default;
             _startBytes = default;
 
@@ -176,7 +176,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span2.Length, nameof(span2));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span2.Length, 255, nameof(span2));
 
-            Length = 3;
+            Count = 3;
             _lens = default;
             _startBytes = default;
 
@@ -225,7 +225,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span3.Length, nameof(span3));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span3.Length, 255, nameof(span3));
 
-            Length = 4;
+            Count = 4;
             _lens = default;
             _startBytes = default;
 
@@ -280,7 +280,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span4.Length, nameof(span4));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span4.Length, 255, nameof(span4));
 
-            Length = 5;
+            Count = 5;
             _lens = default;
             _startBytes = default;
 
@@ -339,7 +339,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span5.Length, nameof(span5));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span5.Length, 255, nameof(span5));
 
-            Length = 6;
+            Count = 6;
             _lens = default;
             _startBytes = default;
 
@@ -402,7 +402,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span6.Length, nameof(span6));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span6.Length, 255, nameof(span6));
 
-            Length = 7;
+            Count = 7;
             _lens = default;
             _startBytes = default;
 
@@ -469,7 +469,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span7.Length, nameof(span7));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span7.Length, 255, nameof(span7));
 
-            Length = 8;
+            Count = 8;
             _lens = default;
             _startBytes = default;
 
@@ -541,7 +541,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span8.Length, nameof(span8));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span8.Length, 255, nameof(span8));
 
-            Length = 9;
+            Count = 9;
             _lens = default;
             _startBytes = default;
 
@@ -617,7 +617,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span9.Length, nameof(span9));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span9.Length, 255, nameof(span9));
 
-            Length = 10;
+            Count = 10;
             _lens = default;
             _startBytes = default;
 
@@ -697,7 +697,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span10.Length, nameof(span10));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span10.Length, 255, nameof(span10));
 
-            Length = 11;
+            Count = 11;
             _lens = default;
             _startBytes = default;
 
@@ -781,7 +781,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span11.Length, nameof(span11));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span11.Length, 255, nameof(span11));
 
-            Length = 12;
+            Count = 12;
             _lens = default;
             _startBytes = default;
 
@@ -870,7 +870,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span12.Length, nameof(span12));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span12.Length, 255, nameof(span12));
 
-            Length = 13;
+            Count = 13;
             _lens = default;
             _startBytes = default;
 
@@ -963,7 +963,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span13.Length, nameof(span13));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span13.Length, 255, nameof(span13));
 
-            Length = 14;
+            Count = 14;
             _lens = default;
             _startBytes = default;
 
@@ -1060,7 +1060,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span14.Length, nameof(span14));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span14.Length, 255, nameof(span14));
 
-            Length = 15;
+            Count = 15;
             _lens = default;
             _startBytes = default;
 
@@ -1161,7 +1161,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(span15.Length, nameof(span15));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(span15.Length, 255, nameof(span15));
 
-            Length = 16;
+            Count = 16;
             _lens = default;
             _startBytes = default;
 
@@ -1228,7 +1228,7 @@ namespace YuuSaku.Text
         {
             get
             {
-                if ((uint)index >= (uint)Length)
+                if ((uint)index >= (uint)Count)
                     throw new IndexOutOfRangeException();
 
                 ref Ref firstRef = ref Unsafe.AsRef(in _span0);

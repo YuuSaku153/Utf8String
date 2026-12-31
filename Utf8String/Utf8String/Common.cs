@@ -74,7 +74,7 @@ namespace YuuSaku.Text
         {
             var position = 0;
 
-            for (int i = 0; i < strings.Length; i++)
+            for (int i = 0; i < strings.Count; i++)
             {
                 var charcter = strings[i];
                 var slice = bytesArray.Slice(position, charcter.Length);

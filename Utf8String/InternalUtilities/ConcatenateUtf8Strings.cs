@@ -98,7 +98,7 @@ namespace YuuSaku.Text
         public static int GetBufferLength(scoped in Utf8StringMultiSpan strings)
         {
             long length = sizeof(Range);
-            for (int i = 0; i < strings.Length; i++)
+            for (int i = 0; i < strings.Count; i++)
             {
                 length += (long)strings[i].Length + 2 + sizeof(Range);
             }
@@ -195,14 +195,14 @@ namespace YuuSaku.Text
         public static ConcatenateUtf8Strings Create(scoped in Utf8StringMultiSpan strings, Span<byte> buffer)
         {
             var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
-            var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Length);
-            var endBytes = alignment.Slice(ranges.Length * sizeof(Range), strings.Length);
-            var startBytes = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length, strings.Length);
-            var connected = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length + strings.Length);
+            var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Count);
+            var endBytes = alignment.Slice(ranges.Length * sizeof(Range), strings.Count);
+            var startBytes = alignment.Slice(ranges.Length * sizeof(Range) + strings.Count, strings.Count);
+            var connected = alignment.Slice(ranges.Length * sizeof(Range) + strings.Count + strings.Count);
             var position = 0;
             var maxLength = 0;
 
-            for (int i = 0; i < strings.Length; i++)
+            for (int i = 0; i < strings.Count; i++)
             {
                 var charcter = strings[i];
                 var slice = connected.Slice(position, strings[i].Length);
@@ -253,6 +253,8 @@ namespace YuuSaku.Text
                 var slice = connected.Slice(position, strings[i].Length);
                 strings[i].CopyTo(slice);
                 ranges[i] = new Range(position, position + slice.Length);
+                startBytes[i] = 0;
+                endBytes[i] = 0;
                 if (slice.Length > 0)
                 {
                     startBytes[i] = slice[0];
