@@ -86,7 +86,7 @@ namespace YuuSaku.Text
             internal Enumerator(in Utf8StringSequence source)
             {
                 _source = source;
-                _remaining = source.Slice(0);
+                _remaining = source;
                 _current = default;
             }
 
@@ -117,7 +117,21 @@ namespace YuuSaku.Text
                 {
                     return false;
                 }
-                _current = _remaining.FirstSpan[0];
+
+                var firstSpan = _remaining.FirstSpan;
+                byte firstByte;
+
+                if (firstSpan.Length > 0)
+                {
+                    firstByte = firstSpan[0];
+                }
+                else
+                {
+                    var reader = new SequenceReader<byte>(_remaining);
+                    reader.TryPeek(out firstByte);
+                }
+
+                _current = firstByte;
                 _remaining = _remaining.Slice(1);
                 return true;
             }
@@ -128,7 +142,7 @@ namespace YuuSaku.Text
             /// </summary>
             public void Reset()
             {
-                _remaining = _source.Slice(0);
+                _remaining = _source;
                 _current = default;
             }
 
@@ -140,12 +154,12 @@ namespace YuuSaku.Text
             /// 反復処理するために使用できる列挙子。</returns>
             public IEnumerator GetEnumerator()
             {
-                return this;
+                return new Enumerator(_source);
             }
 
             IEnumerator<byte> IEnumerable<byte>.GetEnumerator()
             {
-                return this;
+                return new Enumerator(_source);
             }
         }
 
@@ -172,7 +186,7 @@ namespace YuuSaku.Text
             internal RuneEnumerator(in ReadOnlySequence<byte> source, bool replaceInvalidSequences = true)
             {
                 _staarPoint = source;
-                _remaining = source.Slice(0);
+                _remaining = source;
                 _current = default;
                 _replaceInvalidSequences = replaceInvalidSequences;
             }
@@ -290,12 +304,12 @@ namespace YuuSaku.Text
 
             IEnumerator IEnumerable.GetEnumerator()
             {
-                return this;
+                return new RuneEnumerator(_staarPoint, _replaceInvalidSequences);
             }
 
             IEnumerator<Rune> IEnumerable<Rune>.GetEnumerator()
             {
-                return this;
+                return new RuneEnumerator(_staarPoint, _replaceInvalidSequences);
             }
         }
 
@@ -324,7 +338,7 @@ namespace YuuSaku.Text
             internal CharEnumerator(in ReadOnlySequence<byte> source, bool replaceInvalidSequences = true)
             {
                 _staarPoint = source;
-                _remaining = source.Slice(0);
+                _remaining = source;
                 _current = default;
                 _next = default;
                 _replaceInvalidSequences = replaceInvalidSequences;
@@ -447,19 +461,19 @@ namespace YuuSaku.Text
             /// </summary>
             public void Reset()
             {
-                _remaining = _staarPoint.Slice(0);
+                _remaining = _staarPoint;
                 _current = default;
                 _next = default;
             }
 
             IEnumerator IEnumerable.GetEnumerator()
             {
-                return this;
+                return new CharEnumerator(_staarPoint, _replaceInvalidSequences);
             }
 
             IEnumerator<char> IEnumerable<char>.GetEnumerator()
             {
-                return this;
+                return new CharEnumerator(_staarPoint, _replaceInvalidSequences);
             }
         }
 

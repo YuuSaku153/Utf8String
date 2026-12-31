@@ -72,8 +72,19 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            value = value.Slice(0);
-            var target = value.FirstSpan[0];
+            var firstSpan = value.FirstSpan;
+            byte firstByte;
+
+            if (firstSpan.Length > 0)
+            {
+                firstByte = firstSpan[0];
+            }
+            else
+            {
+                (new SequenceReader<byte>(value)).TryPeek(out firstByte);
+            }
+
+            var target = firstByte;
             var length = (int)value.Length;
             var position = 0;
             var index = 0;

@@ -60,12 +60,12 @@ namespace YuuSaku.Text
 
         IEnumerator IEnumerable.GetEnumerator()
         {
-            return GetEnumerator();
+            return new Enumerator(this);
         }
 
         IEnumerator<Utf8StringSequence> IEnumerable<Utf8StringSequence>.GetEnumerator()
         {
-            return GetEnumerator();
+            return new Enumerator(this);
         }
 
         /// <summary>
@@ -116,6 +116,11 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
+                if (_buffer == null)
+                {
+                    throw new ObjectDisposedException(nameof(Utf8StringSequenceStringsSplitAnyEnumerable));
+                }
+
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
                 var index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
 
@@ -165,6 +170,11 @@ namespace YuuSaku.Text
             /// </summary>
             public void Reset()
             {
+                if (_buffer == null)
+                {
+                    throw new ObjectDisposedException(nameof(Utf8StringSequenceStringsSplitAnyEnumerable));
+                }
+
                 _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;

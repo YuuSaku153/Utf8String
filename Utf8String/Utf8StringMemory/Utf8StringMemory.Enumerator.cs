@@ -133,12 +133,12 @@ namespace YuuSaku.Text
             /// 反復処理するために使用できる列挙子。</returns>
             public IEnumerator GetEnumerator()
             {
-                return this;
+                return new Enumerator(_source);
             }
 
             IEnumerator<byte> IEnumerable<byte>.GetEnumerator()
             {
-                return this;
+                return new Enumerator(_source);
             }
         }
 
@@ -249,12 +249,12 @@ namespace YuuSaku.Text
 
             IEnumerator IEnumerable.GetEnumerator()
             {
-                return this;
+                return new RuneEnumerator(_staarPoint, _replaceInvalidSequences);
             }
 
             IEnumerator<Rune> IEnumerable<Rune>.GetEnumerator()
             {
-                return this;
+                return new RuneEnumerator(_staarPoint, _replaceInvalidSequences);
             }
         }
 
@@ -384,12 +384,12 @@ namespace YuuSaku.Text
 
             IEnumerator IEnumerable.GetEnumerator()
             {
-                return this;
+                return new CharEnumerator(_staarPoint, _replaceInvalidSequences);
             }
 
             IEnumerator<char> IEnumerable<char>.GetEnumerator()
             {
-                return this;
+                return new CharEnumerator(_staarPoint, _replaceInvalidSequences);
             }
         }
 

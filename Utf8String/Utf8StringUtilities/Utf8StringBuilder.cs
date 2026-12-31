@@ -118,15 +118,13 @@ namespace YuuSaku.Text
         {
             if (sequence.Length > 0)
             {
-                var sequencesl = sequence.Slice(0);
-
-                if (sequencesl.IsSingleSegment)
+                if (sequence.IsSingleSegment)
                 {
-                    Append(sequencesl.First);
+                    Append(sequence.First);
                 }
                 else
                 {
-                    foreach (var segment in sequencesl.AsSequence())
+                    foreach (var segment in sequence.AsSequence())
                     {
                         Append(segment);
                     }

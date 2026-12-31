@@ -223,7 +223,7 @@ namespace YuuSaku.Text
         {
             if (sequence.Length > 0)
             {
-                var sequencesl = sequence.Slice(0);
+                var sequencesl = sequence.AsSequence();
 
                 if (sequencesl.IsSingleSegment)
                 {
@@ -231,7 +231,7 @@ namespace YuuSaku.Text
                 }
                 else
                 {
-                    foreach (var segment in sequencesl.AsSequence())
+                    foreach (var segment in sequencesl)
                     {
                         Append(segment.Span);
                     }

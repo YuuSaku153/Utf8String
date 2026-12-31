@@ -60,12 +60,12 @@ namespace YuuSaku.Text
 
         IEnumerator IEnumerable.GetEnumerator()
         {
-            return GetEnumerator();
+            return new Enumerator(this);
         }
 
         IEnumerator<Utf8StringSequence> IEnumerable<Utf8StringSequence>.GetEnumerator()
         {
-            return GetEnumerator();
+            return new Enumerator(this);
         }
 
         /// <summary>

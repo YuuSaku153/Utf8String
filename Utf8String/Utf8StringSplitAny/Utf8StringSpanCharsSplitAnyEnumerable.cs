@@ -98,6 +98,11 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
+                if (_buffer == null)
+                {
+                    throw new ObjectDisposedException(nameof(Utf8StringSpanCharsSplitAnyEnumerable));
+                }
+
                 var index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out int matchIndex);
 
                 while (index >= 0)
@@ -146,6 +151,11 @@ namespace YuuSaku.Text
             /// </summary>
             public void Reset()
             {
+                if (_buffer == null)
+                {
+                    throw new ObjectDisposedException(nameof(Utf8StringSpanCharsSplitAnyEnumerable));
+                }
+
                 _current = default;
                 _sliced = _source;
                 _last = _sliced.Length > 0;

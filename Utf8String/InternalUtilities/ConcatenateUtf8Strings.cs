@@ -46,6 +46,19 @@ namespace YuuSaku.Text
         /// 各文字列の先頭バイト用にバッファ内に確保された領域。
         /// </summary>
         public readonly ReadOnlySpan<byte> StartBytes;
+        /// <summary>
+        /// The region of the buffer reserved for the last byte of each string.<br/>
+        /// 各文字列の末尾バイト用にバッファ内に確保された領域。
+        /// </summary>
+        public readonly ReadOnlySpan<byte> EndBytes;
+        /// <summary>
+        /// 格納している文字列の数
+        /// </summary>
+        public readonly int Count;
+        /// <summary>
+        /// 格納している文字列の中で一番長いもの
+        /// </summary>
+        public readonly int MaxLength;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ConcatenateUtf8Strings"/> struct over the slices of an
@@ -58,11 +71,16 @@ namespace YuuSaku.Text
         /// <paramref name="connected"/> 内にある各文字列の範囲。</param>
         /// <param name="startBytes">The region reserved for the first byte of each string.<br/>
         /// 各文字列の先頭バイト用に確保された領域。</param>
-        private ConcatenateUtf8Strings(ReadOnlySpan<byte> connected, ReadOnlySpan<Range> ranges, ReadOnlySpan<byte> startBytes)
+        /// <param name="endBytes">The region reserved for the last byte of each string.</param>
+        /// <param name="maxLength">格納している文字列の中で一番長いもの。</param>
+        private ConcatenateUtf8Strings(ReadOnlySpan<byte> connected, ReadOnlySpan<Range> ranges, ReadOnlySpan<byte> startBytes, ReadOnlySpan<byte> endBytes, int maxLength)
         {
             Concatenated = connected;
             Ranges = ranges;
             StartBytes = startBytes;
+            EndBytes = endBytes;
+            Count = endBytes.Length;
+            MaxLength = maxLength;
         }
 
         /// <summary>
@@ -82,7 +100,7 @@ namespace YuuSaku.Text
             long length = sizeof(Range);
             for (int i = 0; i < strings.Length; i++)
             {
-                length += (long)strings[i].Length + 1 + sizeof(Range);
+                length += (long)strings[i].Length + 2 + sizeof(Range);
             }
             return checked((int)length);
         }
@@ -104,7 +122,7 @@ namespace YuuSaku.Text
             long length = sizeof(Range);
             foreach (var s in strings)
             {
-                length += (long)s.Length + 1 + sizeof(Range);
+                length += (long)s.Length + 2 + sizeof(Range);
             }
             return checked((int)length);
         }
@@ -127,7 +145,7 @@ namespace YuuSaku.Text
             long length = sizeof(Range);
             foreach (var s in chars)
             {
-                length += (long)3 + 1 + sizeof(Range);
+                length += (long)3 + 2 + sizeof(Range);
             }
             return checked((int)length);
         }
@@ -150,7 +168,7 @@ namespace YuuSaku.Text
             long length = sizeof(Range);
             foreach (var s in runes)
             {
-                length += (long)4 + 1 + sizeof(Range);
+                length += (long)4 + 2 + sizeof(Range);
             }
             return checked((int)length);
         }
@@ -178,9 +196,11 @@ namespace YuuSaku.Text
         {
             var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Length);
-            var startBytes = alignment.Slice(ranges.Length * sizeof(Range), strings.Length);
-            var connected = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length);
+            var endBytes = alignment.Slice(ranges.Length * sizeof(Range), strings.Length);
+            var startBytes = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length, strings.Length);
+            var connected = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length + strings.Length);
             var position = 0;
+            var maxLength = 0;
 
             for (int i = 0; i < strings.Length; i++)
             {
@@ -189,12 +209,14 @@ namespace YuuSaku.Text
                 charcter.CopyTo(slice);
                 ranges[i] = new Range(position, position + slice.Length);
                 startBytes[i] = slice[0];
+                endBytes[i] = slice[^1];
                 position += slice.Length;
+                maxLength = Math.Max(maxLength, slice.Length);
             }
 
             connected = connected.Slice(0, position);
 
-            return new ConcatenateUtf8Strings(connected, ranges, startBytes);
+            return new ConcatenateUtf8Strings(connected, ranges, startBytes, endBytes, maxLength);
         }
 
         /// <summary>
@@ -220,9 +242,11 @@ namespace YuuSaku.Text
         {
             var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Length);
-            var startBytes = alignment.Slice(ranges.Length * sizeof(Range), strings.Length);
-            var connected = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length);
+            var endBytes = alignment.Slice(ranges.Length * sizeof(Range), strings.Length);
+            var startBytes = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length, strings.Length);
+            var connected = alignment.Slice(ranges.Length * sizeof(Range) + strings.Length + strings.Length);
             var position = 0;
+            var maxLength = 0;
 
             for (int i = 0; i < strings.Length; i++)
             {
@@ -232,13 +256,15 @@ namespace YuuSaku.Text
                 if (slice.Length > 0)
                 {
                     startBytes[i] = slice[0];
+                    endBytes[i] = slice[^1];
                     position += slice.Length;
+                    maxLength = Math.Max(maxLength, slice.Length);
                 }
             }
 
             connected = connected.Slice(0, position);
 
-            return new ConcatenateUtf8Strings(connected, ranges, startBytes);
+            return new ConcatenateUtf8Strings(connected, ranges, startBytes, endBytes, maxLength);
         }
 
         /// <summary>
@@ -269,9 +295,11 @@ namespace YuuSaku.Text
         {
             var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, chars.Length);
-            var startBytes = alignment.Slice(ranges.Length * sizeof(Range), chars.Length);
-            var connected = alignment.Slice(ranges.Length * sizeof(Range) + chars.Length);
+            var endBytes = alignment.Slice(ranges.Length * sizeof(Range), chars.Length);
+            var startBytes = alignment.Slice(ranges.Length * sizeof(Range) + chars.Length, chars.Length);
+            var connected = alignment.Slice(ranges.Length * sizeof(Range) + chars.Length + chars.Length);
             var position = 0;
+            var maxLength = 0;
 
             for (int i = 0; i < chars.Length; i++)
             {
@@ -279,12 +307,14 @@ namespace YuuSaku.Text
                 var bytesWritten = GetUtf8Bytes(new ReadOnlySpan<char>(in chars[i]), slice);
                 ranges[i] = new Range(position, position + bytesWritten);
                 startBytes[i] = slice[0];
+                endBytes[i] = slice[bytesWritten - 1];
                 position += bytesWritten;
+                maxLength = Math.Max(maxLength, bytesWritten);
             }
 
             connected = connected.Slice(0, position);
 
-            return new ConcatenateUtf8Strings(connected, ranges, startBytes);
+            return new ConcatenateUtf8Strings(connected, ranges, startBytes, endBytes, maxLength);
         }
 
         /// <summary>
@@ -310,9 +340,11 @@ namespace YuuSaku.Text
         {
             var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, runes.Length);
-            var startBytes = alignment.Slice(ranges.Length * sizeof(Range), runes.Length);
-            var connected = alignment.Slice(ranges.Length * sizeof(Range) + runes.Length);
+            var endBytes = alignment.Slice(ranges.Length * sizeof(Range), runes.Length);
+            var startBytes = alignment.Slice(ranges.Length * sizeof(Range) + runes.Length, runes.Length);
+            var connected = alignment.Slice(ranges.Length * sizeof(Range) + runes.Length + runes.Length);
             var position = 0;
+            var maxLength = 0;
 
             for (int i = 0; i < runes.Length; i++)
             {
@@ -320,12 +352,14 @@ namespace YuuSaku.Text
                 var bytesWritten = runes[i].EncodeToUtf8(slice);
                 ranges[i] = new Range(position, position + bytesWritten);
                 startBytes[i] = slice[0];
+                endBytes[i] = slice[bytesWritten - 1];
                 position += bytesWritten;
+                maxLength = Math.Max(maxLength, bytesWritten);
             }
 
             connected = connected.Slice(0, position);
 
-            return new ConcatenateUtf8Strings(connected, ranges, startBytes);
+            return new ConcatenateUtf8Strings(connected, ranges, startBytes, endBytes, maxLength);
         }
 
         /// <summary>

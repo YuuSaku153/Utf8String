@@ -24,6 +24,7 @@ namespace YuuSaku.Text
         private readonly int _rengesLength;
         private readonly ReadOnlyMemory<byte> _concatenated;
         private readonly ReadOnlyMemory<byte> _startBytes;
+        private readonly ReadOnlyMemory<byte> _endBytes;
         private readonly SearchValues<byte> _searchValues;
 
         private readonly ReadOnlyMemory<byte> _nibbleTable;
@@ -33,6 +34,9 @@ namespace YuuSaku.Text
         internal ReadOnlySpan<byte> Concatenated => _concatenated.Span;
         internal ReadOnlySpan<Range> Ranges => MemoryMarshal.Cast<byte, Range>(_buffer.Span).Slice(0, _startBytes.Length);
         internal ReadOnlySpan<byte> StartBytes => _startBytes.Span;
+        internal ReadOnlySpan<byte> EndBytes => _endBytes.Span;
+        internal readonly int Count;
+        internal readonly int MaxLength;
         internal SearchValues<byte> SearchBytes => _searchValues;
         internal ReadOnlySpan<Vector128<byte>> HighNibbleTable => MemoryMarshal.Cast<byte, Vector128<byte>>(_nibbleTable.Span[_highNibbleTable]);
         internal ReadOnlySpan<Vector128<byte>> LowNibbleTable => MemoryMarshal.Cast<byte, Vector128<byte>>(_nibbleTable.Span[_lowNibbleTable]);
@@ -74,15 +78,18 @@ namespace YuuSaku.Text
                     ArgumentOutOfRangeException.ThrowIfNegativeOrZero(s.Length, nameof(values));
                 }
 
-                length += (long)s.Length + 1 + sizeof(Range);
+                length += (long)s.Length + 2 + sizeof(Range);
             }
 
             var buffer = new Memory<byte>(new byte[checked((int)length)]);
             var ranges = MemoryMarshal.Cast<byte, Range>(buffer.Span).Slice(0, values.Length);
-            var startBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
-            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length);
+            var endBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
+            var startBytes = buffer.Slice(ranges.Length * sizeof(Range) + values.Length, values.Length);
+            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length + values.Length);
             var startBytesSpan = startBytes.Span;
+            var endBytesSpan = endBytes.Span;
             var position = 0;
+            var maxLength = 0;
 
             for (int i = 0; i < values.Length; i++)
             {
@@ -90,7 +97,9 @@ namespace YuuSaku.Text
                 values[i].CopyTo(slice);
                 ranges[i] = new Range(position, position + slice.Length);
                 startBytesSpan[i] = slice[0];
+                endBytesSpan[i] = slice[^1];
                 position += slice.Length;
+                maxLength = Math.Max(maxLength, slice.Length);
             }
 
             connected = connected.Slice(0, position);
@@ -98,10 +107,13 @@ namespace YuuSaku.Text
             _buffer = buffer;
             _rengesLength = ranges.Length;
             _concatenated = connected;
+            _endBytes = endBytes;
             _startBytes = startBytes;
+            Count = startBytes.Length;
+            MaxLength = maxLength;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
-            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length + connected.Length);
+            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length * 2 + connected.Length);
             var nibbleTableSpan = nibbleTable.Span;
             int alignment = sizeof(Vector128<byte>) - (int)((nint)Unsafe.AsPointer(ref nibbleTableSpan[0]) & (sizeof(Vector128<byte>) - 1));
 
@@ -134,15 +146,18 @@ namespace YuuSaku.Text
 
             for (int i = 0; i < values.Length; i++)
             {
-                length += (long)values[i].Length + 1 + sizeof(Range);
+                length += (long)values[i].Length + 2 + sizeof(Range);
             }
 
             var buffer = new Memory<byte>(new byte[checked((int)length)]);
             var ranges = MemoryMarshal.Cast<byte, Range>(buffer.Span).Slice(0, values.Length);
-            var startBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
-            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length);
+            var endBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
+            var startBytes = buffer.Slice(ranges.Length * sizeof(Range) + values.Length, values.Length);
+            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length + values.Length);
             var startBytesSpan = startBytes.Span;
+            var endBytesSpan = endBytes.Span;
             var position = 0;
+            var maxLength = 0;
 
             for (int i = 0; i < values.Length; i++)
             {
@@ -150,7 +165,9 @@ namespace YuuSaku.Text
                 values[i].CopyTo(slice);
                 ranges[i] = new Range(position, position + slice.Length);
                 startBytesSpan[i] = slice[0];
+                endBytesSpan[i] = slice[^1];
                 position += slice.Length;
+                maxLength = Math.Max(maxLength, slice.Length);
             }
 
             connected = connected.Slice(0, position);
@@ -158,10 +175,13 @@ namespace YuuSaku.Text
             _buffer = buffer;
             _rengesLength = ranges.Length;
             _concatenated = connected;
+            _endBytes = endBytes;
             _startBytes = startBytes;
+            Count = startBytes.Length;
+            MaxLength = maxLength;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
-            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length + connected.Length);
+            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length * 2 + connected.Length);
             var nibbleTableSpan = nibbleTable.Span;
             int alignment = sizeof(Vector128<byte>) - (int)((nint)Unsafe.AsPointer(ref nibbleTableSpan[0]) & (sizeof(Vector128<byte>) - 1));
 
@@ -196,15 +216,18 @@ namespace YuuSaku.Text
             for (int i = 0; i < values.Length; i++)
             {
                 var bytesWritten = GetUtf8Bytes(new ReadOnlySpan<char>(in values[i]), tmp);
-                length += (long)bytesWritten + 1 + sizeof(Range);
+                length += (long)bytesWritten + 2 + sizeof(Range);
             }
 
             var buffer = new Memory<byte>(new byte[checked((int)length)]);
             var ranges = MemoryMarshal.Cast<byte, Range>(buffer.Span).Slice(0, values.Length);
-            var startBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
-            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length);
+            var endBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
+            var startBytes = buffer.Slice(ranges.Length * sizeof(Range) + values.Length, values.Length);
+            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length + values.Length);
             var startBytesSpan = startBytes.Span;
+            var endBytesSpan = endBytes.Span;
             var position = 0;
+            var maxLength = 0;
 
             for (int i = 0; i < values.Length; i++)
             {
@@ -212,7 +235,9 @@ namespace YuuSaku.Text
                 var bytesWritten = GetUtf8Bytes(new ReadOnlySpan<char>(in values[i]), slice);
                 ranges[i] = new Range(position, position + bytesWritten);
                 startBytesSpan[i] = slice[0];
+                endBytesSpan[i] = slice[bytesWritten - 1];
                 position += bytesWritten;
+                maxLength = Math.Max(maxLength, bytesWritten);
             }
 
             connected = connected.Slice(0, position);
@@ -220,10 +245,13 @@ namespace YuuSaku.Text
             _buffer = buffer;
             _rengesLength = ranges.Length;
             _concatenated = connected;
+            _endBytes = endBytes;
             _startBytes = startBytes;
+            Count = startBytes.Length;
+            MaxLength = maxLength;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
-            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length + connected.Length);
+            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length * 2 + connected.Length);
             var nibbleTableSpan = nibbleTable.Span;
             int alignment = sizeof(Vector128<byte>) - (int)((nint)Unsafe.AsPointer(ref nibbleTableSpan[0]) & (sizeof(Vector128<byte>) - 1));
 
@@ -258,15 +286,18 @@ namespace YuuSaku.Text
             for (int i = 0; i < values.Length; i++)
             {
                 var bytesWritten = values[i].EncodeToUtf8(tmp);
-                length += (long)bytesWritten + 1 + sizeof(Range);
+                length += (long)bytesWritten + 2 + sizeof(Range);
             }
 
             var buffer = new Memory<byte>(new byte[checked((int)length)]);
             var ranges = MemoryMarshal.Cast<byte, Range>(buffer.Span).Slice(0, values.Length);
-            var startBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
-            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length);
+            var endBytes = buffer.Slice(ranges.Length * sizeof(Range), values.Length);
+            var startBytes = buffer.Slice(ranges.Length * sizeof(Range) + values.Length, values.Length);
+            var connected = buffer.Slice(ranges.Length * sizeof(Range) + values.Length + values.Length);
             var startBytesSpan = startBytes.Span;
+            var endBytesSpan = endBytes.Span;
             var position = 0;
+            var maxLength = 0;
 
             for (int i = 0; i < values.Length; i++)
             {
@@ -274,7 +305,9 @@ namespace YuuSaku.Text
                 var bytesWritten = values[i].EncodeToUtf8(slice);
                 ranges[i] = new Range(position, position + bytesWritten);
                 startBytesSpan[i] = slice[0];
+                endBytesSpan[i] = slice[bytesWritten - 1];
                 position += bytesWritten;
+                maxLength = Math.Max(maxLength, bytesWritten);
             }
 
             connected = connected.Slice(0, position);
@@ -282,10 +315,13 @@ namespace YuuSaku.Text
             _buffer = buffer;
             _rengesLength = ranges.Length;
             _concatenated = connected;
+            _endBytes = endBytes;
             _startBytes = startBytes;
+            Count = startBytes.Length;
+            MaxLength = maxLength;
             _searchValues = SearchValues.Create(startBytes.Span.Slice(0, values.Length));
 
-            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length + connected.Length);
+            var nibbleTable = buffer.Slice(ranges.Length * sizeof(Range) + startBytes.Length * 2 + connected.Length);
             var nibbleTableSpan = nibbleTable.Span;
             int alignment = sizeof(Vector128<byte>) - (int)((nint)Unsafe.AsPointer(ref nibbleTableSpan[0]) & (sizeof(Vector128<byte>) - 1));
 

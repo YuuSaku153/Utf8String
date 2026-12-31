@@ -86,10 +86,21 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            value = value.Slice(0);
-            var target = value.FirstSpan[0];
-            var length = value.Length;
+            var firstSpan = value.FirstSpan;
+            byte firstByte;
+
+            if (firstSpan.Length > 0)
+            {
+                firstByte = firstSpan[0];
+            }
+            else
+            {
+                (new SequenceReader<byte>(value)).TryPeek(out firstByte);
+            }
+
             var reader = new SequenceReader<byte>(self);
+            var target = firstByte;
+            var length = value.Length;
             long lastIndex = -1;
 
             while (reader.TryAdvanceTo(target, advancePastDelimiter: false))

@@ -23,15 +23,13 @@ namespace YuuSaku.Text
         {
             var segmentHelper = new Utf8StringBuilder();
 
-            var sequencesl = source.Slice(0);
-
-            if (sequencesl.IsSingleSegment)
+            if (source.IsSingleSegment)
             {
-                segmentHelper.Append(sequencesl.First.AsciiToUpper());
+                segmentHelper.Append(source.First.AsciiToUpper());
             }
             else
             {
-                foreach (Utf8StringMemory segment in sequencesl.AsSequence())
+                foreach (Utf8StringMemory segment in source.AsSequence())
                 {
                     segmentHelper.Append(segment.AsciiToUpper());
                 }

@@ -113,7 +113,6 @@ namespace YuuSaku.Text
 
             return Join(separator, values.Select(static x =>
             {
-                x = x.Slice(0);
                 if (x.IsSingleSegment)
                 {
                     return x.First;
