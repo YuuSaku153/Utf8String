@@ -36,7 +36,7 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveInlining)]
         public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, scoped in Utf8StringMemory trimString)
         {
-            return source.TrimStartSingle(trimString.Span);
+            return source.TrimStart(trimString.Span);
         }
 
         /// <summary>
@@ -47,33 +47,25 @@ namespace YuuSaku.Text
         /// <param name="trimString">The string to remove from the start. / 先頭から削除する文字列。</param>
         /// <returns>The trimmed Utf8StringSequence. / 切り詰められた Utf8StringSequence。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, scoped in Utf8StringSpan trimString)
+        public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, scoped Utf8StringSpan trimString)
         {
-            return source.TrimStartSingle(trimString);
-        }
-
-        /// <summary>
-        /// Removes all leading occurrences of the specified strings from the Utf8StringSequence.<br/>
-        /// Utf8StringSequence から指定された文字列の先頭の出現をすべて削除します。
-        /// </summary>
-        /// <param name="source">The Utf8StringSequence to trim. / 削除を行う Utf8StringSequence。</param>
-        /// <param name="trimStrings">The strings to remove from the start. / 先頭から削除する文字列。</param>
-        /// <returns>The trimmed Utf8StringSequence with leading matching strings removed. / 先頭の一致する文字列が削除された Utf8StringSequence。</returns>
-        [SkipLocalsInit]
-        public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, params scoped ReadOnlySpan<Utf8StringMemory> trimStrings)
-        {
-            long maxByteCountLong = 0;
-            for (int i = 0; i < trimStrings.Length; i++)
+            if (source.Length <= 0 || trimString.Length <= 0)
             {
-                maxByteCountLong += trimStrings[i].Length;
+                return source;
             }
-            var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(trimStrings.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateUtf8Strings(trimStrings, ref bytesArray, ref lengthOfBytesArray);
-            return source.TrimStartMulti(bytesArray, lengthOfBytesArray);
+            if (source.Length < trimString.Length)
+            {
+                return source;
+            }
+
+            var reader = new SequenceReader<byte>(source);
+
+            while (reader.UnreadSequence.Length >= trimString.Length && reader.IsNext(trimString))
+            {
+                reader.Advance(trimString.Length);
+            }
+
+            return source.Slice(reader.Consumed);
         }
 
         /// <summary>
@@ -83,7 +75,7 @@ namespace YuuSaku.Text
         /// <param name="source">The Utf8StringSequence instance to trim. / トリムする Utf8StringSequence インスタンス。</param>
         /// <param name="trimBytes">A span containing the byte values to remove from the start. / 先頭から削除するバイト値を含むスパン。</param>
         /// <returns>The trimmed Utf8StringSequence with leading matching bytes removed. / 先頭の一致するバイトが削除された Utf8StringSequence。</returns>
-        public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, scoped in ReadOnlySpan<byte> trimBytes)
+        public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, scoped ReadOnlySpan<byte> trimBytes)
         {
             var reader = new SequenceReader<byte>(source);
 
@@ -114,13 +106,10 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, params scoped ReadOnlySpan<char> trimChars)
         {
-            var maxByteCount = Encoding.UTF8.GetMaxByteCount(trimChars.Length);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(trimChars.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateCharsToUtf8(trimChars, ref bytesArray, ref lengthOfBytesArray);
-            return source.TrimStartMulti(bytesArray, lengthOfBytesArray);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in trimChars);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in trimChars, buffer.Span);
+            return source.TrimStart(in concatenate);
         }
 
         /// <summary>
@@ -133,41 +122,42 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, params scoped ReadOnlySpan<Rune> trimRunes)
         {
-            var maxByteCount = checked(trimRunes.Length * 4);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(trimRunes.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateRunesToUtf8(trimRunes, ref bytesArray, ref lengthOfBytesArray);
-            return source.TrimStartMulti(bytesArray, lengthOfBytesArray);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in trimRunes);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in trimRunes, buffer.Span);
+            return source.TrimStart(in concatenate);
         }
 
         /// <summary>
-        /// Removes the specified UTF-8 string from the beginning of the Utf8StringSequence if it starts with that string.<br/>
-        /// 指定された UTF-8 文字列で始まる場合、Utf8StringSequence の先頭からその文字列を削除します。
+        /// Removes all leading occurrences of the specified strings from the Utf8StringSequence.<br/>
+        /// Utf8StringSequence から指定された文字列の先頭の出現をすべて削除します。
         /// </summary>
-        /// <param name="source">The Utf8StringSequence to trim. / 切り詰める Utf8StringSequence。</param>
-        /// <param name="trimBytesArray">The string to remove from the start. / 先頭から削除する文字列。</param>
-        /// <returns>The trimmed Utf8StringSequence. / 切り詰められた Utf8StringSequence。</returns>
-        private static Utf8StringSequence TrimStartSingle(in this Utf8StringSequence source, scoped in ReadOnlySpan<byte> trimBytesArray)
+        /// <param name="source">The Utf8StringSequence to trim. / 削除を行う Utf8StringSequence。</param>
+        /// <param name="trimStrings">The strings to remove from the start. / 先頭から削除する文字列。</param>
+        /// <returns>The trimmed Utf8StringSequence with leading matching strings removed. / 先頭の一致する文字列が削除された Utf8StringSequence。</returns>
+        [SkipLocalsInit]
+        public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, params scoped ReadOnlySpan<Utf8StringMemory> trimStrings)
         {
-            if (source.Length <= 0 || trimBytesArray.Length <= 0)
-            {
-                return source;
-            }
-            if (source.Length < trimBytesArray.Length)
-            {
-                return source;
-            }
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in trimStrings);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in trimStrings, buffer.Span);
+            return source.TrimStart(in concatenate);
+        }
 
-            var reader = new SequenceReader<byte>(source);
-
-            while (reader.UnreadSequence.Length >= trimBytesArray.Length && reader.IsNext(trimBytesArray))
-            {
-                reader.Advance(trimBytesArray.Length);
-            }
-
-            return source.Slice(reader.Consumed);
+        /// <summary>
+        /// Removes all leading occurrences of the specified strings from the Utf8StringSequence.<br/>
+        /// Utf8StringSequence から指定された文字列の先頭の出現をすべて削除します。
+        /// </summary>
+        /// <param name="source">The Utf8StringSequence to trim. / 削除を行う Utf8StringSequence。</param>
+        /// <param name="trimStrings">The strings to remove from the start. / 先頭から削除する文字列。</param>
+        /// <returns>The trimmed Utf8StringSequence with leading matching strings removed. / 先頭の一致する文字列が削除された Utf8StringSequence。</returns>
+        [SkipLocalsInit]
+        public static Utf8StringSequence TrimStart(in this Utf8StringSequence source, in Utf8StringMultiSpan trimStrings)
+        {
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in trimStrings);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in trimStrings, buffer.Span);
+            return source.TrimStart(in concatenate);
         }
 
         /// <summary>
@@ -175,64 +165,30 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭から、指定されたいずれかの文字列の出現をすべて削除します。
         /// </summary>
         /// <param name="source">The Utf8StringSequence to remove from. / 削除を行う Utf8StringSequence。</param>
-        /// <param name="trimBytesArray">An array containing multiple strings concatenated in a single row to be removed from the start. / 先頭から削除する複数の文字列が1列に連なった配列。</param>
-        /// <param name="bytesArrayLength">The length of each string contained in trimBytesArray. / trimBytesArray に含まれる各文字列の長さ。</param>
+        /// <param name="trimValues">The ConcatenateUtf8Strings containing bytes to remove from the start. <br/>
+        /// 先頭から削除するバイトを含む ConcatenateUtf8Strings。</param>
         /// <returns>The Utf8StringSequence with matching strings removed from the start. / 先頭の一致する文字列が削除された Utf8StringSequence。</returns>
         [SkipLocalsInit]
-        private static Utf8StringSequence TrimStartMulti(in this Utf8StringSequence source, scoped ReadOnlySpan<byte> trimBytesArray, scoped ReadOnlySpan<int> bytesArrayLength)
+        private static Utf8StringSequence TrimStart(in this Utf8StringSequence source, in ConcatenateUtf8Strings trimValues)
         {
-            if (source.Length <= 0 || bytesArrayLength.Length <= 0)
+            if (source.Length <= 0)
             {
                 return source;
             }
 
-            using var buffer = new BytesAllocator(trimBytesArray.Length, stackalloc byte[128]);
-            var startBytes = buffer.Span;
-            var startBytesLen = 0;
-            var trimBytesPos = 0;
-            var reader = new SequenceReader<byte>(source);
-            var found = true;
-
-            foreach (var length in bytesArrayLength)
+            if (trimValues.Count <= 0)
             {
-                startBytes[startBytesLen] = trimBytesArray[trimBytesPos];
-                trimBytesPos += length;
-                startBytesLen++;
+                return source;
             }
 
-            startBytes = startBytes.Slice(0, startBytesLen);
+            var trimed = source;
 
-            while (found && !reader.End)
+            while (Utf8String.StartsWithAny(trimed, in trimValues, out int matchLength) >= 0 && matchLength >= 0)
             {
-                found = false;
-                trimBytesPos = 0;
-
-                var span = reader.UnreadSpan;
-                var index = span.Slice(0, 1).IndexOfAny(startBytes);
-
-                if (index >= 0)
-                {
-                    var unreadSequence = reader.UnreadSequence;
-
-                    foreach (var length in bytesArrayLength)
-                    {
-                        if (unreadSequence.Length >= length)
-                        {
-                            var charcter = trimBytesArray.Slice(trimBytesPos, length);
-
-                            if (reader.IsNext(charcter))
-                            {
-                                reader.Advance(length);
-                                found = true;
-                                break;
-                            }
-                        }
-                        trimBytesPos += length;
-                    }
-                }
+                trimed = trimed.Slice(matchLength);
             }
 
-            return source.Slice(reader.Consumed);
+            return trimed;
         }
 
         /// <summary>
@@ -252,42 +208,19 @@ namespace YuuSaku.Text
                 return source;
             }
 
-            var searchBytes = trimValues.SearchBytes;
-            var bytesArray = trimValues.Concatenated;
-            var ranges = trimValues.Ranges;
-            var reader = new SequenceReader<byte>(source);
-            var found = true;
-
-            while (found && !reader.End)
+            if (trimValues.Count <= 0)
             {
-                found = false;
-
-                var span = reader.UnreadSpan;
-                var index = span.Slice(0, 1).IndexOfAny(searchBytes);
-
-                if (index >= 0)
-                {
-                    var unreadSequence = reader.UnreadSequence;
-
-                    foreach (var range in ranges)
-                    {
-                        var length = range.End.Value - range.Start.Value;
-                        if (unreadSequence.Length >= length)
-                        {
-                            var charcter = bytesArray[range];
-
-                            if (reader.IsNext(charcter))
-                            {
-                                reader.Advance(length);
-                                found = true;
-                                break;
-                            }
-                        }
-                    }
-                }
+                return source;
             }
 
-            return source.Slice(reader.Consumed);
+            var trimed = source;
+
+            while (Utf8String.StartsWithAny(trimed, trimValues, out int matchLength) >= 0 && matchLength >= 0)
+            {
+                trimed = trimed.Slice(matchLength);
+            }
+
+            return trimed;
         }
 
         /// <summary>

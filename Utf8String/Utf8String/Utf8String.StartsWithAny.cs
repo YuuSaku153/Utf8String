@@ -82,9 +82,9 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int StartsWithAny(in Utf8StringSequence source, in ReadOnlySpan<char> searchValues, out int matchLength)
         {
-            var bufferLength = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
@@ -117,9 +117,9 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int StartsWithAny(in Utf8StringSequence source, in ReadOnlySpan<Rune> searchValues, out int matchLength)
         {
-            var bufferLength = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
@@ -156,9 +156,9 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int StartsWithAny(in Utf8StringSequence source, in ReadOnlySpan<Utf8StringMemory> searchValues, out int matchLength)
         {
-            var bufferLength = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
             return StartsWithAny(in source, in concatenate, out matchLength);
         }
 
@@ -190,9 +190,9 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int StartsWithAny(in Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues, out int matchLength)
         {
-            var bufferLength = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
             return StartsWithAny(in source, in concatenate, out matchLength);
         }
 
@@ -485,9 +485,9 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int StartsWithAny(Utf8StringSpan source, in ReadOnlySpan<char> searchValues, out int matchLength)
         {
-            var bufferLength = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
@@ -520,9 +520,9 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int StartsWithAny(Utf8StringSpan source, in ReadOnlySpan<Rune> searchValues, out int matchLength)
         {
-            var bufferLength = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
@@ -559,9 +559,9 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int StartsWithAny(Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> searchValues, out int matchLength)
         {
-            var bufferLength = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
@@ -593,9 +593,9 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         internal static int StartsWithAny(Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int matchLength)
         {
-            var bufferLength = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 

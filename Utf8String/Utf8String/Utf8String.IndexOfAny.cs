@@ -137,16 +137,16 @@ namespace YuuSaku.Text
             /// Gets the length, in bytes, of the scratch buffer an <see cref="IndexOfAnyHelper"/> needs for the given first bytes of the search values.<br/>
             /// 検索値の先頭バイトに対して <see cref="IndexOfAnyHelper"/> が必要とする作業バッファの長さ（バイト単位）を取得する。
             /// </summary>
-            /// <param name="searchValuesLength">The first byte of every search length of value. <br/>
+            /// <param name="searchValuesCount">The first byte of every search length of value. <br/>
             /// 全ての検索値の先頭バイトの長さ。</param>
-            /// <returns>The required buffer length, covering the per-chunk match flags and, when <paramref name="searchValuesLength"/> holds at least <see cref="ShuffleThreshold"/> values, the nibble shuffle tables. <br/>
-            /// 必要なバッファ長。チャンク別の一致フラグ、および <paramref name="searchValuesLength"/> が <see cref="ShuffleThreshold"/> 個以上の場合はニブル用シャッフルテーブルを含む。</returns>
-            public static int GetBufferLength(int searchValuesLength)
+            /// <returns>The required buffer length, covering the per-chunk match flags and, when <paramref name="searchValuesCount"/> holds at least <see cref="ShuffleThreshold"/> values, the nibble shuffle tables. <br/>
+            /// 必要なバッファ長。チャンク別の一致フラグ、および <paramref name="searchValuesCount"/> が <see cref="ShuffleThreshold"/> 個以上の場合はニブル用シャッフルテーブルを含む。</returns>
+            public static int GetBufferLength(int searchValuesCount)
             {
                 int nibbleTableLength = 0;
-                var chunkCount = checked(searchValuesLength + 7) >> 3;
+                var chunkCount = checked(searchValuesCount + 7) >> 3;
 
-                if (searchValuesLength >= ShuffleThreshold)
+                if (searchValuesCount >= ShuffleThreshold)
                 {
                     nibbleTableLength = checked(chunkCount * sizeof(Vector128<byte>) * 2);
                 }
@@ -1617,6 +1617,7 @@ namespace YuuSaku.Text
         }
         #endregion
 
+        #region SplitAny用
         /// <summary>
         /// Searches for the first occurrence of any of the specified byte values in the Utf8StringSequence.<br/>
         /// Utf8StringSequence 内で、指定されたバイト値のいずれかの最初の出現位置を検索します。
@@ -1720,7 +1721,7 @@ namespace YuuSaku.Text
         /// </returns>
         internal static long IndexOfAny(in Utf8StringMemory source, SearchValues<byte> searchValues, out Utf8StringMemory readSequence, out Utf8StringMemory unreadSequence)
         {
-            var index = source.Span.IndexOfAny(searchValues);
+            var index = source.AsSpan().IndexOfAny(searchValues);
             if (index >= 0)
             {
                 readSequence = source.Slice(0, index);
@@ -1746,7 +1747,7 @@ namespace YuuSaku.Text
         /// </returns>
         internal static int IndexOfAny(Utf8StringSpan source, scoped ReadOnlySpan<byte> searchValues, out Utf8StringSpan readSequence, out Utf8StringSpan unreadSequence)
         {
-            var index = source.IndexOfAny(searchValues);
+            var index = source.AsSpan().IndexOfAny(searchValues);
             if (index >= 0)
             {
                 readSequence = source.Slice(0, index);
@@ -1757,6 +1758,7 @@ namespace YuuSaku.Text
             unreadSequence = default;
             return -1;
         }
+        #endregion
 
         /// <summary>
         /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>
@@ -1764,34 +1766,24 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="source">The UTF-8 data to search. <br/>
         /// 探索対象の UTF-8 データ。</param>
-        /// <param name="searchValues">The concatenated search values produced by <see cref="YuuSaku.Text.ConcatenateUtf8Strings"/>. <br/>
-        /// <see cref="YuuSaku.Text.ConcatenateUtf8Strings"/> が生成した連結済みの検索値。</param>
+        /// <param name="searchValues">The character values to search for. / 検索する文字値。</param>
         /// <param name="matchIndex">When this method returns, the index of the matched string within <paramref name="searchValues"/>, or -1 if nothing matched. <br/>
         /// このメソッドが返るとき、<paramref name="searchValues"/> 内の一致した文字列のインデックス。一致しなかった場合は -1。</param>
         /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
         /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static long IndexOfAny(in Utf8StringSequence source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
+        internal static long IndexOfAny(in Utf8StringSequence source, in ReadOnlySpan<char> searchValues, out int matchIndex)
         {
-            if (searchValues.Count <= 0)
+            if (searchValues.Length <= 0)
             {
                 matchIndex = -1;
                 return -1;
             }
 
-            if (source.Length >= 64 || searchValues.Count > 16)
-            {
-                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
-                using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-                var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
-                return helper.IndexOfAny(source, out _, out _, out matchIndex);
-            }
-            else
-            {
-                var buffer = (stackalloc byte[(int)source.Length]);
-                source.CopyTo(buffer);
-                return IndexOfAnyShort(buffer, searchValues, out matchIndex);
-            }
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            return IndexOfAny(in source, in concatenate, out matchIndex);
         }
 
         /// <summary>
@@ -1800,79 +1792,146 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="source">The UTF-8 data to search. <br/>
         /// 探索対象の UTF-8 データ。</param>
-        /// <param name="searchValues">The concatenated search values produced by <see cref="YuuSaku.Text.ConcatenateUtf8Strings"/>. <br/>
-        /// <see cref="YuuSaku.Text.ConcatenateUtf8Strings"/> が生成した連結済みの検索値。</param>
+        /// <param name="searchValues">The character values to search for. / 検索する文字値。</param>
         /// <param name="matchIndex">When this method returns, the index of the matched string within <paramref name="searchValues"/>, or -1 if nothing matched. <br/>
         /// このメソッドが返るとき、<paramref name="searchValues"/> 内の一致した文字列のインデックス。一致しなかった場合は -1。</param>
         /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
         /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static int IndexOfAny(Utf8StringSpan source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
+        internal static int IndexOfAny(Utf8StringSpan source, in ReadOnlySpan<char> searchValues, out int matchIndex)
         {
-            if (searchValues.Count <= 0)
+            if (searchValues.Length <= 0)
             {
                 matchIndex = -1;
                 return -1;
             }
 
-            if (source.Length >= 64 || searchValues.Count > 16)
-            {
-                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
-                using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-                var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
-                return helper.IndexOfAny(source, out _, out _, out matchIndex);
-            }
-            else
-            {
-                return IndexOfAnyShort(source, searchValues, out matchIndex);
-            }
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            return IndexOfAny(source, in concatenate, out matchIndex);
         }
 
+        /// <summary>
+        /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>
+        /// <paramref name="source"/> 内に <paramref name="searchValues"/> が保持する文字列のいずれかが最初に現れる位置を探し、どの文字列に一致したかを返す。
+        /// </summary>
+        /// <param name="source">The UTF-8 data to search. <br/>
+        /// 探索対象の UTF-8 データ。</param>
+        /// <param name="searchValues">The character values to search for. / 検索する文字値。</param>
+        /// <param name="matchIndex">When this method returns, the index of the matched string within <paramref name="searchValues"/>, or -1 if nothing matched. <br/>
+        /// このメソッドが返るとき、<paramref name="searchValues"/> 内の一致した文字列のインデックス。一致しなかった場合は -1。</param>
+        /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
+        /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        private static int IndexOfAnyShort(Utf8StringSpan source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
+        internal static long IndexOfAny(in Utf8StringSequence source, in ReadOnlySpan<Rune> searchValues, out int matchIndex)
         {
-            var buffer = (stackalloc byte[16]);
-            var startBytes = searchValues.StartBytes;
-            startBytes.Slice(0, searchValues.Count).CopyTo(buffer);
-            var searchVector = Vector128.LoadUnsafe(in buffer[0]);
-
-            for (int j = 0; j < source.Length; j++)
+            if (searchValues.Length <= 0)
             {
-                var target = Vector128.Create(source[j]);
+                matchIndex = -1;
+                return -1;
+            }
 
-                var ans = Vector128.Equals(searchVector, target);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            return IndexOfAny(in source, in concatenate, out matchIndex);
+        }
 
-                if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
+        /// <summary>
+        /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>
+        /// <paramref name="source"/> 内に <paramref name="searchValues"/> が保持する文字列のいずれかが最初に現れる位置を探し、どの文字列に一致したかを返す。
+        /// </summary>
+        /// <param name="source">The UTF-8 data to search. <br/>
+        /// 探索対象の UTF-8 データ。</param>
+        /// <param name="searchValues">The character values to search for. / 検索する文字値。</param>
+        /// <param name="matchIndex">When this method returns, the index of the matched string within <paramref name="searchValues"/>, or -1 if nothing matched. <br/>
+        /// このメソッドが返るとき、<paramref name="searchValues"/> 内の一致した文字列のインデックス。一致しなかった場合は -1。</param>
+        /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
+        /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
+        [SkipLocalsInit]
+        internal static int IndexOfAny(Utf8StringSpan source, in ReadOnlySpan<Rune> searchValues, out int matchIndex)
+        {
+            if (searchValues.Length <= 0)
+            {
+                matchIndex = -1;
+                return -1;
+            }
+
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            return IndexOfAny(source, in concatenate, out matchIndex);
+        }
+
+        /// <summary>
+        /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>
+        /// <paramref name="source"/> 内に <paramref name="searchValues"/> が保持する文字列のいずれかが最初に現れる位置を探し、どの文字列に一致したかを返す。
+        /// </summary>
+        /// <param name="source">The UTF-8 data to search. <br/>
+        /// 探索対象の UTF-8 データ。</param>
+        /// <param name="searchValues">The character values to search for. / 検索する文字値。</param>
+        /// <param name="matchIndex">When this method returns, the index of the matched string within <paramref name="searchValues"/>, or -1 if nothing matched. <br/>
+        /// このメソッドが返るとき、<paramref name="searchValues"/> 内の一致した文字列のインデックス。一致しなかった場合は -1。</param>
+        /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
+        /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
+        [SkipLocalsInit]
+        internal static long IndexOfAny(in Utf8StringSequence source, in ReadOnlySpan<Utf8StringMemory> searchValues, out int matchIndex)
+        {
+            if (searchValues.Length <= 0)
+            {
+                matchIndex = -1;
+                return -1;
+            }
+
+            for (int i = 0; i < searchValues.Length; i++)
+            {
+                if (searchValues[i].Length <= 0)
                 {
-                    for (int k = 0; k < searchValues.Count; k++)
-                    {
-                        if (ans.GetElement(k) != 0)
-                        {
-                            var searchValue = searchValues.Concatenated[searchValues.Ranges[k]];
-
-                            if (searchValue.Length == 1)
-                            {
-                                matchIndex = k;
-                                return j;
-                            }
-
-                            var sliced = source.Slice(j);
-
-                            if (sliced.Length >= searchValue.Length)
-                            {
-                                if (sliced.Slice(0, searchValue.Length).SequenceEqual(searchValue))
-                                {
-                                    matchIndex = k;
-                                    return j;
-                                }
-                            }
-                        }
-                    }
+                    matchIndex = i;
+                    return 0;
                 }
             }
 
-            matchIndex = -1;
-            return -1;
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            return IndexOfAny(in source, in concatenate, out matchIndex);
+        }
+
+        /// <summary>
+        /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>
+        /// <paramref name="source"/> 内に <paramref name="searchValues"/> が保持する文字列のいずれかが最初に現れる位置を探し、どの文字列に一致したかを返す。
+        /// </summary>
+        /// <param name="source">The UTF-8 data to search. <br/>
+        /// 探索対象の UTF-8 データ。</param>
+        /// <param name="searchValues">The character values to search for. / 検索する文字値。</param>
+        /// <param name="matchIndex">When this method returns, the index of the matched string within <paramref name="searchValues"/>, or -1 if nothing matched. <br/>
+        /// このメソッドが返るとき、<paramref name="searchValues"/> 内の一致した文字列のインデックス。一致しなかった場合は -1。</param>
+        /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
+        /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
+        [SkipLocalsInit]
+        internal static int IndexOfAny(Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> searchValues, out int matchIndex)
+        {
+            if (searchValues.Length <= 0)
+            {
+                matchIndex = -1;
+                return -1;
+            }
+
+            for (int i = 0; i < searchValues.Length; i++)
+            {
+                if (searchValues[i].Length <= 0)
+                {
+                    matchIndex = i;
+                    return 0;
+                }
+            }
+
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            return IndexOfAny(source, in concatenate, out matchIndex);
         }
 
         /// <summary>
@@ -2015,10 +2074,10 @@ namespace YuuSaku.Text
 
             if (source.Length >= 64)
             {
-                var bufferLength1 = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
                 var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
                 using var buffer = new BytesAllocator(bufferLength1 + bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-                var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer.Span.Slice(0, bufferLength1));
+                var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span.Slice(0, bufferLength1));
                 var helper = new IndexOfAnyHelper(concatenate, buffer.Span.Slice(bufferLength1));
                 return helper.IndexOfAny(source, out _, out _, out matchIndex);
             }
@@ -2053,9 +2112,9 @@ namespace YuuSaku.Text
 
             if (source.Length >= 64)
             {
-                var bufferLength1 = Text.ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
                 using var buffer1 = new BytesAllocator(bufferLength1, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-                var concatenate = Text.ConcatenateUtf8Strings.Create(in searchValues, buffer1.Span);
+                var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer1.Span);
                 var bufferLength2 = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
                 using var buffer2 = new BytesAllocator(bufferLength2, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
                 var helper = new IndexOfAnyHelper(concatenate, buffer2.Span);
@@ -2085,6 +2144,111 @@ namespace YuuSaku.Text
                         if (ans.GetElement(k) != 0)
                         {
                             var searchValue = searchValues[k];
+
+                            if (searchValue.Length == 1)
+                            {
+                                matchIndex = k;
+                                return j;
+                            }
+
+                            var sliced = source.Slice(j);
+
+                            if (sliced.Length >= searchValue.Length)
+                            {
+                                if (sliced.Slice(0, searchValue.Length).SequenceEqual(searchValue))
+                                {
+                                    matchIndex = k;
+                                    return j;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            matchIndex = -1;
+            return -1;
+        }
+
+        /// <summary>
+        /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>
+        /// <paramref name="source"/> 内に <paramref name="searchValues"/> が保持する文字列のいずれかが最初に現れる位置を探し、どの文字列に一致したかを返す。
+        /// </summary>
+        /// <param name="source">The UTF-8 data to search. <br/>
+        /// 探索対象の UTF-8 データ。</param>
+        /// <param name="searchValues">The concatenated search values produced by <see cref="ConcatenateUtf8Strings"/>. <br/>
+        /// <see cref="ConcatenateUtf8Strings"/> が生成した連結済みの検索値。</param>
+        /// <param name="matchIndex">When this method returns, the index of the matched string within <paramref name="searchValues"/>, or -1 if nothing matched. <br/>
+        /// このメソッドが返るとき、<paramref name="searchValues"/> 内の一致した文字列のインデックス。一致しなかった場合は -1。</param>
+        /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
+        /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
+        [SkipLocalsInit]
+        internal static long IndexOfAny(in Utf8StringSequence source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
+        {
+            if (source.Length >= 64 || searchValues.Count > 16)
+            {
+                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
+                using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+                var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
+                return helper.IndexOfAny(source, out _, out _, out matchIndex);
+            }
+            else
+            {
+                var buffer = (stackalloc byte[(int)source.Length]);
+                source.CopyTo(buffer);
+                return IndexOfAnyShort(buffer, searchValues, out matchIndex);
+            }
+        }
+
+        /// <summary>
+        /// Searches <paramref name="source"/> for the first occurrence of any of the strings held by <paramref name="searchValues"/> and reports which string matched.<br/>
+        /// <paramref name="source"/> 内に <paramref name="searchValues"/> が保持する文字列のいずれかが最初に現れる位置を探し、どの文字列に一致したかを返す。
+        /// </summary>
+        /// <param name="source">The UTF-8 data to search. <br/>
+        /// 探索対象の UTF-8 データ。</param>
+        /// <param name="searchValues">The concatenated search values produced by <see cref="ConcatenateUtf8Strings"/>. <br/>
+        /// <see cref="ConcatenateUtf8Strings"/> が生成した連結済みの検索値。</param>
+        /// <param name="matchIndex">When this method returns, the index of the matched string within <paramref name="searchValues"/>, or -1 if nothing matched. <br/>
+        /// このメソッドが返るとき、<paramref name="searchValues"/> 内の一致した文字列のインデックス。一致しなかった場合は -1。</param>
+        /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
+        /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
+        [SkipLocalsInit]
+        internal static int IndexOfAny(Utf8StringSpan source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
+        {
+            if (source.Length >= 64 || searchValues.Count > 16)
+            {
+                var bufferLength = IndexOfAnyHelper.GetBufferLength(searchValues.Count);
+                using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+                var helper = new IndexOfAnyHelper(searchValues, buffer.Span);
+                return helper.IndexOfAny(source, out _, out _, out matchIndex);
+            }
+            else
+            {
+                return IndexOfAnyShort(source, searchValues, out matchIndex);
+            }
+        }
+
+        [SkipLocalsInit]
+        private static int IndexOfAnyShort(Utf8StringSpan source, in ConcatenateUtf8Strings searchValues, out int matchIndex)
+        {
+            var buffer = (stackalloc byte[16]);
+            var startBytes = searchValues.StartBytes;
+            startBytes.Slice(0, searchValues.Count).CopyTo(buffer);
+            var searchVector = Vector128.LoadUnsafe(in buffer[0]);
+
+            for (int j = 0; j < source.Length; j++)
+            {
+                var target = Vector128.Create(source[j]);
+
+                var ans = Vector128.Equals(searchVector, target);
+
+                if (!Vector128.EqualsAll(ans, Vector128<byte>.Zero))
+                {
+                    for (int k = 0; k < searchValues.Count; k++)
+                    {
+                        if (ans.GetElement(k) != 0)
+                        {
+                            var searchValue = searchValues.Concatenated[searchValues.Ranges[k]];
 
                             if (searchValue.Length == 1)
                             {

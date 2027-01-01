@@ -90,13 +90,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long LastIndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<char> anyOf)
         {
-            var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.LastIndexOfAny(bytesArray, lengthOfBytesArray, out _);
+            return Utf8String.LastIndexOfAny(source, anyOf, out _);
         }
 
         /// <summary>
@@ -112,13 +106,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long LastIndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<Rune> anyOf)
         {
-            var maxByteCount = checked(anyOf.Length * 4);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.LastIndexOfAny(bytesArray, lengthOfBytesArray, out _);
+            return Utf8String.LastIndexOfAny(source, anyOf, out _);
         }
 
         /// <summary>
@@ -134,80 +122,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long LastIndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
-            long maxByteCountLong = 0;
-            for (int i = 0; i < anyOf.Length; i++)
-            {
-                maxByteCountLong += anyOf[i].Length;
-            }
-            var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.LastIndexOfAny(bytesArray, lengthOfBytesArray, out _);
-        }
-
-        [SkipLocalsInit]
-        private static long LastIndexOfAny(in this Utf8StringSequence source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
-        {
-            if (bytesArrayLength.Length <= 0)
-            {
-                hitIndex = -1;
-                return -1;
-            }
-
-            using var buffer = new BytesAllocator(bytesArrayLength.Length, stackalloc byte[128]);
-            var startBytes = buffer.Span;
-            var startBytesLen = 0;
-            var trimBytesPos = 0;
-            var reader = new SequenceReader<byte>(source);
-            var lastHitIndex = -1;
-            long lastIndex = -1;
-
-            foreach (var length in bytesArrayLength)
-            {
-                if (length <= 0)
-                {
-                    hitIndex = startBytesLen;
-                    return source.Length;
-                }
-
-                startBytes[startBytesLen] = anyBytesArray[trimBytesPos];
-                trimBytesPos += length;
-                startBytesLen++;
-            }
-
-            startBytes = startBytes.Slice(0, startBytesLen);
-
-            while (reader.TryAdvanceToAny(startBytes, advancePastDelimiter: false))
-            {
-                hitIndex = -1;
-                trimBytesPos = 0;
-
-                foreach (var length in bytesArrayLength)
-                {
-                    hitIndex++;
-
-                    if (reader.Remaining >= length)
-                    {
-                        var value = anyBytesArray.Slice(trimBytesPos, length);
-
-                        if (reader.IsNext(value))
-                        {
-                            lastHitIndex = hitIndex;
-                            lastIndex = reader.Consumed;
-                            break;
-                        }
-                    }
-
-                    trimBytesPos += length;
-                }
-
-                reader.Advance(1);
-            }
-            hitIndex = lastHitIndex;
-            return lastIndex;
+            return Utf8String.LastIndexOfAny(source, anyOf, out _);
         }
 
         /// <summary>
@@ -220,43 +135,7 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static long LastIndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues)
         {
-            return source.LastIndexOfAny(searchValues, out _);
-        }
-
-        private static long LastIndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues, out int hitIndex)
-        {
-            var searchBytes = searchValues.SearchBytes;
-            var bytesArray = searchValues.Concatenated;
-            var ranges = searchValues.Ranges;
-            var reader = new SequenceReader<byte>(source);
-            var lastHitIndex = -1;
-            long lastIndex = -1;
-
-            while (reader.TryAdvanceToAny(searchBytes, advancePastDelimiter: false))
-            {
-                hitIndex = -1;
-
-                foreach (var range in ranges)
-                {
-                    var length = range.End.Value - range.Start.Value;
-                    hitIndex++;
-                    if (reader.Remaining >= length)
-                    {
-                        var value = bytesArray[range];
-
-                        if (reader.IsNext(value))
-                        {
-                            lastHitIndex = hitIndex;
-                            lastIndex = reader.Consumed;
-                            break;
-                        }
-                    }
-                }
-
-                reader.Advance(1);
-            }
-            hitIndex = lastHitIndex;
-            return lastIndex;
+            return Utf8String.LastIndexOfAny(source, searchValues, out _);
         }
 
         /// <summary>
@@ -269,46 +148,9 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static long LastIndexOfAny(in this Utf8StringSequence source, Utf8StringMultiSpan searchValues)
         {
-            return source.LastIndexOfAny(searchValues, out _);
+            return Utf8String.LastIndexOfAny(source, searchValues, out _);
         }
 
-        private static long LastIndexOfAny(in this Utf8StringSequence source, Utf8StringMultiSpan searchValues, out int hitIndex)
-        {
-            if (searchValues.Count <= 0)
-            {
-                hitIndex = -1;
-                return -1;
-            }
-
-            var startBytes = searchValues.StartBytes;
-            var reader = new SequenceReader<byte>(source);
-            var lastHitIndex = -1;
-            long lastIndex = -1;
-
-            while (reader.TryAdvanceToAny(startBytes, advancePastDelimiter: false))
-            {
-                hitIndex = -1;
-
-                for (int i = 0; i < searchValues.Count; i++)
-                {
-                    var length = searchValues[i].Length;
-                    hitIndex++;
-                    if (reader.Remaining >= length)
-                    {
-                        if (reader.IsNext(searchValues[i]))
-                        {
-                            lastHitIndex = hitIndex;
-                            lastIndex = reader.Consumed;
-                            break;
-                        }
-                    }
-                }
-
-                reader.Advance(1);
-            }
-            hitIndex = lastHitIndex;
-            return lastIndex;
-        }
 
         /// <summary>
         /// Do not use this overload.

@@ -449,6 +449,282 @@ namespace Utf8String.Tests
             Assert.Equal(-1, result);
         }
 
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一検索値が先頭（位置 0）にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_SingleValueAtPosition0_ReturnsZero()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'x', (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { (byte)'x' }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一検索値が末尾にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_SingleValueAtLastPosition_ReturnsLastIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'x' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { (byte)'x' }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一検索値が見つからない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_SingleValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { (byte)'x' }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が 0（null バイト）の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_ValueZero_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)0, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { 0 }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が 127（DEL）の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_Value127_DEL_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', 127, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { 127 }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が 255（最大バイト値）の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_Value255_MaxByte_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', 255, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { 255 }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：空の検索スパンの場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_EmptySearchValues_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(Array.Empty<byte>()));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：重複する検索値の場合、最後の一致を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_DuplicateValues_ReturnsLastMatch()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'b', (byte)'d' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { (byte)'b', (byte)'b', (byte)'x' }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 'b' は 1 番目と 3 番目に出現するため、LastIndexOfAny は最後の位置 3 を返す
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：すべてのバイトが一致する場合、最後の位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_AllBytesMatch_ReturnsLastIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'a', (byte)'a', (byte)'a' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { (byte)'a' }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：大きな入力（1000+ バイト）の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_LargeInput_1000Bytes_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[1500];
+            Array.Fill(input, (byte)'a');
+            input[500] = (byte)'x';
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { (byte)'x' }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(500, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が境界直後（インデックス 1）にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_ValueImmediatelyAfterBoundary_Index1_ReturnsOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'x', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { (byte)'x' }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が境界直後（インデックス 2）にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_ValueImmediatelyAfterBoundary_Index2_ReturnsTwo()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'x', (byte)'d' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { (byte)'x' }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：2 バイト UTF-8 文字の境界で検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_TwoByteUtf8CharAtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            // 2 バイト UTF-8 文字：C3 A9 (é)
+            var input = new byte[] { (byte)'a', (byte)'b', 0xC3, 0xA9, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { 0xC3 }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：3 バイト UTF-8 文字の境界で検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_ThreeByteUtf8CharAtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            // 3 バイト UTF-8 文字：E4 B8 AD (中)
+            var input = new byte[] { (byte)'a', 0xE4, 0xB8, 0xAD, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { 0xE4 }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：4 バイト UTF-8 文字の境界で検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_SearchValuesByte_FourByteUtf8CharAtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            // 4 バイト UTF-8 文字：F0 9F 98 80 (😀)
+            var input = new byte[] { (byte)'a', 0xF0, 0x9F, 0x98, 0x80, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = System.Buffers.SearchValues.Create(new ReadOnlySpan<byte>(new byte[] { 0xF0 }));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
         #endregion
 
         #region long LastIndexOfAny(this Utf8StringSequence self, params ReadOnlySpan<byte> anyOf)
@@ -865,6 +1141,282 @@ namespace Utf8String.Tests
 
             // Assert
             Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一検索値が先頭（位置 0）にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_SingleValueAtPosition0_ReturnsZero()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'x', (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { (byte)'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一検索値が末尾にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_SingleValueAtLastPosition_ReturnsLastIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'x' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { (byte)'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一検索値が見つからない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_SingleValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { (byte)'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が 0（null バイト）の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_ValueZero_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)0, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { 0 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が 127（DEL）の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_Value127_DEL_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', 127, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { 127 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が 255（最大バイト値）の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_Value255_MaxByte_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', 255, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { 255 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：空の検索スパンの場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_EmptySearchValues_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(Array.Empty<byte>());
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：重複する検索値の場合、最後の一致を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_DuplicateValues_ReturnsLastMatch()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'b', (byte)'d' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { (byte)'b', (byte)'b', (byte)'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 'b' は 1 番目と 3 番目に出現するため、LastIndexOfAny は最後の位置 3 を返す
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：すべてのバイトが一致する場合、最後の位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_AllBytesMatch_ReturnsLastIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'a', (byte)'a', (byte)'a' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { (byte)'a' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：大きな入力（1000+ バイト）の場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_LargeInput_1000Bytes_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = new byte[1500];
+            Array.Fill(input, (byte)'a');
+            input[500] = (byte)'x';
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { (byte)'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(500, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が境界直後（インデックス 1）にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_ValueImmediatelyAfterBoundary_Index1_ReturnsOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'x', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { (byte)'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が境界直後（インデックス 2）にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_ValueImmediatelyAfterBoundary_Index2_ReturnsTwo()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'x', (byte)'d' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { (byte)'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：2 バイト UTF-8 文字の境界で検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_TwoByteUtf8CharAtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            // 2 バイト UTF-8 文字：C3 A9 (é)
+            var input = new byte[] { (byte)'a', (byte)'b', 0xC3, 0xA9, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { 0xC3 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：3 バイト UTF-8 文字の境界で検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_ThreeByteUtf8CharAtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            // 3 バイト UTF-8 文字：E4 B8 AD (中)
+            var input = new byte[] { (byte)'a', 0xE4, 0xB8, 0xAD, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { 0xE4 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：4 バイト UTF-8 文字の境界で検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanByte_FourByteUtf8CharAtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            // 4 バイト UTF-8 文字：F0 9F 98 80 (😀)
+            var input = new byte[] { (byte)'a', 0xF0, 0x9F, 0x98, 0x80, (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<byte>(new byte[] { 0xF0 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
         }
 
         #endregion
@@ -1518,6 +2070,137 @@ namespace Utf8String.Tests
             // Assert
             // 'x' は連結文字列 "abcあいう" 中に存在せず、'あ' はセグメント境界直後のバイト位置 3 に出現する
             Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：日本語（3 バイト）が先頭にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanChar_JapaneseAtStart_ReturnsZero()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("こんにちは世界");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'こ', 'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：日本語（3 バイト）が中央にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanChar_JapaneseInMiddle_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("こんにちは世界");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'は', 'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "こん" までで 6 バイト、"ち" を飛ばした 'は' はバイト位置 12
+            Assert.Equal(12, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：日本語（3 バイト）が末尾にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanChar_JapaneseAtEnd_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("こんにちは世界");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<char>(new char[] { '界', 'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "こんにちは世" までで 18 バイト
+            Assert.Equal(18, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：アラビア語（2 バイト）が先頭にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanChar_ArabicAtStart_ReturnsZero()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("مرحبا");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'م', 'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：アラビア語（2 バイト）が中央にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanChar_ArabicInMiddle_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("مرحبا");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'ح', 'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "مر" までで 4 バイト
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：ASCII・3 バイト・2 バイトが混在するソースで最後に出現する検索値を返す場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanChar_MixedCharacters_BoundaryCheck_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("Aあم");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<char>(new char[] { 'M', 'あ', 'م' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // A = 1 バイト、あ = バイト位置 1、م = バイト位置 4。'M' は存在しないため最後に一致する 'م' の 4 を返す
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：ASCII と日本語が混在するソースで日本語のバイト境界を返す場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanChar_JapaneseByteBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("ABC 日本語 DEF");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<char>(new char[] { '本', 'x' });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "ABC " = 4 バイト、"日" = 3 バイトなので '本' はバイト位置 7
+            Assert.Equal(7, result);
         }
 
         #endregion
@@ -2179,6 +2862,212 @@ namespace Utf8String.Tests
             Assert.Equal(1, result);
         }
 
+        /// <summary>
+        /// LastIndexOfAny - 正常系：日本語（3 バイト）の Rune が先頭にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_JapaneseAtStart_ReturnsZero()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("こんにちは世界");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('こ'), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：日本語（3 バイト）の Rune が中央にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_JapaneseInMiddle_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("こんにちは世界");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('は'), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 'は' はバイト位置 12
+            Assert.Equal(12, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：日本語（3 バイト）の Rune が末尾にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_JapaneseAtEnd_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("こんにちは世界");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('界'), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // '界' はバイト位置 18
+            Assert.Equal(18, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：アラビア語（2 バイト）の Rune が先頭にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_ArabicAtStart_ReturnsZero()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("مرحبا");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune(0x0645), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：アラビア語（2 バイト）の Rune が中央にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_ArabicInMiddle_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("مرحبا");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune(0x062D), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "مر" までで 4 バイト
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：4 バイト絵文字の Rune が先頭にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_EmojisAtStart_ReturnsZero()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune(0x1F600), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：4 バイト絵文字の Rune が中央にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_EmojisInMiddle_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune(0x1F601), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 先頭の絵文字が 4 バイトなので '😁' はバイト位置 4
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：4 バイト絵文字の Rune が末尾にある場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_EmojisAtEnd_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune(0x1F602), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // '😂' はバイト位置 8
+            Assert.Equal(8, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：ASCII・3 バイト・2 バイト・4 バイトが混在するソースで最後に出現する Rune を返す場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_MixedCharacters_BoundaryCheck_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("Aあم😀");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('M'), new Rune('あ'), new Rune(0x1F600) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // A = 1 バイト、あ = バイト位置 1、م = バイト位置 4、😀 = バイト位置 6。'M' は存在しないため最後に一致する 😀 の 6 を返す
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数の絵文字の中から最後に出現したものを返す場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_MultipleEmojis_ReturnsLastMatch()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune(0x1F602), new Rune(0x1F600), new Rune('x') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 😀 = バイト位置 0、😂 = バイト位置 8。LastIndexOfAny なので最後の位置 8 を返す
+            Assert.Equal(8, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 バイトの Rune を 2 つ指定し、両方がソース中に存在する場合、最後に出現した位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_ReadOnlySpanRune_ThreeByteAndOneByteRune_BothPresent_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("abcあいう");
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Rune>(new Rune[] { new Rune('あ'), new Rune('う') });
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 'あ' = バイト位置 3、'う' = バイト位置 9。LastIndexOfAny なので最後の位置 9 を返す
+            Assert.Equal(9, result);
+        }
+
         #endregion
 
         #region long LastIndexOfAny(this Utf8StringSequence self, params ReadOnlySpan<Utf8StringMemory> anyOf)
@@ -2514,6 +3403,550 @@ namespace Utf8String.Tests
             Assert.Equal(2, result);
         }
 
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が空リストの場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchList_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Array.Empty<byte>());
+            var anyOf = Array.Empty<Utf8StringMemory>();
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：先頭付近に検索値が存在する場合、最後に出現した位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ValueAtStart_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😁😂😃🐰"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😀😁"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😀😁" はバイト位置 0、"😁😂😃🐰" はバイト位置 4 に出現するため最後の位置 4 を返す
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：中央に検索値が存在する場合、最後に出現した位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ValueInMiddle_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😂😃"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😁😂"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😁😂" はバイト位置 4、"😂😃" はバイト位置 8 に出現するため最後の位置 8 を返す
+            Assert.Equal(8, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：末尾に検索値が存在する場合、最後に出現した位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ValueAtEnd_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("🐰"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😃🐰"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😃🐰" はバイト位置 12、"🐰" はバイト位置 16 に出現するため最後の位置 16 を返す
+            Assert.Equal(16, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：どの検索値も存在しない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[]
+            {
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("x")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("y")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("z"))
+            });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値の中で 2 つ目が先に現れる場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_SecondSearchValueFoundFirst_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("xabc"));
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("x"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" はバイト位置 0、"a" はバイト位置 1 に出現するため最後の位置 1 を返す
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一の検索値が見つかる場合、最後の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_SingleSearchValue_Found_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("hello"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("l")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // 'l' はバイト位置 2 と 3 に出現するため最後の位置 3 を返す
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値がソース全体と一致し、位置 0 を返す場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_IndexZero_ReturnsZero()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("a")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：1 バイトのソースで 1 バイトの検索値が一致しない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_SingleByteNoMatch_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("b")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：マルチバイト文字の検索値が見つかる場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_MultiByteUtf8String_Found_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("Hello 世界"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("世界")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "Hello " = 6 バイトなので "世界" の開始位置は 6
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値の一部だけが一致する場合は一致しないものとして扱う
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_PartialMatchNotMatched_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("abcd")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：3 セグメントで末尾セグメント先頭（セグメント境界）の検索値を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ThreeSegments_ValueAtSegmentBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(new byte[] { (byte)'e' }) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで複数の検索値が異なるセグメントに存在する場合、最後の一致を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ThreeSegments_MultipleValues_LastMatchInSegment3_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'c' });
+            var search3 = new Utf8StringMemory(new byte[] { (byte)'e' });
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2, search3 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は存在せず、"c" = 2、"e" = 4。LastIndexOfAny なので最後の位置 4 を返す
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：3 セグメントで検索値が空リストの場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ThreeSegments_EmptySearchList_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = Array.Empty<Utf8StringMemory>();
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで 4 バイト UTF-8 文字がセグメント境界に分散している場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ThreeSegments_MultiByteUtf8AtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { 0xF0, 0x9F },
+                new byte[] { 0x98, 0x80, (byte)'c' });
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(new byte[] { 0xF0, 0x9F, 0x98, 0x80 }) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // 4 バイトの絵文字 (😀) はバイト位置 2 から 2 つのセグメントにまたがって存在する
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が 1 つ目と 2 つ目のセグメント境界をまたぐ場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ThreeSegments_SearchValueSpansSegment1EndAndSegment2Start_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("bc")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "bc" はセグメント境界をまたいでバイト位置 1 に存在する
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が 2 つ目と 3 つ目のセグメント境界をまたぐ場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ThreeSegments_SearchValueSpansSegment2EndAndSegment3Start_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("de")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "de" はセグメント境界をまたいでバイト位置 3 に存在する
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：各セグメントが 1 バイトずつのシーケンスで検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ThreeSegments_EachSegmentOneByte_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a' },
+                new byte[] { (byte)'b' },
+                new byte[] { (byte)'c' });
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(new byte[] { (byte)'b' }) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで 2 つの検索値のうち 2 つ目が先に現れる場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_ThreeSegments_TwoSearchValues_SecondValueFoundFirst_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("x"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は存在しないため "a" の位置 0 が返る
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値が空の場合、ソースのバイト長を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValue_ReturnsSourceLength()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Array.Empty<byte>()) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // string.LastIndexOf("") が文字数を返すのと同様、バイト長である 3 を返す
+            Assert.Equal(3L, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：1 つ目の検索値が空文字列の場合、他の検索値より先に見つかってもソースのバイト長を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValueAsFirstValue_ReturnsSourceLength()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var search1 = new Utf8StringMemory(Array.Empty<byte>());
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("b"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(3L, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：2 つ目の検索値が空文字列の場合、1 つ目が位置 2 で一致してもソースのバイト長を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValueAsSecondValue_ReturnsSourceLength()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abcabc"));
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ca"));
+            var search2 = new Utf8StringMemory(Array.Empty<byte>());
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "ca" は位置 2 と 5 で一致するが、空文字列が存在するためソースのバイト長 6 が返る
+            Assert.Equal(6L, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：空文字列以外の検索値が一致しない場合でも、空文字列によりソースのバイト長を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValueWithNonMatchingValues_ReturnsSourceLength()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("xyz"));
+            var search2 = new Utf8StringMemory(Array.Empty<byte>());
+            var search3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("qq"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2, search3 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(3L, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：空文字列の検索値が複数ある場合、ソースのバイト長を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_MultipleEmptySearchValues_ReturnsSourceLength()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var search1 = new Utf8StringMemory(Array.Empty<byte>());
+            var search2 = new Utf8StringMemory(Array.Empty<byte>());
+            var search3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("b"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2, search3 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(3L, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：空のシーケンスに空文字列の検索値を指定した場合、0 を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySequenceWithEmptySearchValue_ReturnsZero()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Array.Empty<byte>());
+            var search1 = new Utf8StringMemory(Array.Empty<byte>());
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // ソースのバイト長が 0 なので 0 が返る
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：複数セグメントのシーケンスでも空文字列の検索値によりソースのバイト長を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValueInMultiSegmentSequence_ReturnsSourceLength()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("ab", "cd", "ef");
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("zz"));
+            var search2 = new Utf8StringMemory(Array.Empty<byte>());
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // 連結後のソースは 6 バイトなので 6 が返る
+            Assert.Equal(6L, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：空文字列を含む検索値の組は、<see cref="string.LastIndexOf(string)"/> と同じ位置をバイト単位で返す
+        /// </summary>
+        [Theory]
+        [InlineData("")]
+        [InlineData("a")]
+        [InlineData("abc")]
+        [InlineData("あいう")]
+        [InlineData("😀😁")]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValue_MatchesStringByteLength(string source)
+        {
+            // Arrange
+            var sequence = ToSequence(source);
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[]
+            {
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("zz")),
+                new Utf8StringMemory(Array.Empty<byte>()),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("qq"))
+            });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // string.LastIndexOf("") は文字数のインデックスを返すが、LastIndexOfAny はバイト単位のインデックスを返す
+            Assert.Equal((long)Encoding.UTF8.GetByteCount(source), result);
+        }
+
         #endregion
 
         #region long LastIndexOfAny(this Utf8StringSequence self, Utf8SearchValues searchValues)
@@ -2834,6 +4267,358 @@ namespace Utf8String.Tests
             Assert.Equal(3, result);
         }
 
+        /// <summary>
+        /// LastIndexOfAny - 正常系：先頭と中央の両方に検索値が存在する場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ValueAtStart_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😁😂😃🐰"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😀😁"));
+            var anyOf = new Utf8SearchValues(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😀😁" は 0、"😁😂😃🐰" は 4 に出現するため、最後の位置 4 を返す
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：中央に複数の検索値が存在する場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ValueInMiddle_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😂😃"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😁😂"));
+            var anyOf = new Utf8SearchValues(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😁😂" は 4、"😂😃" は 8 に出現するため、最後の位置 8 を返す
+            Assert.Equal(8, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：末尾に複数の検索値が存在する場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ValueAtEnd_ReturnsLastIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("🐰"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😃🐰"));
+            var anyOf = new Utf8SearchValues(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😃🐰" は 12、"🐰" は 16 に出現するため、最後の位置 16 を返す
+            Assert.Equal(16, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一バイトのシーケンスに検索値が存在しない場合、-1 を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'y' });
+            var search3 = new Utf8StringMemory(new byte[] { (byte)'z' });
+            var anyOf = new Utf8SearchValues(new[] { search1, search2, search3 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数の検索値のうち 2 番目の方が先頭に現れる場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_SecondSearchValueFoundFirst_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'x', (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var anyOf = new Utf8SearchValues(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は 0、"a" は 1 に出現するため、最後の位置 1 を返す
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一の検索値が複数回出現する場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_SingleSearchValue_Found_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'h', (byte)'e', (byte)'l', (byte)'l', (byte)'o' };
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'l' });
+            var anyOf = new Utf8SearchValues(new[] { search });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // 'l' は 2 と 3 に出現するため、最後の位置 3 を返す
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：インデックス 0 を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_IndexZero_ReturnsZero()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a' };
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var anyOf = new Utf8SearchValues(new[] { search });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：単一バイト文字列で一致しない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_SingleByteNoMatch_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a' };
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'b' });
+            var anyOf = new Utf8SearchValues(new[] { search });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数バイトの UTF-8 文字列を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_MultiByteUtf8String_Found_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("Hello 世界");
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(Encoding.UTF8.GetBytes("世界"));
+            var anyOf = new Utf8SearchValues(new[] { search });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "Hello " は 6 バイト
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値がソースより長く部分一致のみの場合、-1 を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_PartialMatchNotMatched_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'d' });
+            var anyOf = new Utf8SearchValues(new[] { search });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：3 セグメントで末尾セグメント先頭（セグメント境界）の検索値を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ThreeSegments_ValueAtSegmentBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(new byte[] { (byte)'e' }) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで複数の検索値が異なるセグメントに存在する場合、最後の一致を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ThreeSegments_MultipleValues_LastMatchInSegment3_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'c' });
+            var search3 = new Utf8StringMemory(new byte[] { (byte)'e' });
+            var anyOf = new Utf8SearchValues(new[] { search1, search2, search3 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は存在せず、"c" = 2、"e" = 4。LastIndexOfAny なので最後の位置 4 を返す
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで 4 バイト UTF-8 文字がセグメント境界に分散している場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ThreeSegments_MultiByteUtf8AtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { 0xF0, 0x9F },
+                new byte[] { 0x98, 0x80, (byte)'c' });
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(new byte[] { 0xF0, 0x9F, 0x98, 0x80 }) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // 4 バイトの絵文字 (😀) はバイト位置 2 から 2 つのセグメントにまたがって存在する
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が 1 つ目と 2 つ目のセグメント境界をまたぐ場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ThreeSegments_SearchValueSpansSegment1EndAndSegment2Start_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("bc")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "bc" はセグメント境界をまたいでバイト位置 1 に存在する
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が 2 つ目と 3 つ目のセグメント境界をまたぐ場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ThreeSegments_SearchValueSpansSegment2EndAndSegment3Start_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("de")) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "de" はセグメント境界をまたいでバイト位置 3 に存在する
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：各セグメントが 1 バイトずつのシーケンスで検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ThreeSegments_EachSegmentOneByte_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a' },
+                new byte[] { (byte)'b' },
+                new byte[] { (byte)'c' });
+            var anyOf = new Utf8SearchValues(new[] { new Utf8StringMemory(new byte[] { (byte)'b' }) });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで 2 つの検索値のうち 2 つ目が先に現れる場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValues_ThreeSegments_TwoSearchValues_SecondValueFoundFirst_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("x"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new Utf8SearchValues(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は存在しないため "a" の位置 0 が返る
+            Assert.Equal(0, result);
+        }
+
         #endregion
 
         #region long LastIndexOfAny(this Utf8StringSequence self, Utf8SearchValues searchValues) - Utf8SearchValues(scoped in Utf8StringMultiSpan values)
@@ -3149,6 +4934,358 @@ namespace Utf8String.Tests
             // Assert
             // "x" は "abcあいう" 中に存在せず、"あ" はバイト位置 3 に出現する
             Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：先頭と中央の両方に検索値が存在する場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ValueAtStart_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😁😂😃🐰"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😀😁"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😀😁" は 0、"😁😂😃🐰" は 4 に出現するため、最後の位置 4 を返す
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：中央に複数の検索値が存在する場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ValueInMiddle_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😂😃"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😁😂"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😁😂" は 4、"😂😃" は 8 に出現するため、最後の位置 8 を返す
+            Assert.Equal(8, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：末尾に複数の検索値が存在する場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ValueAtEnd_ReturnsLastIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("😀😁😂😃🐰");
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("🐰"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("😃🐰"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "😃🐰" は 12、"🐰" は 16 に出現するため、最後の位置 16 を返す
+            Assert.Equal(16, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一バイトのシーケンスに検索値が存在しない場合、-1 を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ValueNotFound_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'y' });
+            var search3 = new Utf8StringMemory(new byte[] { (byte)'z' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2, search3));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数の検索値のうち 2 番目の方が先頭に現れる場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_SecondSearchValueFoundFirst_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'x', (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は 0、"a" は 1 に出現するため、最後の位置 1 を返す
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：単一の検索値が複数回出現する場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_SingleSearchValue_Found_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'h', (byte)'e', (byte)'l', (byte)'l', (byte)'o' };
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'l' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // 'l' は 2 と 3 に出現するため、最後の位置 3 を返す
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：インデックス 0 を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_IndexZero_ReturnsZero()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a' };
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'a' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：単一バイト文字列で一致しない場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_SingleByteNoMatch_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a' };
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'b' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数バイトの UTF-8 文字列を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_MultiByteUtf8String_Found_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var input = Encoding.UTF8.GetBytes("Hello 世界");
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(Encoding.UTF8.GetBytes("世界"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "Hello " は 6 バイト
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：検索値がソースより長く部分一致のみの場合、-1 を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_PartialMatchNotMatched_ReturnsMinusOne()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c' };
+            var sequence = new Utf8StringSequence(input);
+            var search = new Utf8StringMemory(new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'d' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：3 セグメントで末尾セグメント先頭（セグメント境界）の検索値を検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ThreeSegments_ValueAtSegmentBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(new byte[] { (byte)'e' })));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで複数の検索値が異なるセグメントに存在する場合、最後の一致を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ThreeSegments_MultipleValues_LastMatchInSegment3_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var search1 = new Utf8StringMemory(new byte[] { (byte)'x' });
+            var search2 = new Utf8StringMemory(new byte[] { (byte)'c' });
+            var search3 = new Utf8StringMemory(new byte[] { (byte)'e' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2, search3));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は存在せず、"c" = 2、"e" = 4。LastIndexOfAny なので最後の位置 4 を返す
+            Assert.Equal(4, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで 4 バイト UTF-8 文字がセグメント境界に分散している場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ThreeSegments_MultiByteUtf8AtBoundary_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { 0xF0, 0x9F },
+                new byte[] { 0x98, 0x80, (byte)'c' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(new byte[] { 0xF0, 0x9F, 0x98, 0x80 })));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // 4 バイトの絵文字 (😀) はバイト位置 2 から 2 つのセグメントにまたがって存在する
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が 1 つ目と 2 つ目のセグメント境界をまたぐ場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ThreeSegments_SearchValueSpansSegment1EndAndSegment2Start_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Encoding.UTF8.GetBytes("bc"))));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "bc" はセグメント境界をまたいでバイト位置 1 に存在する
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：検索値が 2 つ目と 3 つ目のセグメント境界をまたぐ場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ThreeSegments_SearchValueSpansSegment2EndAndSegment3Start_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(Encoding.UTF8.GetBytes("de"))));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "de" はセグメント境界をまたいでバイト位置 3 に存在する
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：各セグメントが 1 バイトずつのシーケンスで検索する場合
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ThreeSegments_EachSegmentOneByte_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a' },
+                new byte[] { (byte)'b' },
+                new byte[] { (byte)'c' });
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(new Utf8StringMemory(new byte[] { (byte)'b' })));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：3 セグメントで 2 つの検索値のうち 2 つ目が先に現れる場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_ThreeSegments_TwoSearchValues_SecondValueFoundFirst_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var sequence = CreateThreeSegmentSequence(
+                new byte[] { (byte)'a', (byte)'b' },
+                new byte[] { (byte)'c', (byte)'d' },
+                new byte[] { (byte)'e', (byte)'f' });
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("x"));
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new Utf8SearchValues(new Utf8StringMultiSpan(search1, search2));
+
+            // Act
+            var result = sequence.LastIndexOfAny(anyOf);
+
+            // Assert
+            // "x" は存在しないため "a" の位置 0 が返る
+            Assert.Equal(0, result);
         }
 
         #endregion
@@ -3829,6 +5966,78 @@ namespace Utf8String.Tests
 
             // Assert
             // 連結すると "ababa" であり、"aba" は 0 番目と 2 番目に重複して出現するため最後の位置 2 が返る
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数の検索値のうち 2 番目の方が先に現れる場合、最後に一致する位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SecondSearchValueFoundFirst_ReturnsLastOccurrenceIndex()
+        {
+            // Arrange
+            var sequence = ToSequence("xabc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"), ToSpan("x"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "x" は 0、"abc" は 1 に出現するため、最後の位置 1 を返す
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：先頭バイトが一致しても後続が一致しない場合、後に現れる完全一致を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_RepeatedStartByteFindsLaterFullMatch_ReturnsLastIndex()
+        {
+            // Arrange
+            var sequence = ToSequence("aXabc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 位置 0 の 'a' は後続が一致しないため、完全一致する位置 2 が返る
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 正常系：複数の検索値が異なる位置で一致する場合、最も後ろの位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_LatestPositionAcrossValuesWins_ReturnsLastIndex()
+        {
+            // Arrange
+            var sequence = ToSequence("zzabzzcd");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("cd"), ToSpan("ab"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // "ab" は 2、"cd" は 6 に出現するため、最も後ろの位置 6 を返す
+            Assert.Equal(6, result);
+        }
+
+        /// <summary>
+        /// LastIndexOfAny - 境界値：先頭で検索値と部分一致し、後に完全一致する場合、完全一致の位置を返す
+        /// </summary>
+        [Fact]
+        public void LastIndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_PartialMatchAtStart_ReturnsCorrectIndex()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("ab", "abcxx");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.LastIndexOfAny(searchValues);
+
+            // Assert
+            // 連結すると "ababcxx"。位置 0 は "aba" で一致しないため、完全一致する位置 2 が返る
             Assert.Equal(2, result);
         }
 

@@ -73,7 +73,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Length, nameof(values));
 
             var chunkCount = (values.Length + 7) / 8;
-            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4);
+            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4) + 8;
 
             foreach (var s in values)
             {
@@ -151,7 +151,7 @@ namespace YuuSaku.Text
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Count, nameof(values));
 
             var chunkCount = (values.Count + 7) / 8;
-            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4);
+            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4) + 8;
 
             for (int i = 0; i < values.Count; i++)
             {
@@ -225,7 +225,7 @@ namespace YuuSaku.Text
 
             var tmp = (stackalloc byte[4]);
             var chunkCount = (values.Length + 7) / 8;
-            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4);
+            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4) + 8;
 
             for (int i = 0; i < values.Length; i++)
             {
@@ -300,7 +300,7 @@ namespace YuuSaku.Text
 
             var tmp = (stackalloc byte[4]);
             var chunkCount = (values.Length + 7) / 8;
-            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4);
+            long length = sizeof(Vector128<byte>) + (sizeof(Vector128<byte>) * chunkCount * 4) + 8;
 
             for (int i = 0; i < values.Length; i++)
             {

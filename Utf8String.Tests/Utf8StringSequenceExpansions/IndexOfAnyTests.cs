@@ -2582,6 +2582,234 @@ namespace Utf8String.Tests
             Assert.Equal(0, result);
         }
 
+        /// <summary>
+        /// IndexOfAny - 境界値：検索値が空文字列のみの場合、<see cref="string.IndexOf(string)"/> と同じく先頭で見つかった扱いで 0 を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValue_ReturnsZero()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Array.Empty<byte>()) });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：1 つ目の検索値が空文字列の場合、他の検索値より先に見つかった扱いで 0 を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValueAsFirstValue_ReturnsZero()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var search1 = new Utf8StringMemory(Array.Empty<byte>());
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("b"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：2 つ目の検索値が空文字列の場合、1 つ目が位置 2 で一致しても空文字列が優先され 0 を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValueAsSecondValue_ReturnsZero()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abcabc"));
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ca"));
+            var search2 = new Utf8StringMemory(Array.Empty<byte>());
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            // "ca" は位置 2 で一致するが、空文字列が先頭で見つかるため 0 が返る
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：空文字列以外の検索値が一致しない場合でも、空文字列が先頭で見つかった扱いで 0 を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValueWithNonMatchingValues_ReturnsZero()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("xyz"));
+            var search2 = new Utf8StringMemory(Array.Empty<byte>());
+            var search3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("qq"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2, search3 });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：空文字列の検索値が複数ある場合、0 を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_MultipleEmptySearchValues_ReturnsZero()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("abc"));
+            var search1 = new Utf8StringMemory(Array.Empty<byte>());
+            var search2 = new Utf8StringMemory(Array.Empty<byte>());
+            var search3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("b"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2, search3 });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：空のシーケンスに空文字列の検索値を指定した場合、0 を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySequenceWithEmptySearchValue_ReturnsZero()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Array.Empty<byte>());
+            var search1 = new Utf8StringMemory(Array.Empty<byte>());
+            var search2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：複数セグメントのシーケンスでも空文字列の検索値が先頭で見つかった扱いで 0 を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValueInMultiSegmentSequence_ReturnsZero()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("ab", "cd", "ef");
+            var search1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("zz"));
+            var search2 = new Utf8StringMemory(Array.Empty<byte>());
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { search1, search2 });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal(0L, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：空文字列を含む検索値の組は、ソースが何であっても <see cref="string.IndexOf(string)"/> と同じ位置を返す
+        /// </summary>
+        [Theory]
+        [InlineData("")]
+        [InlineData("a")]
+        [InlineData("abc")]
+        [InlineData("あいう")]
+        [InlineData("😀😁")]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_EmptySearchValue_MatchesStringIndexOf(string source)
+        {
+            // Arrange
+            var sequence = ToSequence(source);
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[]
+            {
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("zz")),
+                new Utf8StringMemory(Array.Empty<byte>()),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("qq"))
+            });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            Assert.Equal((long)source.IndexOf(string.Empty), result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：複数の検索値でマルチバイト文字を検索する場合、最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_MultipleMultibyteValues_ReturnsFirstOccurrence()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("abc")));
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("あいうえお")));
+            var sequence = builder.AsStringSequence();
+            var searchValues = new ReadOnlySpan<Utf8StringMemory>(new Utf8StringMemory[]
+            {
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("あ")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("う")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("お"))
+            });
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // "あ" = 位置 3、"う" = 位置 9、"お" = 位置 15 のうち最初に見つかるのは 3
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：検索値が自身と同じ先頭バイトを後続に持つ場合、最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_RepeatedFirstByteInValue_ReturnsFirstOccurrenceIndex()
+        {
+            // Arrange
+            var sequence = new Utf8StringSequence(Encoding.UTF8.GetBytes("hello"));
+            var anyOf = new ReadOnlySpan<Utf8StringMemory>(new[] { new Utf8StringMemory(Encoding.UTF8.GetBytes("ll")) });
+
+            // Act
+            var result = sequence.IndexOfAny(anyOf);
+
+            // Assert
+            // "hello" の 2 番目と 3 番目が 'l' だが、"ll" が一致するのは位置 2 のみ
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：複数の検索値のうち最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMemoryArray_MultipleSearchValues_ReturnsFirstOccurrence()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'d', (byte)'b', (byte)'e' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new ReadOnlySpan<Utf8StringMemory>(new Utf8StringMemory[]
+            {
+                new Utf8StringMemory(new byte[] { (byte)'b' }),
+                new Utf8StringMemory(new byte[] { (byte)'x' })
+            });
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // 'b' がインデックス 1 と 4 に存在し、最初の出現は 1
+            Assert.Equal(1, result);
+        }
+
         #endregion
 
         #region long IndexOfAny(this Utf8StringSequence self, Utf8SearchValues searchValues)
@@ -3174,6 +3402,55 @@ namespace Utf8String.Tests
             // Assert
             // "x" は "abcあいう" 中に存在せず、"あ" はバイト位置 3 に出現する
             Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：複数の検索値でマルチバイト文字を検索する場合、最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8SearchValues_MultipleMultibyteValues_ReturnsFirstOccurrence()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("abc")));
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("あいうえお")));
+            var sequence = builder.AsStringSequence();
+            var searchValues = new Utf8SearchValues(new Utf8StringMemory[]
+            {
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("あ")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("う")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("お"))
+            });
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // "あ" = 位置 3、"う" = 位置 9、"お" = 位置 15 のうち最初に見つかるのは 3
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：複数の検索値のうち最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8SearchValues_MultipleSearchValues_ReturnsFirstOccurrence()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'d', (byte)'b', (byte)'e' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMemory[]
+            {
+                new Utf8StringMemory(new byte[] { (byte)'b' }),
+                new Utf8StringMemory(new byte[] { (byte)'x' })
+            });
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // 'b' がインデックス 1 と 4 に存在し、最初の出現は 1
+            Assert.Equal(1, result);
         }
 
         #endregion
@@ -3769,6 +4046,53 @@ namespace Utf8String.Tests
             Assert.Equal(3, result);
         }
 
+        /// <summary>
+        /// IndexOfAny - 正常系：複数の検索値でマルチバイト文字を検索する場合、最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_MultipleMultibyteValues_ReturnsFirstOccurrence()
+        {
+            // Arrange
+            var builder = new Utf8StringBuilder();
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("abc")));
+            builder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("あいうえお")));
+            var sequence = builder.AsStringSequence();
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("あ")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("う")),
+                new Utf8StringMemory(Encoding.UTF8.GetBytes("お"))
+            ));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // "あ" = 位置 3、"う" = 位置 9、"お" = 位置 15 のうち最初に見つかるのは 3
+            Assert.Equal(3, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：複数の検索値のうち最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8SearchValuesFromMultiSpan_MultipleSearchValues_ReturnsFirstOccurrence()
+        {
+            // Arrange
+            var input = new byte[] { (byte)'a', (byte)'b', (byte)'c', (byte)'d', (byte)'b', (byte)'e' };
+            var sequence = new Utf8StringSequence(input);
+            var searchValues = new Utf8SearchValues(new Utf8StringMultiSpan(
+                new Utf8StringMemory(new byte[] { (byte)'b' }),
+                new Utf8StringMemory(new byte[] { (byte)'x' })
+            ));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // 'b' がインデックス 1 と 4 に存在し、最初の出現は 1
+            Assert.Equal(1, result);
+        }
+
         #endregion
 
         #region long IndexOfAny(in this Utf8StringSequence source, Utf8StringMultiSpan searchValues)
@@ -4325,6 +4649,209 @@ namespace Utf8String.Tests
             // Assert
             // 連結すると "ababa" であり、"aba" は 0 番目と 2 番目に重複して出現するため最初の位置 0 が返る
             Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：検索値が複数回出現する場合、最初の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MultipleOccurrences_ReturnsFirstOccurrence()
+        {
+            // Arrange
+            var sequence = ToSequence("abcabcabc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // "abc" は 0, 3, 6 に出現し、最初 は 0
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：複数の検索値のうち最も前の出現位置を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MultipleSearchValues_ReturnsFirstPositionAcrossValues()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("zzab", "zzcd");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("ab"), ToSpan("cd"));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // "ab" = 位置 2、"cd" = 位置 6 のうち最初 は 2
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 正常系：ソース全体が検索値と一致する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SourceEqualsSearchValue_ReturnsZero()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(0, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：すべての検索値がソースより長い場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_AllSearchValuesLongerThanSource_ReturnsMinusOne()
+        {
+            // Arrange
+            var sequence = ToSequence("ab");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abcd"), ToSpan("abef"));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(-1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：末尾に先頭バイトだけが残って後続バイトが不足する場合、後方の完全一致を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_StartByteAtEndWithInsufficientRemainingBytes_ReturnsLaterMatch()
+        {
+            // Arrange
+            var sequence = ToSequence("aabc");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            // 位置 0 の "a" は残り 1 バイトで "abc" に一致しないため、位置 1 を返す
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：先頭が検索値の部分一致の場合、後方の完全一致を返す
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_PartialMatchAtStart_ReturnsLaterFullMatch()
+        {
+            // Arrange
+            var sequence = ToMultiSegmentSequence("ab", "abcxx");
+            var searchValues = new Utf8StringMultiSpan(ToSpan("abc"));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(2, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 境界値：検索値の長さ上限（255 バイト）が一致する場合
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_MaxSearchValueLength255Bytes_Found()
+        {
+            // Arrange
+            var searchValue = new string('a', 255);
+            var sequence = ToMultiSegmentSequence("z", searchValue);
+            var searchValues = new Utf8StringMultiSpan(ToSpan(searchValue));
+
+            // Act
+            var result = sequence.IndexOfAny(searchValues);
+
+            // Assert
+            Assert.Equal(1, result);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 異常系：空の検索値を指定した場合、ArgumentOutOfRangeException がスローされる
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_EmptySearchValue_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var exception = default(ArgumentOutOfRangeException);
+
+            // Act
+            // Utf8StringMultiSpan は空のスパンを保持できないため、IndexOfAny に渡す検索値の生成時点で拒否される
+            try
+            {
+                var searchValues = new Utf8StringMultiSpan(ToSpan(string.Empty));
+                sequence.IndexOfAny(searchValues);
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.Equal("span0", exception!.ParamName);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 異常系：検索値の長さ上限（255 バイト）を超える検索値を指定した場合、ArgumentOutOfRangeException がスローされる
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SearchValueLongerThan255Bytes_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var tooLong = new string('a', 256);
+            var exception = default(ArgumentOutOfRangeException);
+
+            // Act
+            try
+            {
+                var searchValues = new Utf8StringMultiSpan(ToSpan(tooLong));
+                sequence.IndexOfAny(searchValues);
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.Equal("span0", exception!.ParamName);
+        }
+
+        /// <summary>
+        /// IndexOfAny - 異常系：複数の検索値のうち 2 番目が空の場合、ArgumentOutOfRangeException がスローされる
+        /// </summary>
+        [Fact]
+        public void IndexOfAny_Utf8StringSequence_Utf8StringMultiSpan_SecondSearchValueEmpty_ThrowsArgumentOutOfRangeException()
+        {
+            // Arrange
+            var sequence = ToSequence("abc");
+            var exception = default(ArgumentOutOfRangeException);
+
+            // Act
+            try
+            {
+                var searchValues = new Utf8StringMultiSpan(ToSpan("ab"), ToSpan(string.Empty));
+                sequence.IndexOfAny(searchValues);
+            }
+            catch (ArgumentOutOfRangeException ex)
+            {
+                exception = ex;
+            }
+
+            // Assert
+            Assert.NotNull(exception);
+            Assert.Equal("span1", exception!.ParamName);
         }
 
         /// <summary>

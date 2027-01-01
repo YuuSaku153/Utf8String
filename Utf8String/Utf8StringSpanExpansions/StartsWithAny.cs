@@ -5,6 +5,7 @@
 // LICENSE ファイルの条件の下で公開されています。
 
 using System;
+using System.Text;
 
 namespace YuuSaku.Text
 {
@@ -19,10 +20,82 @@ namespace YuuSaku.Text
         /// <param name="values">The values to compare against. / 比較する値の配列。</param>
         /// <returns>true if any value matches; otherwise, false.<br/>
         /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
-        public static bool StartsWithAny(this Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> values)
+        public static bool StartsWithAny(in this Utf8StringSpan source, in ReadOnlySpan<byte> values)
         {
-            return source.StartsWithAnyIndex(values, StringComparison.Ordinal) >= 0;
+            return Utf8String.StartsWithAny(source, in values) >= 0;
         }
+
+        /// <summary>
+        /// Determines whether the beginning of this UTF-8 string matches any of the specified values
+        /// using an ordinal comparison.<br/>
+        /// この UTF-8 文字列の先頭が、序数比較を使用して指定された値のいずれかに一致するかを判定します。
+        /// </summary>
+        /// <param name="source">The UTF-8 string to check. / 確認する UTF-8 文字列。</param>
+        /// <param name="values">The values to compare against. / 比較する値の配列。</param>
+        /// <returns>true if any value matches; otherwise, false.<br/>
+        /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
+        public static bool StartsWithAny(in this Utf8StringSpan source, in ReadOnlySpan<char> values)
+        {
+            return Utf8String.StartsWithAny(source, in values, out _) >= 0;
+        }
+
+        /// <summary>
+        /// Determines whether the beginning of this UTF-8 string matches any of the specified values
+        /// using an ordinal comparison.<br/>
+        /// この UTF-8 文字列の先頭が、序数比較を使用して指定された値のいずれかに一致するかを判定します。
+        /// </summary>
+        /// <param name="source">The UTF-8 string to check. / 確認する UTF-8 文字列。</param>
+        /// <param name="values">The values to compare against. / 比較する値の配列。</param>
+        /// <returns>true if any value matches; otherwise, false.<br/>
+        /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
+        public static bool StartsWithAny(in this Utf8StringSpan source, in ReadOnlySpan<Rune> values)
+        {
+            return Utf8String.StartsWithAny(source, in values, out _) >= 0;
+        }
+
+        /// <summary>
+        /// Determines whether the beginning of this UTF-8 string matches any of the specified values
+        /// using an ordinal comparison.<br/>
+        /// この UTF-8 文字列の先頭が、序数比較を使用して指定された値のいずれかに一致するかを判定します。
+        /// </summary>
+        /// <param name="source">The UTF-8 string to check. / 確認する UTF-8 文字列。</param>
+        /// <param name="values">The values to compare against. / 比較する値の配列。</param>
+        /// <returns>true if any value matches; otherwise, false.<br/>
+        /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
+        public static bool StartsWithAny(in this Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> values)
+        {
+            return Utf8String.StartsWithAny(source, values, out _) >= 0;
+        }
+
+        /// <summary>
+        /// Determines whether the beginning of this UTF-8 string matches any of the specified values
+        /// using an ordinal comparison.<br/>
+        /// この UTF-8 文字列の先頭が、序数比較を使用して指定された値のいずれかに一致するかを判定します。
+        /// </summary>
+        /// <param name="source">The UTF-8 string to check. / 確認する UTF-8 文字列。</param>
+        /// <param name="values">The values to compare against. / 比較する値の配列。</param>
+        /// <returns>true if any value matches; otherwise, false.<br/>
+        /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
+        public static bool StartsWithAny(in this Utf8StringSpan source, Utf8SearchValues values)
+        {
+            return Utf8String.StartsWithAny(source, values, out _) >= 0;
+        }
+
+        /// <summary>
+        /// Determines whether the beginning of this UTF-8 string matches any of the specified values
+        /// using an ordinal comparison.<br/>
+        /// この UTF-8 文字列の先頭が、序数比較を使用して指定された値のいずれかに一致するかを判定します。
+        /// </summary>
+        /// <param name="source">The UTF-8 string to check. / 確認する UTF-8 文字列。</param>
+        /// <param name="values">The values to compare against. / 比較する値の配列。</param>
+        /// <returns>true if any value matches; otherwise, false.<br/>
+        /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
+        public static bool StartsWithAny(in this Utf8StringSpan source, in Utf8StringMultiSpan values)
+        {
+            return Utf8String.StartsWithAny(source, in values, out _) >= 0;
+        }
+
+
         /// <summary>
         /// Determines whether the beginning of this UTF-8 string matches any of the specified values
         /// using the specified comparison rules.<br/>

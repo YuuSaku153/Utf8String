@@ -62,10 +62,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<char> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source.Span, strings, out _);
+            return Utf8String.IndexOfAny(source.Span, in anyOf, out _);
         }
 
         /// <summary>
@@ -81,10 +78,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Rune> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source.Span, strings, out _);
+            return Utf8String.IndexOfAny(source.Span, in anyOf, out _);
         }
 
         /// <summary>
@@ -100,10 +94,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source.Span, strings, out _);
+            return Utf8String.IndexOfAny(source.Span, in anyOf, out _);
         }
 
         /// <summary>

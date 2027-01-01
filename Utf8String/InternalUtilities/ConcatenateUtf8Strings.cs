@@ -97,7 +97,7 @@ namespace YuuSaku.Text
         /// 合計長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
         public static int GetBufferLength(scoped in Utf8StringMultiSpan strings)
         {
-            long length = sizeof(Range);
+            long length = sizeof(Range) + 8;
             for (int i = 0; i < strings.Count; i++)
             {
                 length += (long)strings[i].Length + 2 + sizeof(Range);
@@ -119,7 +119,7 @@ namespace YuuSaku.Text
         /// 合計長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
         public static int GetBufferLength(scoped in ReadOnlySpan<Utf8StringMemory> strings)
         {
-            long length = sizeof(Range);
+            long length = sizeof(Range) + 8;
             foreach (var s in strings)
             {
                 length += (long)s.Length + 2 + sizeof(Range);
@@ -142,7 +142,7 @@ namespace YuuSaku.Text
         /// 合計長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
         public static int GetBufferLength(scoped in ReadOnlySpan<Char> chars)
         {
-            long length = sizeof(Range);
+            long length = sizeof(Range) + 8;
             foreach (var s in chars)
             {
                 length += (long)3 + 2 + sizeof(Range);
@@ -165,7 +165,7 @@ namespace YuuSaku.Text
         /// 合計長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
         public static int GetBufferLength(scoped in ReadOnlySpan<Rune> runes)
         {
-            long length = sizeof(Range);
+            long length = sizeof(Range) + 8;
             foreach (var s in runes)
             {
                 length += (long)4 + 2 + sizeof(Range);

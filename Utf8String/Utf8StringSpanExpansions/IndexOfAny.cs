@@ -63,10 +63,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<char> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source, strings, out _);
+            return Utf8String.IndexOfAny(source, in anyOf, out _);
         }
 
         /// <summary>
@@ -82,10 +79,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<Rune> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source, strings, out _);
+            return Utf8String.IndexOfAny(source, in anyOf, out _);
         }
 
 
@@ -102,10 +96,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source, strings, out _);
+            return Utf8String.IndexOfAny(source, in anyOf, out _);
         }
 
 
@@ -125,11 +116,6 @@ namespace YuuSaku.Text
             return Utf8String.IndexOfAny(source, searchValues, out _);
         }
 
-        internal static int IndexOfAny(in this Utf8StringSpan source, Utf8SearchValues searchValues, out int matchIndex)
-        {
-            return Utf8String.IndexOfAny(source, searchValues, out matchIndex);
-        }
-
         /// <summary>
         /// Searches for the first occurrence of any value in the specified search values within the UTF-8 string span.<br/>
         /// 指定された検索値内の任意の値の最初の出現を UTF-8 文字列スパン内で検索します。
@@ -146,10 +132,6 @@ namespace YuuSaku.Text
             return Utf8String.IndexOfAny(source, searchValues, out _);
         }
 
-        internal static int IndexOfAny(this Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int matchIndex)
-        {
-            return Utf8String.IndexOfAny(source, searchValues, out matchIndex);
-        }
 
         /// <summary>
         /// Do not use this overload.

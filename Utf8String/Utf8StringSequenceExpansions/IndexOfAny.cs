@@ -88,10 +88,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long IndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<char> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source, strings, out _);
+            return Utf8String.IndexOfAny(source, in anyOf, out _);
         }
 
         /// <summary>
@@ -107,10 +104,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long IndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<Rune> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source, strings, out _);
+            return Utf8String.IndexOfAny(source, in anyOf, out _);
         }
 
         /// <summary>
@@ -126,10 +120,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static long IndexOfAny(in this Utf8StringSequence source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
-            var length = ConcatenateUtf8Strings.GetBufferLength(anyOf);
-            using var buffer = new BytesAllocator(length, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var strings = ConcatenateUtf8Strings.Create(anyOf, buffer.Span);
-            return Utf8String.IndexOfAny(source, strings, out _);
+            return Utf8String.IndexOfAny(source, in anyOf, out _);
         }
 
         /// <summary>
@@ -145,12 +136,7 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static long IndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues)
         {
-            return source.IndexOfAny(searchValues, out _);
-        }
-
-        internal static long IndexOfAny(in this Utf8StringSequence source, Utf8SearchValues searchValues, out int matchIndex)
-        {
-            return Utf8String.IndexOfAny(source, searchValues, out matchIndex);
+            return Utf8String.IndexOfAny(source, searchValues, out _);
         }
 
         /// <summary>
@@ -166,12 +152,7 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static long IndexOfAny(in this Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues)
         {
-            return source.IndexOfAny(searchValues, out _);
-        }
-
-        internal static long IndexOfAny(in this Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues, out int matchIndex)
-        {
-            return Utf8String.IndexOfAny(source, searchValues, out matchIndex);
+            return Utf8String.IndexOfAny(source, searchValues, out _);
         }
 
         /// <summary>

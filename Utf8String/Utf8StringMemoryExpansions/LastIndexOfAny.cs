@@ -62,13 +62,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int LastIndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<char> anyOf)
         {
-            var maxByteCount = Encoding.UTF8.GetMaxByteCount(anyOf.Length);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateCharsToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.LastIndexOfAny(bytesArray, lengthOfBytesArray, out _);
+            return Utf8String.LastIndexOfAny(source.Span, anyOf, out _);
         }
 
         /// <summary>
@@ -84,13 +78,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int LastIndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Rune> anyOf)
         {
-            var maxByteCount = checked(anyOf.Length * 4);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateRunesToUtf8(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.LastIndexOfAny(bytesArray, lengthOfBytesArray, out _);
+            return Utf8String.LastIndexOfAny(source.Span, anyOf, out _);
         }
 
         /// <summary>
@@ -106,24 +94,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int LastIndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
-            long maxByteCountLong = 0;
-            for (int i = 0; i < anyOf.Length; i++)
-            {
-                maxByteCountLong += anyOf[i].Length;
-            }
-            var maxByteCount = checked((int)maxByteCountLong);
-            using var buffer1 = new BytesAllocator(maxByteCount, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            using var buffer2 = new IntsAllocator(anyOf.Length, stackalloc int[IntsAllocator.IntsStackAllocLength]);
-            var bytesArray = buffer1.Span;
-            var lengthOfBytesArray = buffer2.Span;
-            Utf8String.ConcatenateUtf8Strings(anyOf, ref bytesArray, ref lengthOfBytesArray);
-            return source.LastIndexOfAny(bytesArray, lengthOfBytesArray, out _);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static int LastIndexOfAny(in this Utf8StringMemory source, scoped in ReadOnlySpan<byte> anyBytesArray, scoped in ReadOnlySpan<int> bytesArrayLength, out int hitIndex)
-        {
-            return source.Span.LastIndexOfAny(anyBytesArray, bytesArrayLength, out hitIndex);
+            return Utf8String.LastIndexOfAny(source.Span, anyOf, out _);
         }
 
         /// <summary>
@@ -136,13 +107,7 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOfAny(in this Utf8StringMemory source, Utf8SearchValues searchValues)
         {
-            return source.Span.LastIndexOfAny(searchValues, out _);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static int LastIndexOfAny(in this Utf8StringMemory source, Utf8SearchValues searchValues, out int hitIndex)
-        {
-            return source.Span.LastIndexOfAny(searchValues, out hitIndex);
+            return Utf8String.LastIndexOfAny(source.Span, searchValues, out _);
         }
 
         /// <summary>
@@ -155,14 +120,9 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int LastIndexOfAny(in this Utf8StringMemory source, Utf8StringMultiSpan searchValues)
         {
-            return source.Span.LastIndexOfAny(searchValues, out _);
+            return Utf8String.LastIndexOfAny(source.Span, searchValues, out _);
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static int LastIndexOfAny(in this Utf8StringMemory source, Utf8StringMultiSpan searchValues, out int hitIndex)
-        {
-            return source.Span.LastIndexOfAny(searchValues, out hitIndex);
-        }
 
         /// <summary>
         /// Do not use this overload.
