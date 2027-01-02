@@ -146,7 +146,7 @@ namespace YuuSaku.Text
         /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
         /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static long LastIndexOfAny(in this Utf8StringSequence source, Utf8StringMultiSpan searchValues)
+        public static long LastIndexOfAny(in this Utf8StringSequence source, in Utf8StringMultiSpan searchValues)
         {
             return Utf8String.LastIndexOfAny(source, searchValues, out _);
         }

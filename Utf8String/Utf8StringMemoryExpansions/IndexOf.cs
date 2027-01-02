@@ -24,7 +24,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based index of the first occurrence, or -1 if not found. <br/>
         /// 最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, byte value)
+        public static int IndexOf(this Utf8StringMemory source, byte value)
         {
             return source._source.Span.IndexOf(value);
         }
@@ -39,7 +39,7 @@ namespace YuuSaku.Text
         /// 文字の最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。</returns>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        public static int IndexOf(in this Utf8StringMemory source, char value)
+        public static int IndexOf(this Utf8StringMemory source, char value)
         {
             var buffer = (stackalloc byte[4]);
             int bytesWritten = Utf8String.GetUtf8Bytes(new ReadOnlySpan<char>(in value), buffer);
@@ -54,7 +54,7 @@ namespace YuuSaku.Text
         /// <param name="value">The Rune to search for. / 検索する Rune。</param>
         /// <returns>The zero-based index of the first occurrence of the Rune, or -1 if not found. <br/>
         /// Rune の最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。</returns>
-        public static int IndexOf(in this Utf8StringMemory source, Rune value)
+        public static int IndexOf(this Utf8StringMemory source, Rune value)
         {
             var buffer = (stackalloc byte[4]);
             int bytesWritten = value.EncodeToUtf8(buffer);
@@ -62,7 +62,7 @@ namespace YuuSaku.Text
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified Utf8StringSequence within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified Utf8StringSequence withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された Utf8StringSequence の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -71,13 +71,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringSequence value, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringMemory source, in Utf8StringSequence value, StringComparison comparisonType)
         {
             return source.Span.IndexOf(value, comparisonType);
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified Utf8StringSpan within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified Utf8StringSpan withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された Utf8StringSpan の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -86,13 +86,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringMemory source, scoped Utf8StringSpan value, StringComparison comparisonType)
         {
             return source.Span.IndexOf(value, comparisonType);
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified MethodImplOptions within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified MethodImplOptions withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された MethodImplOptions の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -101,13 +101,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringMemory value, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringMemory source, Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.Span.IndexOf(value.Span, comparisonType);
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified Utf8StringSequence within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified Utf8StringSequence withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された Utf8StringSequence の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -125,13 +125,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.IndexOf(value, out matchLength, comparisonType);
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified Utf8StringSpan within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified Utf8StringSpan withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された Utf8StringSpan の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -148,13 +148,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringMemory source, scoped Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.IndexOf(value, out matchLength, comparisonType);
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified MethodImplOptions within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified MethodImplOptions withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された MethodImplOptions の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -171,13 +171,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringMemory source, Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.IndexOf(value.Span, out matchLength, comparisonType);
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified Utf8StringSequence within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified Utf8StringSequence withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された Utf8StringSequence の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -196,13 +196,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.IndexOf(value, out matchLength, compareInfo, options);
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified Utf8StringSpan within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified Utf8StringSpan withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された Utf8StringSpan の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -220,13 +220,13 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(this Utf8StringMemory source, scoped Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.IndexOf(value, out matchLength, compareInfo, options);
         }
 
         /// <summary>
-        /// Searches for the first occurrence of the specified MethodImplOptions within this Utf8StringMemory using the specified comparison type.<br/>
+        /// Searches for the first occurrence of the specified MethodImplOptions withthis Utf8StringMemory using the specified comparison type.<br/>
         /// 指定された比較タイプを使用して、この Utf8StringMemory 内の指定された MethodImplOptions の最初の出現位置を検索します。
         /// </summary>
         /// <param name="source">The Utf8StringMemory to search. / 検索する Utf8StringMemory。</param>
@@ -244,7 +244,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringMemory, or -1 if value is not found. <br/>
         /// Utf8StringMemory 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringMemory source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(this Utf8StringMemory source, Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.IndexOf(value.Span, out matchLength, compareInfo, options);
         }

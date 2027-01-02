@@ -289,7 +289,7 @@ namespace YuuSaku.Text
         /// <returns><see langword="true"/> if the sequences are equal; otherwise, <see langword="false"/>.<br/>
         /// シーケンスが等しい場合は <see langword="true"/>、そうでない場合は <see langword="false"/>。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static bool SequenceEqual(in this ReadOnlySpan<byte> left, in ReadOnlySpan<byte> right, StringComparison comparisonType)
+        internal static bool SequenceEqual(in this ReadOnlySpan<byte> left, ReadOnlySpan<byte> right, StringComparison comparisonType)
         {
             return ((Utf8StringSpan)left).SequenceEqual(right, comparisonType);
         }

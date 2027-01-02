@@ -21,7 +21,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">The comparison rules to use. / 使用する比較ルール。</param>
         /// <returns>The index of the first matching value, or -1 if no match is found. <br/>
         /// 最初の一致する値のインデックス。一致しない場合は -1。</returns>
-        public static int EndsWithAnyIndex(in this Utf8StringMemory source, in ReadOnlySpan<Utf8StringMemory> values, StringComparison comparisonType)
+        public static int EndsWithAnyIndex(this Utf8StringMemory source, ReadOnlySpan<Utf8StringMemory> values, StringComparison comparisonType)
         {
             for (int i = 0; i < values.Length; i++)
             {

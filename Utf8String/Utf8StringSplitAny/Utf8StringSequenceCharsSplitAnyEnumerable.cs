@@ -272,10 +272,10 @@ namespace YuuSaku.Text
                 _source = enumerable._source;
                 _options = enumerable._options;
 
-                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(in enumerable._separators);
+                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(enumerable._separators);
                 var bufferLength2 = Utf8String.IndexOfAnyHelper.GetBufferLength(enumerable._separators.Length);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength1 + bufferLength2);
-                _separators = ConcatenateUtf8Strings.Create(in enumerable._separators, _buffer.AsSpan(0, bufferLength1));
+                _separators = ConcatenateUtf8Strings.Create(enumerable._separators, _buffer.AsSpan(0, bufferLength1));
                 _helper = new Utf8String.IndexOfAnyHelper(_separators, _buffer.AsSpan(bufferLength1));
 
                 _current = default;

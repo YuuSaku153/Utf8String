@@ -33,7 +33,7 @@ namespace YuuSaku.Text
         /// <paramref name="source"/> の先頭バイトと等しいバイトを持つ最初の要素の、<paramref name="searchValues"/>
         /// 内のインデックス。<paramref name="source"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static int StartsWithAny(in Utf8StringSequence source, in ReadOnlySpan<byte> searchValues)
+        internal static int StartsWithAny(in Utf8StringSequence source, ReadOnlySpan<byte> searchValues)
         {
             var firstSpan = source.FirstSpan;
 
@@ -55,10 +55,10 @@ namespace YuuSaku.Text
         
         /// <summary>
         /// Encodes every <see cref="char"/> of <paramref name="searchValues"/> as UTF-8 into a temporary buffer built by
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{char}, Span{byte})"/> and returns the index of
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{char}, Span{byte})"/> and returns the index of
         /// the longest encoded search value that matches the start of <paramref name="source"/>. The search values are
         /// compared from the longest one.<br/>
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{char}, Span{byte})"/> を使って
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{char}, Span{byte})"/> を使って
         /// <paramref name="searchValues"/> の各 <see cref="char"/> を UTF-8 にエンコードして一時バッファに格納し、
         /// <paramref name="source"/> の先頭に一致する最長の検索値のインデックスを返す。検索値は長いものから比較される。
         /// </summary>
@@ -80,20 +80,20 @@ namespace YuuSaku.Text
         /// <paramref name="searchValues"/> cannot be encoded as UTF-8.<br/>
         /// <paramref name="searchValues"/> の <see cref="char"/> を UTF-8 にエンコードできない場合にスローされます。</exception>
         [SkipLocalsInit]
-        internal static int StartsWithAny(in Utf8StringSequence source, in ReadOnlySpan<char> searchValues, out int matchLength)
+        internal static int StartsWithAny(in Utf8StringSequence source, ReadOnlySpan<char> searchValues, out int matchLength)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
         /// <summary>
         /// Encodes every <see cref="Rune"/> of <paramref name="searchValues"/> as UTF-8 into a temporary buffer built by
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{System.Text.Rune}, Span{byte})"/> and returns
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{System.Text.Rune}, Span{byte})"/> and returns
         /// the index of the longest encoded search value that matches the start of <paramref name="source"/>. The search
         /// values are compared from the longest one.<br/>
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{System.Text.Rune}, Span{byte})"/> を使って
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{System.Text.Rune}, Span{byte})"/> を使って
         /// <paramref name="searchValues"/> の各 <see cref="Rune"/> を UTF-8 にエンコードして一時バッファに格納し、
         /// <paramref name="source"/> の先頭に一致する最長の検索値のインデックスを返す。検索値は長いものから比較される。
         /// </summary>
@@ -115,21 +115,21 @@ namespace YuuSaku.Text
         /// not a valid Unicode scalar value.<br/>
         /// <paramref name="searchValues"/> の <see cref="Rune"/> が有効な Unicode スカラー値でない場合にスローされます。</exception>
         [SkipLocalsInit]
-        internal static int StartsWithAny(in Utf8StringSequence source, in ReadOnlySpan<Rune> searchValues, out int matchLength)
+        internal static int StartsWithAny(in Utf8StringSequence source, ReadOnlySpan<Rune> searchValues, out int matchLength)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
         /// <summary>
         /// Copies the UTF-8 bytes of every <see cref="Utf8StringMemory"/> of <paramref name="searchValues"/> into a
         /// temporary buffer built by
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory}, Span{byte})"/>
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory}, Span{byte})"/>
         /// and returns the index of the longest search value that matches the start of <paramref name="source"/>. The
         /// search values are compared from the longest one.<br/>
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory}, Span{byte})"/>
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory}, Span{byte})"/>
         /// を使って <paramref name="searchValues"/> の各 <see cref="Utf8StringMemory"/> の UTF-8 バイトを一時バッファに
         /// コピーし、<paramref name="source"/> の先頭に一致する最長の検索値のインデックスを返す。検索値は長いものから
         /// 比較される。
@@ -154,11 +154,11 @@ namespace YuuSaku.Text
         /// <see cref="int.MaxValue"/>.<br/>
         /// 検索値に必要なバッファ長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
         [SkipLocalsInit]
-        internal static int StartsWithAny(in Utf8StringSequence source, in ReadOnlySpan<Utf8StringMemory> searchValues, out int matchLength)
+        internal static int StartsWithAny(in Utf8StringSequence source, ReadOnlySpan<Utf8StringMemory> searchValues, out int matchLength)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return StartsWithAny(in source, in concatenate, out matchLength);
         }
 
@@ -188,7 +188,7 @@ namespace YuuSaku.Text
         /// <see cref="int.MaxValue"/>.<br/>
         /// 検索値に必要なバッファ長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
         [SkipLocalsInit]
-        internal static int StartsWithAny(in Utf8StringSequence source, scoped in Utf8StringMultiSpan searchValues, out int matchLength)
+        internal static int StartsWithAny(in Utf8StringSequence source, in Utf8StringMultiSpan searchValues, out int matchLength)
         {
             var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
@@ -446,7 +446,7 @@ namespace YuuSaku.Text
         /// <paramref name="source"/> の先頭バイトと等しいバイトを持つ最初の要素の、<paramref name="searchValues"/>
         /// 内のインデックス。<paramref name="source"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static int StartsWithAny(Utf8StringSpan source, in ReadOnlySpan<byte> searchValues)
+        internal static int StartsWithAny(Utf8StringSpan source, ReadOnlySpan<byte> searchValues)
         {
             if (source.Length > 0)
             {
@@ -458,10 +458,10 @@ namespace YuuSaku.Text
 
         /// <summary>
         /// Encodes every <see cref="char"/> of <paramref name="searchValues"/> as UTF-8 into a temporary buffer built by
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{char}, Span{byte})"/> and returns the index of
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{char}, Span{byte})"/> and returns the index of
         /// the longest encoded search value that matches the start of <paramref name="source"/>. The search values are
         /// compared from the longest one.<br/>
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{char}, Span{byte})"/> を使って
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{char}, Span{byte})"/> を使って
         /// <paramref name="searchValues"/> の各 <see cref="char"/> を UTF-8 にエンコードして一時バッファに格納し、
         /// <paramref name="source"/> の先頭に一致する最長の検索値のインデックスを返す。検索値は長いものから比較される。
         /// </summary>
@@ -483,20 +483,20 @@ namespace YuuSaku.Text
         /// <paramref name="searchValues"/> cannot be encoded as UTF-8.<br/>
         /// <paramref name="searchValues"/> の <see cref="char"/> を UTF-8 にエンコードできない場合にスローされます。</exception>
         [SkipLocalsInit]
-        internal static int StartsWithAny(Utf8StringSpan source, in ReadOnlySpan<char> searchValues, out int matchLength)
+        internal static int StartsWithAny(Utf8StringSpan source, ReadOnlySpan<char> searchValues, out int matchLength)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
         /// <summary>
         /// Encodes every <see cref="Rune"/> of <paramref name="searchValues"/> as UTF-8 into a temporary buffer built by
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{System.Text.Rune}, Span{byte})"/> and returns
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{System.Text.Rune}, Span{byte})"/> and returns
         /// the index of the longest encoded search value that matches the start of <paramref name="source"/>. The search
         /// values are compared from the longest one.<br/>
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{System.Text.Rune}, Span{byte})"/> を使って
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{System.Text.Rune}, Span{byte})"/> を使って
         /// <paramref name="searchValues"/> の各 <see cref="Rune"/> を UTF-8 にエンコードして一時バッファに格納し、
         /// <paramref name="source"/> の先頭に一致する最長の検索値のインデックスを返す。検索値は長いものから比較される。
         /// </summary>
@@ -518,21 +518,21 @@ namespace YuuSaku.Text
         /// not a valid Unicode scalar value.<br/>
         /// <paramref name="searchValues"/> の <see cref="Rune"/> が有効な Unicode スカラー値でない場合にスローされます。</exception>
         [SkipLocalsInit]
-        internal static int StartsWithAny(Utf8StringSpan source, in ReadOnlySpan<Rune> searchValues, out int matchLength)
+        internal static int StartsWithAny(Utf8StringSpan source, ReadOnlySpan<Rune> searchValues, out int matchLength)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
         /// <summary>
         /// Copies the UTF-8 bytes of every <see cref="Utf8StringMemory"/> of <paramref name="searchValues"/> into a
         /// temporary buffer built by
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory}, Span{byte})"/>
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory}, Span{byte})"/>
         /// and returns the index of the longest search value that matches the start of <paramref name="source"/>. The
         /// search values are compared from the longest one.<br/>
-        /// <see cref="ConcatenateUtf8Strings.Create(in System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory}, Span{byte})"/>
+        /// <see cref="ConcatenateUtf8Strings.Create(System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory}, Span{byte})"/>
         /// を使って <paramref name="searchValues"/> の各 <see cref="Utf8StringMemory"/> の UTF-8 バイトを一時バッファに
         /// コピーし、<paramref name="source"/> の先頭に一致する最長の検索値のインデックスを返す。検索値は長いものから
         /// 比較される。
@@ -557,11 +557,11 @@ namespace YuuSaku.Text
         /// <see cref="int.MaxValue"/>.<br/>
         /// 検索値に必要なバッファ長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
         [SkipLocalsInit]
-        internal static int StartsWithAny(Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> searchValues, out int matchLength)
+        internal static int StartsWithAny(Utf8StringSpan source, ReadOnlySpan<Utf8StringMemory> searchValues, out int matchLength)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return StartsWithAny(source, in concatenate, out matchLength);
         }
 
@@ -591,7 +591,7 @@ namespace YuuSaku.Text
         /// <see cref="int.MaxValue"/>.<br/>
         /// 検索値に必要なバッファ長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
         [SkipLocalsInit]
-        internal static int StartsWithAny(Utf8StringSpan source, scoped in Utf8StringMultiSpan searchValues, out int matchLength)
+        internal static int StartsWithAny(Utf8StringSpan source, in Utf8StringMultiSpan searchValues, out int matchLength)
         {
             var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);

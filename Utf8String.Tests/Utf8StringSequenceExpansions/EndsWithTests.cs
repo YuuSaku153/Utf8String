@@ -405,7 +405,7 @@ namespace Utf8String.Tests
         public void EndsWith_Utf8StringSequence_Rune_ValueMinRune_MatchesWhenLastRuneIsMin()
         {
             // Arrange
-            var input = Encoding.UTF8.GetBytes(new char[] { 'a', 'b', '\0' });
+            var input = Encoding.UTF8.GetBytes(['a', 'b', '\0']);
             var sequence = new Utf8StringSequence(input);
             var value = new Rune('\0');
 
@@ -452,7 +452,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -473,7 +473,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -494,7 +494,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -515,7 +515,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -536,7 +536,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreCase;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -565,7 +565,7 @@ namespace Utf8String.Tests
                 var options = CompareOptions.IgnoreCase;
 
                 // Act
-                var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+                var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result);
@@ -592,7 +592,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -613,7 +613,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -634,7 +634,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -655,7 +655,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -676,7 +676,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -697,7 +697,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -722,7 +722,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -743,7 +743,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -764,7 +764,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -785,7 +785,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -806,7 +806,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreCase;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -835,7 +835,7 @@ namespace Utf8String.Tests
                 var options = CompareOptions.IgnoreCase;
 
                 // Act
-                var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+                var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result);
@@ -862,7 +862,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -883,7 +883,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -904,7 +904,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -925,7 +925,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -946,7 +946,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -967,7 +967,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -992,7 +992,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1013,7 +1013,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1034,7 +1034,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1055,7 +1055,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1076,7 +1076,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreCase;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1105,7 +1105,7 @@ namespace Utf8String.Tests
                 var options = CompareOptions.IgnoreCase;
 
                 // Act
-                var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+                var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result);
@@ -1132,7 +1132,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1153,7 +1153,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1174,7 +1174,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1195,7 +1195,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1216,7 +1216,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1237,7 +1237,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, compareInfo, options);
+            var result = source.EndsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1260,7 +1260,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1279,7 +1279,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1298,7 +1298,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.EndsWith(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1317,7 +1317,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.EndsWith(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.False(result);
@@ -1344,7 +1344,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.EndsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.EndsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result);
@@ -1369,7 +1369,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1388,7 +1388,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1407,7 +1407,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1426,7 +1426,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1445,7 +1445,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1464,7 +1464,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1487,7 +1487,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1506,7 +1506,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1525,7 +1525,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.EndsWith(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1544,7 +1544,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.EndsWith(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.False(result);
@@ -1571,7 +1571,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.EndsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.EndsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result);
@@ -1596,7 +1596,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1615,7 +1615,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1634,7 +1634,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1653,7 +1653,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1672,7 +1672,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1691,7 +1691,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1714,7 +1714,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1733,7 +1733,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1752,7 +1752,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.EndsWith(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1771,7 +1771,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.EndsWith(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.False(result);
@@ -1798,7 +1798,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.EndsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.EndsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result);
@@ -1823,7 +1823,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1842,7 +1842,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1861,7 +1861,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1880,7 +1880,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1899,7 +1899,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1918,7 +1918,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.EndsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.EndsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);

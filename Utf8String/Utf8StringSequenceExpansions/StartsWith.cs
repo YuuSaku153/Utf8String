@@ -98,7 +98,7 @@ namespace YuuSaku.Text
         /// <param name="value">The Utf8StringSpan to compare to the beginning of this Utf8StringSequence. / この Utf8StringSequence の先頭と比較する Utf8StringSpan。</param>
         /// <returns>true if value matches the beginning of this Utf8StringSequence; otherwise, false.<br/>
         /// 一致した場合は true、一致しなかった場合は false を返します。</returns>
-        internal static bool StartsWith(in this Utf8StringSequence source, scoped in Utf8StringSpan value)
+        internal static bool StartsWith(in this Utf8StringSequence source, scoped Utf8StringSpan value)
         {
             if (value.IsEmpty)
             {
@@ -125,7 +125,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringSequence source, in Utf8StringMemory value, StringComparison comparisonType)
+        public static bool StartsWith(in this Utf8StringSequence source, Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.StartsWith(value.Span, comparisonType);
         }
@@ -182,7 +182,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSequence source, scoped in Utf8StringSpan value, StringComparison comparisonType)
+        public static bool StartsWith(in this Utf8StringSequence source, scoped Utf8StringSpan value, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -225,7 +225,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringSequence source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool StartsWith(in this Utf8StringSequence source, Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.StartsWith(value.Span, out matchLength, compareInfo, options);
         }
@@ -297,7 +297,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSequence source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool StartsWith(in this Utf8StringSequence source, scoped Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -344,7 +344,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool StartsWith(in this Utf8StringSequence source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
+        public static bool StartsWith(in this Utf8StringSequence source, Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.StartsWith(value.Span, out matchLength, comparisonType);
         }
@@ -414,7 +414,7 @@ namespace YuuSaku.Text
         /// Utf8StringSequence の先頭に存在する場合は true、そうでない場合は false。
         /// </returns>
         [SkipLocalsInit]
-        public static bool StartsWith(in this Utf8StringSequence source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static bool StartsWith(in this Utf8StringSequence source, scoped Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 

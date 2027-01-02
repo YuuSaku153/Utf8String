@@ -42,7 +42,7 @@ namespace YuuSaku.Text
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
         /// <exception cref="EncoderFallbackException">Thrown when a character in <paramref name="separators"/> cannot be encoded to UTF-8.<br/>
         /// <paramref name="separators"/> 内の文字を UTF-8 にエンコードできない場合にスローされます。</exception>
-        internal Utf8StringMemoryCharsSplitAnyEnumerable(in Utf8StringMemory source, scoped ReadOnlySpan<char> separators, StringSplitOptions options)
+        internal Utf8StringMemoryCharsSplitAnyEnumerable(Utf8StringMemory source, scoped ReadOnlySpan<char> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -124,7 +124,7 @@ namespace YuuSaku.Text
                 }
 
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                var index = helper.IndexOfAny(_sliced, out _current, out _sliced, out _);
 
                 while (index >= 0)
                 {
@@ -135,7 +135,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                        index = helper.IndexOfAny(_sliced, out _current, out _sliced, out _);
                         continue;
                     }
 
@@ -223,7 +223,7 @@ namespace YuuSaku.Text
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
         /// <exception cref="EncoderFallbackException">Thrown when a character in <paramref name="separators"/> cannot be encoded to UTF-8.<br/>
         /// <paramref name="separators"/> 内の文字を UTF-8 にエンコードできない場合にスローされます。</exception>
-        internal Utf8StringMemoryCharsSplitAnyRefEnumerable(in Utf8StringMemory source, ReadOnlySpan<char> separators, StringSplitOptions options)
+        internal Utf8StringMemoryCharsSplitAnyRefEnumerable(Utf8StringMemory source, ReadOnlySpan<char> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -272,10 +272,10 @@ namespace YuuSaku.Text
                 _source = enumerable._source;
                 _options = enumerable._options;
 
-                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(in enumerable._separators);
+                var bufferLength1 = ConcatenateUtf8Strings.GetBufferLength(enumerable._separators);
                 var bufferLength2 = Utf8String.IndexOfAnyHelper.GetBufferLength(enumerable._separators.Length);
                 _buffer = ArrayPool<byte>.Shared.Rent(bufferLength1 + bufferLength2);
-                _separators = ConcatenateUtf8Strings.Create(in enumerable._separators, _buffer.AsSpan(0, bufferLength1));
+                _separators = ConcatenateUtf8Strings.Create(enumerable._separators, _buffer.AsSpan(0, bufferLength1));
                 _helper = new Utf8String.IndexOfAnyHelper(_separators, _buffer.AsSpan(bufferLength1));
 
                 _current = default;

@@ -26,7 +26,7 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最後の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOfAny(in this Utf8StringMemory source, SearchValues<byte> anyOf)
+        public static int LastIndexOfAny(this Utf8StringMemory source, SearchValues<byte> anyOf)
         {
             return source.Span.LastIndexOfAny(anyOf);
         }
@@ -42,7 +42,7 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最後の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<byte> anyOf)
+        public static int LastIndexOfAny(this Utf8StringMemory source, params ReadOnlySpan<byte> anyOf)
         {
             return source.Span.LastIndexOfAny(anyOf);
         }
@@ -60,7 +60,7 @@ namespace YuuSaku.Text
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
         [SkipLocalsInit]
-        public static int LastIndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<char> anyOf)
+        public static int LastIndexOfAny(this Utf8StringMemory source, params ReadOnlySpan<char> anyOf)
         {
             return Utf8String.LastIndexOfAny(source.Span, anyOf, out _);
         }
@@ -76,7 +76,7 @@ namespace YuuSaku.Text
         /// 指定された Rune のいずれかが見つかった場合は、その最後の出現位置のゼロベースのインデックス。見つからない場合は -1。
         /// </returns>
         [SkipLocalsInit]
-        public static int LastIndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Rune> anyOf)
+        public static int LastIndexOfAny(this Utf8StringMemory source, params ReadOnlySpan<Rune> anyOf)
         {
             return Utf8String.LastIndexOfAny(source.Span, anyOf, out _);
         }
@@ -92,7 +92,7 @@ namespace YuuSaku.Text
         /// 指定された Rune のいずれかが見つかった場合は、その最後の出現位置のゼロベースのインデックス。見つからない場合は -1。
         /// </returns>
         [SkipLocalsInit]
-        public static int LastIndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Utf8StringMemory> anyOf)
+        public static int LastIndexOfAny(this Utf8StringMemory source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
             return Utf8String.LastIndexOfAny(source.Span, anyOf, out _);
         }
@@ -105,7 +105,7 @@ namespace YuuSaku.Text
         /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
         /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOfAny(in this Utf8StringMemory source, Utf8SearchValues searchValues)
+        public static int LastIndexOfAny(this Utf8StringMemory source, Utf8SearchValues searchValues)
         {
             return Utf8String.LastIndexOfAny(source.Span, searchValues, out _);
         }
@@ -118,7 +118,7 @@ namespace YuuSaku.Text
         /// <param name="searchValues">The set of values to search for.<br/>検索対象の値のセット。</param>
         /// <returns>The index of the last occurrence, or -1 if not found.<br/>最後の出現位置。見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int LastIndexOfAny(in this Utf8StringMemory source, Utf8StringMultiSpan searchValues)
+        public static int LastIndexOfAny(this Utf8StringMemory source, Utf8StringMultiSpan searchValues)
         {
             return Utf8String.LastIndexOfAny(source.Span, searchValues, out _);
         }

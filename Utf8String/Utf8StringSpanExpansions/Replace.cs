@@ -25,7 +25,7 @@ namespace YuuSaku.Text
         /// <returns>A new UTF-8 string sequence with all occurrences replaced. <br/>
         /// すべての出現が置換された新しい UTF-8 文字列シーケンス。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSequence Replace(this Utf8StringSpan source, scoped in Utf8StringSpan oldValue, scoped in Utf8StringSpan newValue)
+        public static Utf8StringSequence Replace(this Utf8StringSpan source, scoped Utf8StringSpan oldValue, scoped Utf8StringSpan newValue)
         {
             source.Replace(oldValue, newValue, out var result);
             return result ?? new Utf8StringSequence(source.ToArray());
@@ -41,7 +41,7 @@ namespace YuuSaku.Text
         /// <param name="result">The resulting Utf8StringSequence after replacement, or null if no replacement was made. / 置換後の Utf8StringSequence、または置換が行われなかった場合は null</param>
         /// <returns>The resulting Utf8StringSequence after replacement, or null if no replacement was made. <br/>
         /// 置換後の Utf8StringSequence、または置換が行われなかった場合は null</returns>
-        internal static void Replace(this Utf8StringSpan source, scoped in Utf8StringSpan oldValue, scoped in Utf8StringSpan newValue, out Utf8StringSequence? result)
+        internal static void Replace(this Utf8StringSpan source, scoped Utf8StringSpan oldValue, scoped Utf8StringSpan newValue, out Utf8StringSequence? result)
         {
             if (oldValue.Length <= 0)
             {

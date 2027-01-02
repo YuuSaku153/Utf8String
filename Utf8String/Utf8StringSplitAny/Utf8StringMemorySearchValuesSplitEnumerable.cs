@@ -40,7 +40,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Utf8SearchValues"/>。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemorySearchValuesSplitEnumerable(in Utf8StringMemory source, Utf8SearchValues separators, StringSplitOptions options)
+        internal Utf8StringMemorySearchValuesSplitEnumerable(Utf8StringMemory source, Utf8SearchValues separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -122,7 +122,7 @@ namespace YuuSaku.Text
                 }
 
                 var helper = new Utf8String.IndexOfAnyHelper(_searchValues, _buffer);
-                var index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                var index = helper.IndexOfAny(_sliced, out _current, out _sliced, out _);
 
                 while (index >= 0)
                 {
@@ -133,7 +133,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                        index = helper.IndexOfAny(_sliced, out _current, out _sliced, out _);
                         continue;
                     }
 
@@ -219,7 +219,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Utf8SearchValues"/>。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemorySearchValuesSplitRefEnumerable(in Utf8StringMemory source, Utf8SearchValues separators, StringSplitOptions options)
+        internal Utf8StringMemorySearchValuesSplitRefEnumerable(Utf8StringMemory source, Utf8SearchValues separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -291,7 +291,7 @@ namespace YuuSaku.Text
                     throw new ObjectDisposedException(nameof(Utf8StringMemorySearchValuesSplitEnumerable));
                 }
 
-                var index = _helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                var index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out _);
 
                 while (index >= 0)
                 {
@@ -302,7 +302,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = _helper.IndexOfAny(in _sliced, out _current, out _sliced, out _);
+                        index = _helper.IndexOfAny(_sliced, out _current, out _sliced, out _);
                         continue;
                     }
 

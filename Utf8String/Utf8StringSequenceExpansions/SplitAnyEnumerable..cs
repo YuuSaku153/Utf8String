@@ -94,7 +94,7 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSequenceStringsSplitAnyEnumerable SplitAnyEnumerable(in this Utf8StringSequence source, scoped Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringSequenceStringsSplitAnyEnumerable SplitAnyEnumerable(in this Utf8StringSequence source, in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Count == 0)
             {

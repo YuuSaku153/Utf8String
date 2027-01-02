@@ -23,7 +23,7 @@ namespace YuuSaku.Text
         /// <param name="value">The suffix to remove from the end. / 末尾から削除するサフィックス。</param>
         /// <returns>The Utf8StringSequence with the suffix removed, or the original if no match. <br/>
         /// サフィックスが削除された Utf8StringSequence、または一致しない場合は元の値。</returns>
-        public static Utf8StringSequence TrimSuffix(in this Utf8StringSequence self, scoped in Utf8StringSpan value)
+        public static Utf8StringSequence TrimSuffix(in this Utf8StringSequence self, scoped Utf8StringSpan value)
         {
             if (value.Length == 0 || self.Length < value.Length)
             {

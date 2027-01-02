@@ -595,7 +595,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -616,7 +616,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -637,7 +637,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -658,7 +658,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -679,7 +679,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -700,7 +700,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -721,7 +721,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -742,7 +742,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -771,7 +771,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+                var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -798,7 +798,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -819,7 +819,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -840,7 +840,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -865,7 +865,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -886,7 +886,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -907,7 +907,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -928,7 +928,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -949,7 +949,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -970,7 +970,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -991,7 +991,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1012,7 +1012,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1041,7 +1041,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+                var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -1068,7 +1068,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1089,7 +1089,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1110,7 +1110,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1135,7 +1135,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1156,7 +1156,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1177,7 +1177,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1198,7 +1198,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1219,7 +1219,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1240,7 +1240,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1261,7 +1261,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1282,7 +1282,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1311,7 +1311,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+                var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -1338,7 +1338,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1359,7 +1359,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1380,7 +1380,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = span.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1403,7 +1403,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1422,7 +1422,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1441,7 +1441,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1460,7 +1460,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1479,7 +1479,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1498,7 +1498,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.False(result);
@@ -1517,7 +1517,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.True(result);
@@ -1536,7 +1536,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.False(result);
@@ -1563,7 +1563,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と一致 (カルチャー依存)
@@ -1588,7 +1588,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1607,7 +1607,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1626,7 +1626,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1649,7 +1649,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1668,7 +1668,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1687,7 +1687,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1706,7 +1706,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1725,7 +1725,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1744,7 +1744,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.False(result);
@@ -1763,7 +1763,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.True(result);
@@ -1782,7 +1782,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.False(result);
@@ -1809,7 +1809,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と一致 (カルチャー依存)
@@ -1834,7 +1834,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1853,7 +1853,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1872,7 +1872,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1895,7 +1895,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1914,7 +1914,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1933,7 +1933,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1952,7 +1952,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1971,7 +1971,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1990,7 +1990,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.False(result);
@@ -2009,7 +2009,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.True(result);
@@ -2028,7 +2028,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCulture);
+            var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCulture);
 
             // Assert
             Assert.False(result);
@@ -2055,7 +2055,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = span.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = span.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と一致 (カルチャー依存)
@@ -2080,7 +2080,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -2099,7 +2099,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -2118,7 +2118,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = span.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);

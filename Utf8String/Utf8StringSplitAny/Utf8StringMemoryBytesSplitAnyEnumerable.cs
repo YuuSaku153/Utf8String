@@ -40,7 +40,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切るバイトのセット。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryBytesSplitAnyEnumerable(in Utf8StringMemory source, scoped ReadOnlySpan<byte> separators, StringSplitOptions options)
+        internal Utf8StringMemoryBytesSplitAnyEnumerable(Utf8StringMemory source, scoped ReadOnlySpan<byte> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -111,7 +111,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = Utf8String.IndexOfAny(in _sliced, _searchValues, out _current, out _sliced);
+                var index = Utf8String.IndexOfAny(_sliced, _searchValues, out _current, out _sliced);
 
                 while (index >= 0)
                 {
@@ -122,7 +122,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = Utf8String.IndexOfAny(in _sliced, _searchValues, out _current, out _sliced);
+                        index = Utf8String.IndexOfAny(_sliced, _searchValues, out _current, out _sliced);
                         continue;
                     }
 
@@ -196,7 +196,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切るバイトのセット。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryBytesSplitAnyRefEnumerable(in Utf8StringMemory source, ReadOnlySpan<byte> separators, StringSplitOptions options)
+        internal Utf8StringMemoryBytesSplitAnyRefEnumerable(Utf8StringMemory source, ReadOnlySpan<byte> separators, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -256,7 +256,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = Utf8String.IndexOfAny(in _sliced, _separators, out _current, out _sliced);
+                var index = Utf8String.IndexOfAny(_sliced, _separators, out _current, out _sliced);
 
                 while (index >= 0)
                 {
@@ -267,7 +267,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (_current.Length == 0))
                     {
-                        index = Utf8String.IndexOfAny(in _sliced, _separators, out _current, out _sliced);
+                        index = Utf8String.IndexOfAny(_sliced, _separators, out _current, out _sliced);
                         continue;
                     }
 

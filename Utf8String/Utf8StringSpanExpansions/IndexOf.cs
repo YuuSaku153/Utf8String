@@ -112,7 +112,7 @@ namespace YuuSaku.Text
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal static int IndexOf(this Utf8StringSpan source, scoped in Utf8StringSpan value)
+        internal static int IndexOf(this Utf8StringSpan source, scoped Utf8StringSpan value)
         {
             return source._source.IndexOf(value);
         }
@@ -127,7 +127,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. <br/>
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(this Utf8StringSpan source, in Utf8StringMemory value, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.IndexOf(value.Span, comparisonType);
         }
@@ -180,7 +180,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. /
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(this Utf8StringSpan source, scoped in Utf8StringSpan value, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, scoped Utf8StringSpan value, StringComparison comparisonType)
         {
             if (comparisonType == StringComparison.Ordinal)
             {
@@ -222,7 +222,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. <br/>
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.IndexOf(value.Span, out matchLength, comparisonType);
         }
@@ -279,7 +279,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. /
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(this Utf8StringSpan source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(this Utf8StringSpan source, scoped Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             if (comparisonType == StringComparison.Ordinal)
             {
@@ -319,7 +319,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSpan, or -1 if value is not found. <br/>
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(this Utf8StringSpan source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(this Utf8StringSpan source, Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.IndexOf(value.Span, out matchLength, compareInfo, options);
         }
@@ -392,7 +392,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpan 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。
         /// </returns>
         [SkipLocalsInit]
-        public static int IndexOf(this Utf8StringSpan source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(this Utf8StringSpan source, scoped Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             if (value.IsEmpty)
             {

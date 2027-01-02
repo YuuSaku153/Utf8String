@@ -63,7 +63,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<char> anyOf)
         {
-            return Utf8String.IndexOfAny(source, in anyOf, out _);
+            return Utf8String.IndexOfAny(source, anyOf, out _);
         }
 
         /// <summary>
@@ -79,7 +79,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<Rune> anyOf)
         {
-            return Utf8String.IndexOfAny(source, in anyOf, out _);
+            return Utf8String.IndexOfAny(source, anyOf, out _);
         }
 
 
@@ -96,7 +96,7 @@ namespace YuuSaku.Text
         [SkipLocalsInit]
         public static int IndexOfAny(this Utf8StringSpan source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
-            return Utf8String.IndexOfAny(source, in anyOf, out _);
+            return Utf8String.IndexOfAny(source, anyOf, out _);
         }
 
 

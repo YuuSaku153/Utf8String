@@ -90,7 +90,7 @@ namespace YuuSaku.Text
             /// </summary>
             /// <param name="source">The Utf8StringMemory to enumerate. <br/>
             /// 列挙する Utf8StringMemory。</param>
-            internal Enumerator(in Utf8StringMemory source)
+            internal Enumerator(Utf8StringMemory source)
             {
                 _source = source;
             }
@@ -177,7 +177,7 @@ namespace YuuSaku.Text
             /// 列挙するバイトシーケンス。</param>
             /// <param name="replaceInvalidSequences"><c>true</c> to replace invalid UTF-8 sequences with the replacement character; <c>false</c> to throw an exception.<br/>
             /// <c>true</c> の場合、無効な UTF-8 シーケンスを置換文字で置換します。<c>false</c> の場合、例外をスローします。</param>
-            internal RuneEnumerator(in ReadOnlyMemory<byte> source, bool replaceInvalidSequences = true)
+            internal RuneEnumerator(ReadOnlyMemory<byte> source, bool replaceInvalidSequences = true)
             {
                 _staarPoint = source;
                 _remaining = source;
@@ -298,7 +298,7 @@ namespace YuuSaku.Text
             /// 列挙するバイトシーケンス。</param>
             /// <param name="replaceInvalidSequences"><c>true</c> to replace invalid UTF-8 sequences with the replacement character; <c>false</c> to throw an exception.<br/>
             /// <c>true</c> の場合、無効な UTF-8 シーケンスを置換文字で置換します。<c>false</c> の場合、例外をスローします。</param>
-            internal CharEnumerator(in ReadOnlyMemory<byte> source, bool replaceInvalidSequences = true)
+            internal CharEnumerator(ReadOnlyMemory<byte> source, bool replaceInvalidSequences = true)
             {
                 _staarPoint = source;
                 _remaining = source;

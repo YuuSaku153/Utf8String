@@ -20,7 +20,7 @@ namespace YuuSaku.Text
         /// <param name="values">The values to compare against. / 比較する値の配列。</param>
         /// <returns>true if any value matches; otherwise, false.<br/>
         /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
-        public static bool EndsWithAny(in this Utf8StringSequence source, in ReadOnlySpan<byte> values)
+        public static bool EndsWithAny(in this Utf8StringSequence source, ReadOnlySpan<byte> values)
         {
             return Utf8String.EndsWithAny(source, values) >= 0;
         }
@@ -34,7 +34,7 @@ namespace YuuSaku.Text
         /// <param name="values">The values to compare against. / 比較する値の配列。</param>
         /// <returns>true if any value matches; otherwise, false.<br/>
         /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
-        public static bool EndsWithAny(in this Utf8StringSequence source, in ReadOnlySpan<char> values)
+        public static bool EndsWithAny(in this Utf8StringSequence source, ReadOnlySpan<char> values)
         {
             return Utf8String.EndsWithAny(source, values, out _) >= 0;
         }
@@ -48,7 +48,7 @@ namespace YuuSaku.Text
         /// <param name="values">The values to compare against. / 比較する値の配列。</param>
         /// <returns>true if any value matches; otherwise, false.<br/>
         /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
-        public static bool EndsWithAny(in this Utf8StringSequence source, in ReadOnlySpan<Rune> values)
+        public static bool EndsWithAny(in this Utf8StringSequence source, ReadOnlySpan<Rune> values)
         {
             return Utf8String.EndsWithAny(source, values, out _) >= 0;
         }
@@ -62,7 +62,7 @@ namespace YuuSaku.Text
         /// <param name="values">The values to compare against. / 比較する値の配列。</param>
         /// <returns>true if any value matches; otherwise, false.<br/>
         /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
-        public static bool EndsWithAny(in this Utf8StringSequence source, in ReadOnlySpan<Utf8StringMemory> values)
+        public static bool EndsWithAny(in this Utf8StringSequence source, ReadOnlySpan<Utf8StringMemory> values)
         {
             return Utf8String.EndsWithAny(source, values, out _) >= 0;
         }
@@ -105,7 +105,7 @@ namespace YuuSaku.Text
         /// <param name="comparisonType">The comparison rules to use. / 使用する比較ルール。</param>
         /// <returns>true if any value matches; otherwise, false.<br/>
         /// いずれかの値が一致した場合は true、しなかった場合は false を返します。</returns>
-        public static bool EndsWithAny(in this Utf8StringSequence source, in ReadOnlySpan<Utf8StringMemory> values, StringComparison comparisonType)
+        public static bool EndsWithAny(in this Utf8StringSequence source, ReadOnlySpan<Utf8StringMemory> values, StringComparison comparisonType)
         {
             return source.EndsWithAnyIndex(values, comparisonType) >= 0;
         }

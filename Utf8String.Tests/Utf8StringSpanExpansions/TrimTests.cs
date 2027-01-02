@@ -274,7 +274,7 @@ namespace Utf8String.Tests
             var trimString = Memory("XX");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("hello", result.ToString());
@@ -291,7 +291,7 @@ namespace Utf8String.Tests
             var trimString = Memory("XX");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("hello", result.ToString());
@@ -308,7 +308,7 @@ namespace Utf8String.Tests
             var trimString = Memory("XX");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("hello", result.ToString());
@@ -325,7 +325,7 @@ namespace Utf8String.Tests
             var trimString = Memory("XX");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("hello", result.ToString());
@@ -342,7 +342,7 @@ namespace Utf8String.Tests
             var trimString = Memory(string.Empty);
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("hello", result.ToString());
@@ -359,7 +359,7 @@ namespace Utf8String.Tests
             var trimString = Memory("XX");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal(0, result.Length);
@@ -380,7 +380,7 @@ namespace Utf8String.Tests
             var trimString = Memory("abcd");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("ab", result.ToString());
@@ -397,7 +397,7 @@ namespace Utf8String.Tests
             var trimString = Memory("XX");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal(0, result.Length);
@@ -414,7 +414,7 @@ namespace Utf8String.Tests
             var trimString = Memory("XX");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("aXXb", result.ToString());
@@ -431,7 +431,7 @@ namespace Utf8String.Tests
             var trimString = Memory("あ");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("hello", result.ToString());
@@ -448,7 +448,7 @@ namespace Utf8String.Tests
             var trimString = Memory("abd");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("abc", result.ToString());
@@ -465,7 +465,7 @@ namespace Utf8String.Tests
             var trimString = Memory("aa");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("a", result.ToString());
@@ -482,7 +482,7 @@ namespace Utf8String.Tests
             var trimString = Memory("ab");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("aXb", result.ToString());
@@ -499,7 +499,7 @@ namespace Utf8String.Tests
             var trimString = Memory(" ");
 
             // Act
-            var result = source.Trim(in trimString);
+            var result = source.Trim(trimString);
 
             // Assert
             Assert.Equal("hi", result.ToString());
@@ -1443,7 +1443,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("ab"), Span("--"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal("hi", result.ToString());
@@ -1460,7 +1460,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("ab"), Span("-"), Span("_"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal("hi", result.ToString());
@@ -1477,7 +1477,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("ab"), Span("abc"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal("X", result.ToString());
@@ -1494,7 +1494,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("ab"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal("X", result.ToString());
@@ -1511,7 +1511,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("あ"), Span("い"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal("hi", result.ToString());
@@ -1528,7 +1528,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("ab"), Span("--"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal("hello", result.ToString());
@@ -1545,7 +1545,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("ab"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal("XabY", result.ToString());
@@ -1562,7 +1562,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("ab"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal(0, result.Length);
@@ -1579,7 +1579,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span("ab"));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal(0, result.Length);
@@ -1596,7 +1596,7 @@ namespace Utf8String.Tests
             var trimStrings = default(Utf8StringMultiSpan);
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal("hello", result.ToString());
@@ -1614,7 +1614,7 @@ namespace Utf8String.Tests
             var trimStrings = new Utf8StringMultiSpan(Span(trimValue));
 
             // Act
-            var result = source.Trim(in trimStrings);
+            var result = source.Trim(trimStrings);
 
             // Assert
             Assert.Equal(0, result.Length);

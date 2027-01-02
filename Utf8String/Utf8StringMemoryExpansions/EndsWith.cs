@@ -26,7 +26,7 @@ namespace YuuSaku.Text
         /// Utf8StringMemory が指定されたバイト値で終わっている場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, byte value)
+        public static bool EndsWith(this Utf8StringMemory source, byte value)
         {
             var buffer = (stackalloc byte[1] { value });
             return source.Span.EndsWith(buffer);
@@ -44,7 +44,7 @@ namespace YuuSaku.Text
         /// </returns>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        public static bool EndsWith(in this Utf8StringMemory source, char value)
+        public static bool EndsWith(this Utf8StringMemory source, char value)
         {
             var buffer = (stackalloc byte[4]);
             int bytesWritten = Utf8String.GetUtf8Bytes(new ReadOnlySpan<char>(in value), buffer);
@@ -61,7 +61,7 @@ namespace YuuSaku.Text
         /// true if the Utf8StringMemory ends with the specified Rune value; otherwise, false.<br/>
         /// Utf8StringMemory が指定された Rune 値で終わっている場合は true、そうでない場合は false。
         /// </returns>
-        public static bool EndsWith(in this Utf8StringMemory source, Rune value)
+        public static bool EndsWith(this Utf8StringMemory source, Rune value)
         {
             var buffer = (stackalloc byte[4]);
             int bytesWritten = value.EncodeToUtf8(buffer);
@@ -80,7 +80,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSequence value, StringComparison comparisonType)
+        public static bool EndsWith(this Utf8StringMemory source, in Utf8StringSequence value, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value, comparisonType);
         }
@@ -97,7 +97,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, scoped in Utf8StringSpan value, StringComparison comparisonType)
+        public static bool EndsWith(this Utf8StringMemory source, scoped Utf8StringSpan value, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value, comparisonType);
         }
@@ -114,7 +114,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringMemory value, StringComparison comparisonType)
+        public static bool EndsWith(this Utf8StringMemory source, Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value.Span, comparisonType);
         }
@@ -135,7 +135,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
+        public static bool EndsWith(this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value, out matchLength, comparisonType);
         }
@@ -156,7 +156,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static bool EndsWith(this Utf8StringMemory source, scoped Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value, out matchLength, comparisonType);
         }
@@ -177,7 +177,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
+        public static bool EndsWith(this Utf8StringMemory source, Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.Span.EndsWith(value.Span, out matchLength, comparisonType);
         }
@@ -199,7 +199,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool EndsWith(this Utf8StringMemory source, in Utf8StringSequence value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.EndsWith(value, out matchLength, compareInfo, options);
         }
@@ -221,7 +221,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool EndsWith(this Utf8StringMemory source, scoped Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.EndsWith(value, out matchLength, compareInfo, options);
         }
@@ -243,7 +243,7 @@ namespace YuuSaku.Text
         /// self の末尾が value と一致する場合は true、そうでない場合は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool EndsWith(in this Utf8StringMemory source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static bool EndsWith(this Utf8StringMemory source, Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.Span.EndsWith(value.Span, out matchLength, compareInfo, options);
         }

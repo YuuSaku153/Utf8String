@@ -24,7 +24,7 @@ namespace YuuSaku.Text
         /// value が null または空白文字のみを含む場合は true、それ以外は false。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsNullOrWhiteSpace(in this Utf8StringMemory source)
+        public static bool IsNullOrWhiteSpace(this Utf8StringMemory source)
         {
             return source.Span.IsNullOrWhiteSpace();
         }

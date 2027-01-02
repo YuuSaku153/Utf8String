@@ -146,7 +146,7 @@ namespace YuuSaku.Text
         /// <exception cref="ArgumentOutOfRangeException">Thrown when any value has a length of zero or less.<br/>
         /// 値の長さが 0 以下である場合、スローされます。</exception>
         [SkipLocalsInit]
-        public Utf8SearchValues(scoped in Utf8StringMultiSpan values)
+        public Utf8SearchValues(in Utf8StringMultiSpan values)
         {
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(values.Count, nameof(values));
 
@@ -402,7 +402,7 @@ namespace YuuSaku.Text
         /// 宛先バッファが UTF-8 エンコードされたデータを保持するのに小さすぎる場合にスローされます。</exception>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        private static int GetUtf8Bytes(scoped in ReadOnlySpan<char> source, scoped in Span<byte> destination, bool replaceInvalidSequences = false)
+        private static int GetUtf8Bytes(scoped ReadOnlySpan<char> source, scoped Span<byte> destination, bool replaceInvalidSequences = false)
         {
             var result = System.Text.Unicode.Utf8.FromUtf16(source, destination, out int charsRead, out int bytesWritten, replaceInvalidSequences);
             if (result == System.Buffers.OperationStatus.Done)

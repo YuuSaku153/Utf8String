@@ -21,7 +21,7 @@ namespace YuuSaku.Text
         /// <param name="separator">The separator to insert between values. / 値の間に挿入する区切り文字。</param>
         /// <param name="values">The values to join. / 結合する値。</param>
         /// <returns>The joined Utf8StringSequence. / 結合された Utf8StringSequence。</returns>
-        public static Utf8StringSequence Join(scoped in Utf8StringSpan separator, params scoped ReadOnlySpan<Utf8StringMemory> values)
+        public static Utf8StringSequence Join(scoped Utf8StringSpan separator, params scoped ReadOnlySpan<Utf8StringMemory> values)
         {
             if (values.Length <= 0)
             {
@@ -48,7 +48,7 @@ namespace YuuSaku.Text
         /// <param name="separator">The separator to insert between values. / 値の間に挿入する区切り文字。</param>
         /// <param name="values">The values to join. / 結合する値。</param>
         /// <returns>The joined Utf8StringSequence. / 結合された Utf8StringSequence。</returns>
-        public static Utf8StringSequence Join(scoped in Utf8StringSpan separator, params scoped ReadOnlySpan<Utf8StringSequence> values)
+        public static Utf8StringSequence Join(scoped Utf8StringSpan separator, params scoped ReadOnlySpan<Utf8StringSequence> values)
         {
             if (values.Length <= 0)
             {
@@ -75,7 +75,7 @@ namespace YuuSaku.Text
         /// <param name="separator">The separator to insert between values. / 値の間に挿入する区切り文字。</param>
         /// <param name="values">The values to join. / 結合する値。</param>
         /// <returns>The joined Utf8StringSequence. / 結合された Utf8StringSequence。</returns>
-        public static Utf8StringSequence Join(scoped in Utf8StringSpan separator, IEnumerable<Utf8StringMemory> values)
+        public static Utf8StringSequence Join(scoped Utf8StringSpan separator, IEnumerable<Utf8StringMemory> values)
         {
             ArgumentNullException.ThrowIfNull(values, nameof(values));
 
@@ -107,7 +107,7 @@ namespace YuuSaku.Text
         /// <param name="values">The values to join. / 結合する値。</param>
         /// <returns>The joined Utf8StringSequence. / 結合された Utf8StringSequence。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringSequence Join(scoped in Utf8StringSpan separator, IEnumerable<Utf8StringSequence> values)
+        public static Utf8StringSequence Join(scoped Utf8StringSpan separator, IEnumerable<Utf8StringSequence> values)
         {
             ArgumentNullException.ThrowIfNull(values, nameof(values));
 
@@ -131,7 +131,7 @@ namespace YuuSaku.Text
         /// <param name="separator">The separator to use between values. / 値の間に使用する区切り文字。</param>
         /// <param name="values">The values to join. / 結合する値。</param>
         /// <returns>The joined Utf8StringSequence. / 結合された Utf8StringSequence。</returns>
-        public static Utf8StringSequence Join(scoped in Utf8StringSpan separator, params scoped ReadOnlySpan<Object?> values)
+        public static Utf8StringSequence Join(scoped Utf8StringSpan separator, params scoped ReadOnlySpan<Object?> values)
         {
             if (values.Length <= 0)
             {
@@ -171,7 +171,7 @@ namespace YuuSaku.Text
         /// <param name="separator">The separator to use between values. / 値の間に使用する区切り文字。</param>
         /// <param name="values">The values to join. / 結合する値。</param>
         /// <returns>The joined Utf8StringSequence. / 結合された Utf8StringSequence。</returns>
-        public static Utf8StringSequence Join(scoped in Utf8StringSpan separator, IEnumerable<Object?> values)
+        public static Utf8StringSequence Join(scoped Utf8StringSpan separator, IEnumerable<Object?> values)
         {
             ArgumentNullException.ThrowIfNull(values, nameof(values));
 

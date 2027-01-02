@@ -40,7 +40,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切るバイト値。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryByteSplitEnumerable(in Utf8StringMemory source, byte separator, StringSplitOptions options)
+        internal Utf8StringMemoryByteSplitEnumerable(Utf8StringMemory source, byte separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -199,7 +199,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切るバイト値。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryByteSplitRefEnumerable(in Utf8StringMemory source, byte separator, StringSplitOptions options)
+        internal Utf8StringMemoryByteSplitRefEnumerable(Utf8StringMemory source, byte separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;
