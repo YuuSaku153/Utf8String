@@ -187,7 +187,7 @@ namespace YuuSaku.Text
 
             var trimed = source;
 
-            while (Utf8String.EndsWithAny(trimed, in trimValues, out int matchLength) >= 0 && matchLength >= 0)
+            while (Utf8String.EndsWithAny(trimed, in trimValues, out int matchLength) >= 0 && matchLength > 0)
             {
                 trimed = trimed.Slice(0, trimed.Length - matchLength);
             }
@@ -218,7 +218,7 @@ namespace YuuSaku.Text
 
             var trimed = source;
 
-            while (Utf8String.EndsWithAny(trimed, trimValues, out int matchLength) >= 0 && matchLength >= 0)
+            while (Utf8String.EndsWithAny(trimed, trimValues, out int matchLength) >= 0 && matchLength > 0)
             {
                 trimed = trimed.Slice(0, trimed.Length - matchLength);
             }

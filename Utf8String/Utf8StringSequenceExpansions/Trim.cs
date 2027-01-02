@@ -22,9 +22,7 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static Utf8StringSequence Trim(in this Utf8StringSequence source)
         {
-            return source
-                .TrimStart(Utf8String.WhiteSpacesSearchValues)
-                .TrimEnd(Utf8String.WhiteSpacesSearchValues);
+            return source.TrimStart().TrimEnd();
         }
 
         /// <summary>
@@ -37,7 +35,7 @@ namespace YuuSaku.Text
         [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveInlining)]
         public static Utf8StringSequence Trim(in this Utf8StringSequence source, scoped in Utf8StringMemory trimString)
         {
-            return source.Trim(trimString.Span);
+            return source.TrimStart(trimString).TrimEnd(trimString);
         }
 
         /// <summary>

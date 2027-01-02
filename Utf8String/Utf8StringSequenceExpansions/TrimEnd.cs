@@ -58,25 +58,42 @@ namespace YuuSaku.Text
                 return source;
             }
 
-            long last = 0;
-            var reader = new SequenceReader<byte>(source);
+            var trimed = source;
+            var reader = new SequenceReader<byte>(trimed);
             ReadOnlySequence<byte> before;
 
             while (reader.TryReadTo(out before, trimString, advancePastDelimiter: false))
             {
-                if (before.Length != 0)
+                if (reader.Remaining == trimString.Length)
                 {
-                    last = reader.Consumed;
+                    if (reader.Consumed >= trimString.Length)
+                    {
+                        reader.Rewind(trimString.Length);
+
+                        while (reader.IsNext(trimString))
+                        {
+                            if (reader.Consumed >= trimString.Length)
+                            {
+                                reader.Rewind(trimString.Length);
+                            }
+                            else
+                            {
+                                return trimed.Slice(0, reader.Position);
+                            }
+                        }
+
+                        reader.Advance(trimString.Length);
+                    }
+
+                    return trimed.Slice(0, reader.Position);
                 }
-
-                reader.Advance(trimString.Length);
-
-                if (reader.End)
+                else
                 {
-                    return source.Slice(0, last);
+                    reader.Advance(1);
                 }
             }
-            return source;
+
+            return trimed;
         }
 
         /// <summary>
@@ -97,8 +114,13 @@ namespace YuuSaku.Text
                 reader.AdvanceToEnd();
                 reader.Rewind(1);
 
-                while ((reader.Remaining <= reader.Length) && reader.TryPeek(out var value) && (trimBytes.IndexOf(value) >= 0))
+                while (reader.TryPeek(out var value) && (trimBytes.IndexOf(value) >= 0))
                 {
+                    if (reader.Remaining >= reader.Length)
+                    {
+                        return Utf8StringSequence.Empty;
+                    }
+
                     reader.Rewind(1);
                 }
 
@@ -198,7 +220,7 @@ namespace YuuSaku.Text
 
             var trimed = source;
 
-            while (Utf8String.EndsWithAny(trimed, in trimValues, out int matchLength) >= 0 && matchLength >= 0)
+            while (Utf8String.EndsWithAny(trimed, in trimValues, out int matchLength) >= 0 && matchLength > 0)
             {
                 trimed = trimed.Slice(0, trimed.Length - matchLength);
             }
@@ -229,7 +251,7 @@ namespace YuuSaku.Text
 
             var trimed = source;
 
-            while (Utf8String.EndsWithAny(trimed, trimValues, out int matchLength) >= 0 && matchLength >= 0)
+            while (Utf8String.EndsWithAny(trimed, trimValues, out int matchLength) >= 0 && matchLength > 0)
             {
                 trimed = trimed.Slice(0, trimed.Length - matchLength);
             }

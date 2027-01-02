@@ -70,7 +70,7 @@ namespace YuuSaku.Text
 
         /// <summary>
         /// Removes all leading bytes that match any value in the specified span from the Utf8StringSequence.<br/>
-        /// 指定されたスパン内のいずれかのバイト値に一致するすべての先頭バイトを Utf8StringSequence から削除します。
+        /// 指定された Utf8StringSequence 内のいずれかのバイト値に一致するすべての先頭バイトを Utf8StringSequence から削除します。
         /// </summary>
         /// <param name="source">The Utf8StringSequence instance to trim. / トリムする Utf8StringSequence インスタンス。</param>
         /// <param name="trimBytes">A span containing the byte values to remove from the start. / 先頭から削除するバイト値を含むスパン。</param>
@@ -183,7 +183,7 @@ namespace YuuSaku.Text
 
             var trimed = source;
 
-            while (Utf8String.StartsWithAny(trimed, in trimValues, out int matchLength) >= 0 && matchLength >= 0)
+            while (Utf8String.StartsWithAny(trimed, in trimValues, out int matchLength) >= 0 && matchLength > 0)
             {
                 trimed = trimed.Slice(matchLength);
             }
@@ -215,7 +215,7 @@ namespace YuuSaku.Text
 
             var trimed = source;
 
-            while (Utf8String.StartsWithAny(trimed, trimValues, out int matchLength) >= 0 && matchLength >= 0)
+            while (Utf8String.StartsWithAny(trimed, trimValues, out int matchLength) >= 0 && matchLength > 0)
             {
                 trimed = trimed.Slice(matchLength);
             }
