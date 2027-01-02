@@ -88,16 +88,16 @@ namespace Utf8String.Tests
         private static int SpanConcatenated(Utf8StringSpan source, Utf8StringMemory[] values, out int matchLength)
         {
             ReadOnlySpan<Utf8StringMemory> searchValues = values;
-            using var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(in searchValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenated = ConcatenateUtf8Strings.Create(in searchValues, allocator.Span);
+            using var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(searchValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenated = ConcatenateUtf8Strings.Create(searchValues, allocator.Span);
             return Utf8String.EndsWithAny(source, in concatenated, out matchLength);
         }
 
         private static int SequenceConcatenated(in Utf8StringSequence source, Utf8StringMemory[] values, out int matchLength)
         {
             ReadOnlySpan<Utf8StringMemory> searchValues = values;
-            using var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(in searchValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenated = ConcatenateUtf8Strings.Create(in searchValues, allocator.Span);
+            using var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(searchValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenated = ConcatenateUtf8Strings.Create(searchValues, allocator.Span);
             return Utf8String.EndsWithAny(in source, in concatenated, out matchLength);
         }
 
@@ -170,14 +170,14 @@ namespace Utf8String.Tests
             var single = ToSequence(source, false);
             var multi = ToSequence(source, true);
 
-            Check(failures, name, "Span<Utf8StringMemory>", source, values, Utf8String.EndsWithAny(span, in searchValues, out int length1), length1);
+            Check(failures, name, "Span<Utf8StringMemory>", source, values, Utf8String.EndsWithAny(span, searchValues, out int length1), length1);
             Check(failures, name, "Span<ConcatenateUtf8Strings>", source, values, SpanConcatenated(span, memories, out int length2), length2);
-            Check(failures, name, "Sequence<Utf8StringMemory>", source, values, Utf8String.EndsWithAny(in single, in searchValues, out int length4), length4);
+            Check(failures, name, "Sequence<Utf8StringMemory>", source, values, Utf8String.EndsWithAny(in single, searchValues, out int length4), length4);
             Check(failures, name, "Sequence<ConcatenateUtf8Strings>", source, values, SequenceConcatenated(single, memories, out int length5), length5);
 
             if (source.Length >= 2)
             {
-                Check(failures, name, "MultiSegment<Utf8StringMemory>", source, values, Utf8String.EndsWithAny(in multi, in searchValues, out int length7), length7);
+                Check(failures, name, "MultiSegment<Utf8StringMemory>", source, values, Utf8String.EndsWithAny(in multi, searchValues, out int length7), length7);
                 Check(failures, name, "MultiSegment<ConcatenateUtf8Strings>", source, values, SequenceConcatenated(multi, memories, out int length8), length8);
             }
 
@@ -208,12 +208,12 @@ namespace Utf8String.Tests
             var single = ToSequence(source, false);
             var multi = ToSequence(source, true);
 
-            Check(failures, name, "Span<char>", source, byteValues, Utf8String.EndsWithAny(span, in searchValues, out int length1), length1);
-            Check(failures, name, "Sequence<char>", source, byteValues, Utf8String.EndsWithAny(in single, in searchValues, out int length2), length2);
+            Check(failures, name, "Span<char>", source, byteValues, Utf8String.EndsWithAny(span, searchValues, out int length1), length1);
+            Check(failures, name, "Sequence<char>", source, byteValues, Utf8String.EndsWithAny(in single, searchValues, out int length2), length2);
 
             if (source.Length >= 2)
             {
-                Check(failures, name, "MultiSegment<char>", source, byteValues, Utf8String.EndsWithAny(in multi, in searchValues, out int length3), length3);
+                Check(failures, name, "MultiSegment<char>", source, byteValues, Utf8String.EndsWithAny(in multi, searchValues, out int length3), length3);
             }
         }
 
@@ -228,12 +228,12 @@ namespace Utf8String.Tests
             var single = ToSequence(source, false);
             var multi = ToSequence(source, true);
 
-            Check(failures, name, "Span<Rune>", source, byteValues, Utf8String.EndsWithAny(span, in searchValues, out int length1), length1);
-            Check(failures, name, "Sequence<Rune>", source, byteValues, Utf8String.EndsWithAny(in single, in searchValues, out int length2), length2);
+            Check(failures, name, "Span<Rune>", source, byteValues, Utf8String.EndsWithAny(span, searchValues, out int length1), length1);
+            Check(failures, name, "Sequence<Rune>", source, byteValues, Utf8String.EndsWithAny(in single, searchValues, out int length2), length2);
 
             if (source.Length >= 2)
             {
-                Check(failures, name, "MultiSegment<Rune>", source, byteValues, Utf8String.EndsWithAny(in multi, in searchValues, out int length3), length3);
+                Check(failures, name, "MultiSegment<Rune>", source, byteValues, Utf8String.EndsWithAny(in multi, searchValues, out int length3), length3);
             }
         }
 
@@ -381,11 +381,11 @@ namespace Utf8String.Tests
             var last = middle.Append(new Utf8StringMemory(source.AsMemory(5, 3)));
             var sequence = new Utf8StringSequence(first, 0, last, last.Memory.Length);
 
-            Check(failures, "3seg", "Sequence<Utf8StringMemory>", source, values, Utf8String.EndsWithAny(in sequence, in searchValues, out int length1), length1);
+            Check(failures, "3seg", "Sequence<Utf8StringMemory>", source, values, Utf8String.EndsWithAny(in sequence, searchValues, out int length1), length1);
             Check(failures, "3seg", "Sequence<Utf8SearchValues>", source, values, Utf8String.EndsWithAny(in sequence, prepared, out int length2), length2);
 
-            using var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(in searchValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenated = ConcatenateUtf8Strings.Create(in searchValues, allocator.Span);
+            using var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(searchValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]);
+            var concatenated = ConcatenateUtf8Strings.Create(searchValues, allocator.Span);
             Check(failures, "3seg", "Sequence<ConcatenateUtf8Strings>", source, values, Utf8String.EndsWithAny(in sequence, in concatenated, out int length3), length3);
 
             Assert.True(failures.Count == 0, string.Join(Environment.NewLine + Environment.NewLine, failures));
@@ -411,16 +411,16 @@ namespace Utf8String.Tests
             var emptySource = new Utf8StringSpan(emptyBytes);
 
             // 'c' はどの要素にもない -> -1
-            Assert.Equal(-1, Utf8String.EndsWithAny(in sequence, in endBytes));
-            Assert.Equal(-1, Utf8String.EndsWithAny(new Utf8StringSpan(source), in endBytes));
+            Assert.Equal(-1, Utf8String.EndsWithAny(in sequence, endBytes));
+            Assert.Equal(-1, Utf8String.EndsWithAny(new Utf8StringSpan(source), endBytes));
 
             ReadOnlySpan<byte> match = "zc"u8.ToArray();
-            Assert.Equal(1, Utf8String.EndsWithAny(in sequence, in match));
-            Assert.Equal(1, Utf8String.EndsWithAny(new Utf8StringSpan(source), in match));
+            Assert.Equal(1, Utf8String.EndsWithAny(in sequence, match));
+            Assert.Equal(1, Utf8String.EndsWithAny(new Utf8StringSpan(source), match));
 
             // 空の source は -1
-            Assert.Equal(-1, Utf8String.EndsWithAny(emptySource, in match));
-            Assert.Equal(-1, Utf8String.EndsWithAny(new Utf8StringSequence([]), in match));
+            Assert.Equal(-1, Utf8String.EndsWithAny(emptySource, match));
+            Assert.Equal(-1, Utf8String.EndsWithAny(new Utf8StringSequence([]), match));
         }
 
         /// <summary>
@@ -431,20 +431,20 @@ namespace Utf8String.Tests
         {
             var ascii = Encoding.UTF8.GetBytes("abc");
             ReadOnlySpan<char> values = "zab".ToCharArray();
-            Assert.Equal(-1, Utf8String.EndsWithAny(new Utf8StringSpan(ascii), in values, out int length));
+            Assert.Equal(-1, Utf8String.EndsWithAny(new Utf8StringSpan(ascii), values, out int length));
 
             // 各 char が個別の検索値なので、末尾の 'c' は index 2 で一致する。
             ReadOnlySpan<char> matchValues = "zbc".ToCharArray();
-            Assert.Equal(2, Utf8String.EndsWithAny(new Utf8StringSpan(ascii), in matchValues, out length));
+            Assert.Equal(2, Utf8String.EndsWithAny(new Utf8StringSpan(ascii), matchValues, out length));
             Assert.Equal(1, length);
 
             var unicode = Encoding.UTF8.GetBytes("あいう");
             ReadOnlySpan<char> wide = "うx".ToCharArray();
-            Assert.Equal(0, Utf8String.EndsWithAny(new Utf8StringSpan(unicode), in wide, out length));
+            Assert.Equal(0, Utf8String.EndsWithAny(new Utf8StringSpan(unicode), wide, out length));
             Assert.Equal(3, length);
 
             var wideSequence = ToSequence(unicode, false);
-            Assert.Equal(0, Utf8String.EndsWithAny(in wideSequence, in wide, out length));
+            Assert.Equal(0, Utf8String.EndsWithAny(in wideSequence, wide, out length));
             Assert.Equal(3, length);
         }
 
@@ -457,7 +457,7 @@ namespace Utf8String.Tests
 
             try
             {
-                Utf8String.EndsWithAny(new Utf8StringSpan(source), in values, out _);
+                Utf8String.EndsWithAny(new Utf8StringSpan(source), values, out _);
             }
             catch (EncoderFallbackException)
             {
@@ -477,11 +477,11 @@ namespace Utf8String.Tests
             Rune[] values = [new Rune('あ'), new Rune('x'), new Rune(0x1F600)];
             ReadOnlySpan<Rune> searchValues = values;
 
-            Assert.Equal(2, Utf8String.EndsWithAny(new Utf8StringSpan(unicode), in searchValues, out int length));
+            Assert.Equal(2, Utf8String.EndsWithAny(new Utf8StringSpan(unicode), searchValues, out int length));
             Assert.Equal(4, length);
 
             var wideMulti = ToSequence(unicode, true);
-            Assert.Equal(2, Utf8String.EndsWithAny(in wideMulti, in searchValues, out length));
+            Assert.Equal(2, Utf8String.EndsWithAny(in wideMulti, searchValues, out length));
             Assert.Equal(4, length);
 
             // 4 バイトの検索値がセグメント境界をまたぐケース
@@ -489,11 +489,11 @@ namespace Utf8String.Tests
             Rune[] emojiValues = [new Rune('x'), new Rune(0x1F600)];
             ReadOnlySpan<Rune> emojiSearchValues = emojiValues;
 
-            Assert.Equal(1, Utf8String.EndsWithAny(new Utf8StringSpan(emoji), in emojiSearchValues, out length));
+            Assert.Equal(1, Utf8String.EndsWithAny(new Utf8StringSpan(emoji), emojiSearchValues, out length));
             Assert.Equal(4, length);
 
             var emojiSequence = ToSequence(emoji, true);
-            Assert.Equal(1, Utf8String.EndsWithAny(in emojiSequence, in emojiSearchValues, out length));
+            Assert.Equal(1, Utf8String.EndsWithAny(in emojiSequence, emojiSearchValues, out length));
             Assert.Equal(4, length);
         }
 
@@ -515,10 +515,10 @@ namespace Utf8String.Tests
             // "x" -> 0x78, "c" -> 0x63
             char[] chars = ['x', 'c'];
             ReadOnlySpan<char> charValues = chars;
-            using (var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(in charValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]))
+            using (var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(charValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]))
             {
                 allocator.Span.Fill(Sentinel);
-                var concatenated = ConcatenateUtf8Strings.Create(in charValues, allocator.Span);
+                var concatenated = ConcatenateUtf8Strings.Create(charValues, allocator.Span);
 
                 Assert.Equal(new byte[] { 0x78, 0x63 }, concatenated.Concatenated.ToArray());
                 Assert.Equal(new byte[] { 0x78, 0x63 }, concatenated.StartBytes.ToArray());
@@ -529,10 +529,10 @@ namespace Utf8String.Tests
             // "あ" -> E3 81 82, "x" -> 0x78
             Rune[] runes = [new Rune('あ'), new Rune('x')];
             ReadOnlySpan<Rune> runeValues = runes;
-            using (var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(in runeValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]))
+            using (var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(runeValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]))
             {
                 allocator.Span.Fill(Sentinel);
-                var concatenated = ConcatenateUtf8Strings.Create(in runeValues, allocator.Span);
+                var concatenated = ConcatenateUtf8Strings.Create(runeValues, allocator.Span);
 
                 Assert.Equal(new byte[] { 0xE3, 0x81, 0x82, 0x78 }, concatenated.Concatenated.ToArray());
                 Assert.Equal(new byte[] { 0xE3, 0x78 }, concatenated.StartBytes.ToArray());
@@ -543,10 +543,10 @@ namespace Utf8String.Tests
             // 比較対象: Utf8StringMemory 経路はスライス長が正確なので EndBytes / MaxLength も正しい
             Utf8StringMemory[] memories = [new Utf8StringMemory("xx"u8.ToArray()), new Utf8StringMemory("y"u8.ToArray())];
             ReadOnlySpan<Utf8StringMemory> memoryValues = memories;
-            using (var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(in memoryValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]))
+            using (var allocator = new BytesAllocator(ConcatenateUtf8Strings.GetBufferLength(memoryValues), stackalloc byte[BytesAllocator.BytesStackAllocLength]))
             {
                 allocator.Span.Fill(Sentinel);
-                var concatenated = ConcatenateUtf8Strings.Create(in memoryValues, allocator.Span);
+                var concatenated = ConcatenateUtf8Strings.Create(memoryValues, allocator.Span);
 
                 Assert.Equal(new byte[] { 0x78, 0x78, 0x79 }, concatenated.Concatenated.ToArray());
                 Assert.Equal(new byte[] { 0x78, 0x79 }, concatenated.EndBytes.ToArray());
@@ -703,15 +703,15 @@ namespace Utf8String.Tests
                     int expected = source.EndsWith(value, StringComparison.Ordinal) ? 0 : -1;
                     int expectedLength = expected >= 0 ? Encoding.UTF8.GetByteCount(value) : -1;
 
-                    Assert.Equal(expected, Utf8String.EndsWithAny(span, in searchValues, out int spanLength));
+                    Assert.Equal(expected, Utf8String.EndsWithAny(span, searchValues, out int spanLength));
                     Assert.Equal(expectedLength, spanLength);
 
-                    Assert.Equal(expected, Utf8String.EndsWithAny(in sequence, in searchValues, out int sequenceLength));
+                    Assert.Equal(expected, Utf8String.EndsWithAny(in sequence, searchValues, out int sequenceLength));
                     Assert.Equal(expectedLength, sequenceLength);
 
                     if (sourceBytes.Length >= 2)
                     {
-                        Assert.Equal(expected, Utf8String.EndsWithAny(in multiSource, in searchValues, out int multiLength));
+                        Assert.Equal(expected, Utf8String.EndsWithAny(in multiSource, searchValues, out int multiLength));
                         Assert.Equal(expectedLength, multiLength);
                     }
                 }

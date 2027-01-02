@@ -40,7 +40,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Utf8StringMemory"/>。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryStringSplitEnumerable(in Utf8StringMemory source, Utf8StringMemory separator, StringSplitOptions options)
+        internal Utf8StringMemoryStringSplitEnumerable(Utf8StringMemory source, Utf8StringMemory separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;
@@ -110,7 +110,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.Span.IndexOf(_separator);
+                var index = _sliced.Span.IndexOf(_separator.Span);
 
                 while (index >= 0)
                 {
@@ -124,7 +124,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.Span.IndexOf(_separator);
+                        index = _sliced.Span.IndexOf(_separator.Span);
                         continue;
                     }
 
@@ -199,7 +199,7 @@ namespace YuuSaku.Text
         /// サブ文字列を区切る <see cref="Utf8StringSpan"/>。</param>
         /// <param name="options">One of the <see cref="StringSplitOptions"/> values that specifies whether empty entries are removed and whether entries are trimmed. <br/>
         /// 空のエントリを削除するか、各エントリをトリムするかを指定する <see cref="StringSplitOptions"/> の値のいずれか。</param>
-        internal Utf8StringMemoryStringSplitRefEnumerable(in Utf8StringMemory source, Utf8StringSpan separator, StringSplitOptions options)
+        internal Utf8StringMemoryStringSplitRefEnumerable(Utf8StringMemory source, Utf8StringSpan separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;

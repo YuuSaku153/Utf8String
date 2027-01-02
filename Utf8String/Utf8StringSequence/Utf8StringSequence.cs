@@ -33,7 +33,7 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="sequence">The source sequence to wrap.<br/>
         /// ラップするソースシーケンス。</param>
-        public Utf8StringSequence(ReadOnlySequence<byte> sequence)
+        public Utf8StringSequence(in ReadOnlySequence<byte> sequence)
         {
             _source = sequence;
         }

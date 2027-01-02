@@ -19,7 +19,7 @@ namespace YuuSaku.Text
         /// Utf8StringMemory 内のすべての ASCII 文字を大文字に変換します。
         /// </summary>
         /// <returns>The uppercase Utf8StringMemory. / 大文字に変換された Utf8StringMemory。</returns>
-        public static Utf8StringMemory AsciiToUpper(in this Utf8StringMemory source)
+        public static Utf8StringMemory AsciiToUpper(this Utf8StringMemory source)
         {
             if (source.Span.ContainsAsciiLower())
             {

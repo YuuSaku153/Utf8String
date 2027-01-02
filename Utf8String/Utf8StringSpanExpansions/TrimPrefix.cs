@@ -22,7 +22,7 @@ namespace YuuSaku.Text
         /// <param name="value">The prefix to remove from the beginning. / 先頭から削除するプレフィックス。</param>
         /// <returns>The Utf8StringSpan with the prefix removed, or the original if no match. <br/>
         /// プレフィックスが削除された Utf8StringSpan、または一致しない場合は元の値。</returns>
-        public static Utf8StringSpan TrimPrefix(this Utf8StringSpan source, scoped in Utf8StringSpan value)
+        public static Utf8StringSpan TrimPrefix(this Utf8StringSpan source, scoped Utf8StringSpan value)
         {
             if (value.Length == 0 || source.Length < value.Length)
             {

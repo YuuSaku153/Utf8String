@@ -24,7 +24,7 @@ namespace YuuSaku.Text
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(this Utf8StringSpan source, in Utf8StringMemory value, StringComparison comparisonType)
+        public static bool Contains(this Utf8StringSpan source, Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.IndexOf(value, comparisonType) >= 0;
         }
@@ -56,7 +56,7 @@ namespace YuuSaku.Text
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(this Utf8StringSpan source, scoped in Utf8StringSpan value, StringComparison comparisonType)
+        public static bool Contains(this Utf8StringSpan source, scoped Utf8StringSpan value, StringComparison comparisonType)
         {
             return source.IndexOf(value, comparisonType) >= 0;
         }
@@ -72,7 +72,7 @@ namespace YuuSaku.Text
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(this Utf8StringSpan source, in Utf8StringMemory value, CompareInfo compareInfo, CompareOptions options)
+        public static bool Contains(this Utf8StringSpan source, Utf8StringMemory value, CompareInfo compareInfo, CompareOptions options)
         {
             return source.IndexOf(value, out _, compareInfo, options) >= 0;
         }
@@ -104,7 +104,7 @@ namespace YuuSaku.Text
         /// <returns>true if the value is found; otherwise, false.<br/>
         /// 値が見つかった場合は true、見つからなかった場合は false を返します。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(this Utf8StringSpan source, scoped in Utf8StringSpan value, CompareInfo compareInfo, CompareOptions options)
+        public static bool Contains(this Utf8StringSpan source, scoped Utf8StringSpan value, CompareInfo compareInfo, CompareOptions options)
         {
             return source.IndexOf(value, out _, compareInfo, options) >= 0;
         }

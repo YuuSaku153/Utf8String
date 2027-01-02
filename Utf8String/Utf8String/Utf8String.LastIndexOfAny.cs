@@ -64,7 +64,7 @@ namespace YuuSaku.Text
             /// 連結済みの検索値。<see cref="ConcatenateUtf8Strings.EndBytes"/>、<see cref="ConcatenateUtf8Strings.Ranges"/>、<see cref="ConcatenateUtf8Strings.Concatenated"/>、<see cref="ConcatenateUtf8Strings.MaxLength"/> を提供する。</param>
             /// <param name="buffer">The scratch buffer, which must be at least as long as the value returned by <see cref="GetBufferLength"/>. <br/>
             /// 作業用バッファ。<see cref="GetBufferLength"/> が返す長さ以上が必要。</param>
-            public LastIndexOfAnyHelper(scoped in ConcatenateUtf8Strings searchValues, scoped in Span<byte> buffer)
+            public LastIndexOfAnyHelper(scoped in ConcatenateUtf8Strings searchValues, Span<byte> buffer)
             {
                 var chunkCount = (searchValues.Count + 7) >> 3;
                 var sizeVector = sizeof(Vector512<byte>);
@@ -119,7 +119,7 @@ namespace YuuSaku.Text
             /// 事前に用意された検索値。<see cref="Utf8SearchValues.EndBytes"/>、<see cref="Utf8SearchValues.Ranges"/>、<see cref="Utf8SearchValues.Concatenated"/>、<see cref="Utf8SearchValues.HighNibbleTableSta"/>、<see cref="Utf8SearchValues.LowNibbleTableSta"/> を提供する。</param>
             /// <param name="buffer">The scratch buffer, which must be at least as long as the value returned by <see cref="GetBufferLength"/>. <br/>
             /// 作業用バッファ。<see cref="GetBufferLength"/> が返す長さ以上が必要。</param>
-            public LastIndexOfAnyHelper(Utf8SearchValues searchValues, scoped in Span<byte> buffer)
+            public LastIndexOfAnyHelper(Utf8SearchValues searchValues, Span<byte> buffer)
             {
                 var chunkCount = (searchValues.Count + 7) >> 3;
                 var sizeVector = sizeof(Vector512<byte>);
@@ -1055,7 +1055,7 @@ namespace YuuSaku.Text
         /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely last, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
         /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した最後の位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static long LastIndexOfAny(in Utf8StringSequence source, in ReadOnlySpan<char> searchValues, out int matchIndex)
+        internal static long LastIndexOfAny(in Utf8StringSequence source, ReadOnlySpan<char> searchValues, out int matchIndex)
         {
             if (searchValues.Length <= 0)
             {
@@ -1063,9 +1063,9 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return LastIndexOfAny(source, concatenate, out matchIndex);
         }
 
@@ -1081,7 +1081,7 @@ namespace YuuSaku.Text
         /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely last, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
         /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した最後の位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static int LastIndexOfAny(Utf8StringSpan source, in ReadOnlySpan<char> searchValues, out int matchIndex)
+        internal static int LastIndexOfAny(Utf8StringSpan source, ReadOnlySpan<char> searchValues, out int matchIndex)
         {
             if (searchValues.Length <= 0)
             {
@@ -1089,9 +1089,9 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return LastIndexOfAny(source, in concatenate, out matchIndex);
         }
 
@@ -1107,7 +1107,7 @@ namespace YuuSaku.Text
         /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely last, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
         /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した最後の位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static long LastIndexOfAny(in Utf8StringSequence source, in ReadOnlySpan<Rune> searchValues, out int matchIndex)
+        internal static long LastIndexOfAny(in Utf8StringSequence source, ReadOnlySpan<Rune> searchValues, out int matchIndex)
         {
             if (searchValues.Length <= 0)
             {
@@ -1115,9 +1115,9 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return LastIndexOfAny(source, in concatenate, out matchIndex);
         }
 
@@ -1133,7 +1133,7 @@ namespace YuuSaku.Text
         /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely last, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
         /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した最後の位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static int LastIndexOfAny(Utf8StringSpan source, in ReadOnlySpan<Rune> searchValues, out int matchIndex)
+        internal static int LastIndexOfAny(Utf8StringSpan source, ReadOnlySpan<Rune> searchValues, out int matchIndex)
         {
             if (searchValues.Length <= 0)
             {
@@ -1141,9 +1141,9 @@ namespace YuuSaku.Text
                 return -1;
             }
 
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return LastIndexOfAny(source, in concatenate, out matchIndex);
         }
 
@@ -1159,7 +1159,7 @@ namespace YuuSaku.Text
         /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely last, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
         /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した最後の位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static long LastIndexOfAny(in Utf8StringSequence source, in ReadOnlySpan<Utf8StringMemory> searchValues, out int matchIndex)
+        internal static long LastIndexOfAny(in Utf8StringSequence source, ReadOnlySpan<Utf8StringMemory> searchValues, out int matchIndex)
         {
             if (searchValues.Length <= 0)
             {
@@ -1176,9 +1176,9 @@ namespace YuuSaku.Text
                 }
             }
 
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return LastIndexOfAny(source, in concatenate, out matchIndex);
         }
 
@@ -1194,7 +1194,7 @@ namespace YuuSaku.Text
         /// <returns>The index, within <paramref name="source"/>, at which a string from <paramref name="searchValues"/> matches completely last, or -1 if <paramref name="searchValues"/> is empty or nothing matched. <br/>
         /// <paramref name="source"/> 内で <paramref name="searchValues"/> の文字列が完全に一致した最後の位置。<paramref name="searchValues"/> が空、または一致しなかった場合は -1。</returns>
         [SkipLocalsInit]
-        internal static int LastIndexOfAny(Utf8StringSpan source, in ReadOnlySpan<Utf8StringMemory> searchValues, out int matchIndex)
+        internal static int LastIndexOfAny(Utf8StringSpan source, ReadOnlySpan<Utf8StringMemory> searchValues, out int matchIndex)
         {
             if (searchValues.Length <= 0)
             {
@@ -1211,9 +1211,9 @@ namespace YuuSaku.Text
                 }
             }
 
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in searchValues);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(searchValues);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in searchValues, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(searchValues, buffer.Span);
             return LastIndexOfAny(source, in concatenate, out matchIndex);
         }
 

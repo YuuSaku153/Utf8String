@@ -592,7 +592,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -613,7 +613,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -634,7 +634,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -655,7 +655,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -676,7 +676,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -697,7 +697,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -718,7 +718,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -739,7 +739,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -768,7 +768,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+                var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -795,7 +795,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -816,7 +816,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -841,7 +841,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -862,7 +862,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -883,7 +883,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -904,7 +904,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -925,7 +925,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -946,7 +946,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -967,7 +967,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -988,7 +988,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1017,7 +1017,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+                var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -1044,7 +1044,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1065,7 +1065,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1086,7 +1086,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1111,7 +1111,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1132,7 +1132,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1153,7 +1153,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1174,7 +1174,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1195,7 +1195,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1216,7 +1216,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1237,7 +1237,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1258,7 +1258,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1287,7 +1287,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+                var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -1314,7 +1314,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1335,7 +1335,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.False(result);
@@ -1356,7 +1356,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, compareInfo, options);
+            var result = sequence.StartsWith(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.True(result);
@@ -1379,7 +1379,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1398,7 +1398,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1417,7 +1417,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1444,7 +1444,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = sequence.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = sequence.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -1469,7 +1469,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1488,7 +1488,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1507,7 +1507,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1530,7 +1530,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1549,7 +1549,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1568,7 +1568,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1595,7 +1595,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = sequence.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = sequence.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -1620,7 +1620,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1639,7 +1639,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1658,7 +1658,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1681,7 +1681,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1700,7 +1700,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);
@@ -1719,7 +1719,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
             // Assert
             Assert.True(result);
@@ -1746,7 +1746,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = sequence.StartsWith(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = sequence.StartsWith(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.True(result); // 'İ' は 'i' と大文字小文字無視で一致
@@ -1771,7 +1771,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1790,7 +1790,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.True(result);
@@ -1809,7 +1809,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = sequence.StartsWith(in value, out matchLength, StringComparison.Ordinal);
+            var result = sequence.StartsWith(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.False(result);

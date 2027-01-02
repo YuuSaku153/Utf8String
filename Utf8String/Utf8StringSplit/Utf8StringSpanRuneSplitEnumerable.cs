@@ -30,7 +30,7 @@ namespace YuuSaku.Text
         private readonly Rune _separator;
         private readonly StringSplitOptions _options;
 
-        internal Utf8StringSpanRuneSplitEnumerable(scoped in Utf8StringSpan source, Rune separator, StringSplitOptions options)
+        internal Utf8StringSpanRuneSplitEnumerable(Utf8StringSpan source, Rune separator, StringSplitOptions options)
         {
             _source = source;
             _options = options;

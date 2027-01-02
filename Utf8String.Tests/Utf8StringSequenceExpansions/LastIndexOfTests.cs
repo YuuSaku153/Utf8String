@@ -46,9 +46,9 @@ namespace Utf8String.Tests
             var memory2 = new Utf8StringMemory(Encoding.UTF8.GetBytes(seg2));
             var memory3 = new Utf8StringMemory(Encoding.UTF8.GetBytes(seg3));
 
-            builder.Append(in memory1);
-            builder.Append(in memory2);
-            builder.Append(in memory3);
+            builder.Append(memory1);
+            builder.Append(memory2);
+            builder.Append(memory3);
 
             return builder.AsStringSequence();
         }
@@ -1985,7 +1985,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal((int)source.Length, result);
@@ -2005,7 +2005,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(12, result);
@@ -2025,7 +2025,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2045,7 +2045,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.Equal(12, result);
@@ -2065,7 +2065,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(21, result); // 2 番目の「こんにちは」の位置 (3 文字×3 バイト×2 + 3 文字×3 バイト = 21)
@@ -2085,7 +2085,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2112,7 +2112,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(7, result); // 'İ' の位置
@@ -2145,7 +2145,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.InvariantCultureIgnoreCase);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.InvariantCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(12, result); // 「HeLLo」の位置 (6+6 = 12 バイト)
@@ -2178,7 +2178,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.InvariantCulture);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.InvariantCulture);
 
                 // Assert
                 Assert.Equal(-1, result);
@@ -2204,7 +2204,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(16, result); // 2 番目の😀の位置
@@ -2224,7 +2224,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2244,7 +2244,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2264,7 +2264,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2284,7 +2284,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2304,7 +2304,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(2, result); // 最後の 'a' の位置
@@ -2328,7 +2328,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal((int)source.Length, result);
@@ -2348,7 +2348,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(12, result);
@@ -2368,7 +2368,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2388,7 +2388,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.Equal(12, result);
@@ -2408,7 +2408,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(21, result); // 2 番目の「こんにちは」の位置 (3 文字×3 バイト×2 + 3 文字×3 バイト = 21)
@@ -2428,7 +2428,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2455,7 +2455,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(7, result); // 'İ' の位置
@@ -2488,7 +2488,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.InvariantCultureIgnoreCase);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.InvariantCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(12, result); // 「HeLLo」の位置 (6+6 = 12 バイト)
@@ -2521,7 +2521,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.InvariantCulture);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.InvariantCulture);
 
                 // Assert
                 Assert.Equal(-1, result);
@@ -2547,7 +2547,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(16, result); // 2 番目の😀の位置
@@ -2567,7 +2567,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2587,7 +2587,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2607,7 +2607,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2627,7 +2627,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2647,7 +2647,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(2, result); // 最後の 'a' の位置
@@ -2671,7 +2671,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal((int)source.Length, result);
@@ -2691,7 +2691,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(12, result);
@@ -2711,7 +2711,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2731,7 +2731,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.Equal(12, result);
@@ -2751,7 +2751,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(21, result); // 2 番目の「こんにちは」の位置 (3 文字×3 バイト×2 + 3 文字×3 バイト = 21)
@@ -2771,7 +2771,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2798,7 +2798,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(7, result); // 'İ' の位置
@@ -2831,7 +2831,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.InvariantCultureIgnoreCase);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.InvariantCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(12, result); // 「HeLLo」の位置 (6+6 = 12 バイト)
@@ -2864,7 +2864,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.LastIndexOf(in value, out matchLength, StringComparison.InvariantCulture);
+                var result = source.LastIndexOf(value, out matchLength, StringComparison.InvariantCulture);
 
                 // Assert
                 Assert.Equal(-1, result);
@@ -2890,7 +2890,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(16, result); // 2 番目の😀の位置
@@ -2910,7 +2910,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2930,7 +2930,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2950,7 +2950,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2970,7 +2970,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2990,7 +2990,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, StringComparison.Ordinal);
+            var result = source.LastIndexOf(value, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(2, result); // 最後の 'a' の位置
@@ -3016,7 +3016,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal((int)source.Length, result);
@@ -3038,7 +3038,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(12, result);
@@ -3060,7 +3060,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3082,7 +3082,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreCase;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(12, result);
@@ -3104,7 +3104,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(21, result); // 最後の「こんにちは」の位置（バイトインデックス）
@@ -3126,7 +3126,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3148,7 +3148,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3170,7 +3170,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3192,7 +3192,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3214,7 +3214,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(2, result); // 最後の 'a' の位置
@@ -3236,7 +3236,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(9, result); // 最後の「あいう」の位置（バイトインデックス）
@@ -3258,7 +3258,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreWidth;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(4, result);
@@ -3284,7 +3284,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal((int)source.Length, result);
@@ -3306,7 +3306,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(12, result);
@@ -3328,7 +3328,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3350,7 +3350,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreCase;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(12, result);
@@ -3372,7 +3372,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(21, result); // 最後の「こんにちは」の位置（バイトインデックス）
@@ -3394,7 +3394,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3416,7 +3416,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3438,7 +3438,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3460,7 +3460,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3482,7 +3482,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(2, result); // 最後の 'a' の位置
@@ -3504,7 +3504,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(9, result); // 最後の「あいう」の位置（バイトインデックス）
@@ -3526,7 +3526,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreWidth;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(4, result);
@@ -3552,7 +3552,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal((int)source.Length, result);
@@ -3574,7 +3574,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(12, result);
@@ -3596,7 +3596,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3618,7 +3618,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreCase;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(12, result);
@@ -3640,7 +3640,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(21, result); // 最後の「こんにちは」の位置（バイトインデックス）
@@ -3662,7 +3662,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3684,7 +3684,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3706,7 +3706,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3728,7 +3728,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3750,7 +3750,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(2, result); // 最後の 'a' の位置
@@ -3772,7 +3772,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(9, result); // 最後の「あいう」の位置（バイトインデックス）
@@ -3794,7 +3794,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreWidth;
 
             // Act
-            var result = source.LastIndexOf(in value, out matchLength, compareInfo, options);
+            var result = source.LastIndexOf(value, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(4, result);

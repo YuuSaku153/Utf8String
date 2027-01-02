@@ -24,7 +24,7 @@ namespace YuuSaku.Text
         /// <param name="newValue">The UTF-8 string span to replace with. / 置換後の UTF-8 文字列スパン。</param>
         /// <returns>A new UTF-8 string sequence with all occurrences replaced. <br/>
         /// すべての出現が置換された新しい UTF-8 文字列シーケンス。</returns>
-        public static Utf8StringSequence Replace(this Utf8StringSequence source, scoped in Utf8StringSpan oldValue, scoped in Utf8StringSpan newValue)
+        public static Utf8StringSequence Replace(this Utf8StringSequence source, scoped Utf8StringSpan oldValue, scoped Utf8StringSpan newValue)
         {
             if (oldValue.Length <= 0)
             {

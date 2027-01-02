@@ -34,7 +34,7 @@ namespace YuuSaku.Text
         /// The UTF-8 string memory to store in this segment.<br/>
         /// このセグメントに格納する UTF-8 文字列メモリ。
         /// </param>
-        public Utf8StringSequenceSegment(in Utf8StringMemory memory)
+        public Utf8StringSequenceSegment(Utf8StringMemory memory)
         {
             Memory = memory;
             RunningIndex = 0;
@@ -52,7 +52,7 @@ namespace YuuSaku.Text
         /// The newly created segment with updated <see cref="ReadOnlySequenceSegment{T}.RunningIndex"/> and <see cref="ReadOnlySequenceSegment{T}.Next"/>.<br/>
         /// 更新された <see cref="ReadOnlySequenceSegment{T}.RunningIndex"/> と <see cref="ReadOnlySequenceSegment{T}.Next"/> を持つ新しく作成されたセグメント。
         /// </returns>
-        public Utf8StringSequenceSegment Append(in Utf8StringMemory memory)
+        public Utf8StringSequenceSegment Append(Utf8StringMemory memory)
         {
             var nextSegment = new Utf8StringSequenceSegment(memory)
             {

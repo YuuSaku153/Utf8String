@@ -23,12 +23,12 @@ namespace YuuSaku.Text
         private static readonly SearchValues<byte> AsciiUpperSearcher = SearchValues.Create("ABCDEFGHIJKLMNOPQRSTUVWXYZ"u8);
         private static readonly SearchValues<byte> AsciiLowerSearcher = SearchValues.Create("abcdefghijklmnopqrstuvwxyz"u8);
 
-        internal static bool ContainsAsciiUpper(this scoped in Utf8StringSpan utf8Bytes)
+        internal static bool ContainsAsciiUpper(this scoped Utf8StringSpan utf8Bytes)
         {
             return MemoryExtensions.ContainsAny(utf8Bytes, AsciiUpperSearcher);
         }
 
-        internal static bool ContainsAsciiLower(this scoped in Utf8StringSpan utf8Bytes)
+        internal static bool ContainsAsciiLower(this scoped Utf8StringSpan utf8Bytes)
         {
             return MemoryExtensions.ContainsAny(utf8Bytes, AsciiLowerSearcher);
         }

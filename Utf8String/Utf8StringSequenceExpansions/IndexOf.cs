@@ -108,7 +108,7 @@ namespace YuuSaku.Text
             return -1;
         }
 
-        internal static long IndexOf(in this Utf8StringSequence source, scoped in Utf8StringSpan value)
+        internal static long IndexOf(in this Utf8StringSequence source, scoped Utf8StringSpan value)
         {
             if (value.IsEmpty)
             {
@@ -152,7 +152,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringSequence source, in Utf8StringMemory value, StringComparison comparisonType)
+        public static int IndexOf(in this Utf8StringSequence source, Utf8StringMemory value, StringComparison comparisonType)
         {
             return source.IndexOf(value.Span, comparisonType);
         }
@@ -210,7 +210,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. /
         /// Utf8StringSequence 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(in this Utf8StringSequence source, in Utf8StringSpan value, StringComparison comparisonType)
+        public static int IndexOf(in this Utf8StringSequence source, scoped Utf8StringSpan value, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -259,7 +259,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringSequence source, in Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(in this Utf8StringSequence source, Utf8StringMemory value, out int matchLength, StringComparison comparisonType)
         {
             return source.IndexOf(value.Span, out matchLength, comparisonType);
         }
@@ -324,7 +324,7 @@ namespace YuuSaku.Text
         /// <exception cref="ArgumentOutOfRangeException">source length exceeds int.MaxValue. / source の長さが int.MaxValue を超えています。</exception>
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. /
         /// Utf8StringSequence 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
-        public static int IndexOf(in this Utf8StringSequence source, scoped in Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
+        public static int IndexOf(in this Utf8StringSequence source, scoped Utf8StringSpan value, out int matchLength, StringComparison comparisonType)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 
@@ -367,7 +367,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. <br/>
         /// Utf8StringSequence 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOf(in this Utf8StringSequence source, in Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(in this Utf8StringSequence source, Utf8StringMemory value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             return source.IndexOf(value.Span, out matchLength, compareInfo, options);
         }
@@ -440,7 +440,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based byte index of the first occurrence of value within this Utf8StringSequence, or -1 if value is not found. /
         /// Utf8StringSequence 内の value の最初の出現位置の 0 開始バイトインデックス、または value が見つからない場合は -1。</returns>
         [SkipLocalsInit]
-        public static int IndexOf(in this Utf8StringSequence source, scoped in Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
+        public static int IndexOf(in this Utf8StringSequence source, scoped Utf8StringSpan value, out int matchLength, CompareInfo compareInfo, CompareOptions options)
         {
             ArgumentOutOfRangeException.ThrowIfGreaterThan(source.Length, int.MaxValue, nameof(source));
 

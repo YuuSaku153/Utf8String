@@ -660,9 +660,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("bc"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             char value = 'a';
 
@@ -684,9 +684,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cde"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("fgh"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             char value = 'e'; // セグメント 2 の 3 文字目（全体で 5 バイト目）
 
@@ -708,9 +708,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             char value = 'i'; // セグメント 3 の 3 文字目（全体で 8 バイト目）
 
@@ -732,9 +732,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             char value = 'z';
 
@@ -756,9 +756,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Array.Empty<byte>());
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cd"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             char value = 'c';
 
@@ -780,9 +780,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("こん"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("にち"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("は"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             char value = 'は'; // 3 バイト文字
 
@@ -804,9 +804,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             char value = 'a';
 
@@ -828,9 +828,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cd"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ef"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             char value = 'c'; // セグメント 2 の先頭（全体で 2 バイト目）
 
@@ -1018,9 +1018,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("a"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("bc"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Rune('a');
 
@@ -1042,9 +1042,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cde"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("fgh"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Rune('e');
 
@@ -1066,9 +1066,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Rune('i');
 
@@ -1090,9 +1090,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Rune('z');
 
@@ -1114,9 +1114,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("🎉")); // 4 バイトの絵文字
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Rune(0x1F389); // 🎉
 
@@ -1138,9 +1138,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cd"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ef"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Rune('c');
 
@@ -1238,9 +1238,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
 
@@ -1262,9 +1262,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cde"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("fgh"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Utf8StringMemory(Encoding.UTF8.GetBytes("cd"));
 
@@ -1286,9 +1286,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Utf8StringMemory(Encoding.UTF8.GetBytes("cde")); // セグメント 1 の末尾とセグメント 2 の先頭
 
@@ -1310,9 +1310,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Utf8StringMemory(Encoding.UTF8.GetBytes("xyz"));
 
@@ -1334,9 +1334,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Utf8StringMemory(Array.Empty<byte>());
 
@@ -1358,9 +1358,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ABC"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("DEF"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("GHI"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
 
@@ -1382,9 +1382,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ABC"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("DEF"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("GHI"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
 
@@ -1406,9 +1406,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cd"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ef"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = new Utf8StringMemory(Encoding.UTF8.GetBytes("bc")); // セグメント 1 の末尾とセグメント 2 の先頭
 
@@ -1452,9 +1452,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBuilder = new Utf8StringBuilder();
             valueBuilder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("abc")));
@@ -1478,9 +1478,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cde"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("fgh"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBuilder = new Utf8StringBuilder();
             valueBuilder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("cd")));
@@ -1504,9 +1504,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBuilder = new Utf8StringBuilder();
             valueBuilder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("cde")));
@@ -1530,9 +1530,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBuilder = new Utf8StringBuilder();
             valueBuilder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("xyz")));
@@ -1556,9 +1556,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var value = Utf8StringSequence.Empty;
 
@@ -1580,9 +1580,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ABC"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("DEF"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("GHI"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBuilder = new Utf8StringBuilder();
             valueBuilder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("abc")));
@@ -1606,9 +1606,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ABC"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("DEF"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("GHI"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBuilder = new Utf8StringBuilder();
             valueBuilder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("def")));
@@ -1632,9 +1632,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cd"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ef"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBuilder = new Utf8StringBuilder();
             valueBuilder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("bc")));
@@ -1658,9 +1658,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBuilder = new Utf8StringBuilder();
             valueBuilder.Append(new Utf8StringMemory(Encoding.UTF8.GetBytes("cdefg"))); // セグメント 1 の末尾、セグメント 2 全体、セグメント 3 の先頭
@@ -1882,9 +1882,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = Encoding.UTF8.GetBytes("abc");
             var value = new Utf8StringSpan(valueBytes);
@@ -1907,9 +1907,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cde"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("fgh"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = Encoding.UTF8.GetBytes("cd");
             var value = new Utf8StringSpan(valueBytes);
@@ -1932,9 +1932,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = Encoding.UTF8.GetBytes("cde");
             var value = new Utf8StringSpan(valueBytes);
@@ -1957,9 +1957,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = Encoding.UTF8.GetBytes("xyz");
             var value = new Utf8StringSpan(valueBytes);
@@ -1982,9 +1982,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = Array.Empty<byte>();
             var value = new Utf8StringSpan(valueBytes);
@@ -2007,9 +2007,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ABC"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("DEF"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("GHI"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = Encoding.UTF8.GetBytes("abc");
             var value = new Utf8StringSpan(valueBytes);
@@ -2032,9 +2032,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ABC"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("DEF"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("GHI"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = Encoding.UTF8.GetBytes("def");
             var value = new Utf8StringSpan(valueBytes);
@@ -2057,9 +2057,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ab"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("cd"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ef"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = Encoding.UTF8.GetBytes("bc");
             var value = new Utf8StringSpan(valueBytes);
@@ -2082,9 +2082,9 @@ namespace Utf8String.Tests
             var segment1 = new Utf8StringMemory(Encoding.UTF8.GetBytes("abc"));
             var segment2 = new Utf8StringMemory(Encoding.UTF8.GetBytes("def"));
             var segment3 = new Utf8StringMemory(Encoding.UTF8.GetBytes("ghi"));
-            builder.Append(in segment1);
-            builder.Append(in segment2);
-            builder.Append(in segment3);
+            builder.Append(segment1);
+            builder.Append(segment2);
+            builder.Append(segment3);
             var sequence = builder.AsStringSequence();
             var valueBytes = new byte[] { (byte)'e' };
             var value = new Utf8StringSpan(valueBytes);
@@ -2383,7 +2383,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2403,7 +2403,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2423,7 +2423,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2443,7 +2443,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.Equal(0, result);
@@ -2463,7 +2463,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result); // 1 番目の「こんにちは」の位置
@@ -2483,7 +2483,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2510,7 +2510,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.IndexOf(in value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.IndexOf(value, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(3, result); // 最初の 'İ' の位置
@@ -2543,7 +2543,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = memory.IndexOf(in span, out matchLength, StringComparison.InvariantCultureIgnoreCase);
+                var result = memory.IndexOf(span, out matchLength, StringComparison.InvariantCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(0, result); // 「Hello」の位置
@@ -2569,7 +2569,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2589,7 +2589,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2609,7 +2609,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2629,7 +2629,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in span, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(span, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2653,7 +2653,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2673,7 +2673,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2693,7 +2693,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2713,7 +2713,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.Equal(0, result);
@@ -2733,7 +2733,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result); // 1 番目の「こんにちは」の位置
@@ -2753,7 +2753,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2780,7 +2780,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.IndexOf(in valueMemory, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.IndexOf(valueMemory, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(3, result); // 最初の 'İ' の位置
@@ -2813,7 +2813,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.InvariantCultureIgnoreCase);
+                var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.InvariantCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(0, result); // 「Hello」の位置
@@ -2839,7 +2839,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2859,7 +2859,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2879,7 +2879,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2899,7 +2899,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = memory.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = memory.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2925,7 +2925,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -2947,7 +2947,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(6, result);
@@ -2969,7 +2969,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2991,7 +2991,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3013,7 +3013,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(6, result);
@@ -3035,7 +3035,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreCase;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3057,7 +3057,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.OrdinalIgnoreCase;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3079,7 +3079,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3101,7 +3101,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3123,7 +3123,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3145,7 +3145,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueMemory, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueMemory, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(15, result); // "こんにちは" は 15 バイト
@@ -3417,7 +3417,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3439,7 +3439,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(6, result);
@@ -3461,7 +3461,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3483,7 +3483,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3505,7 +3505,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(6, result);
@@ -3527,7 +3527,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.IgnoreCase;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3549,7 +3549,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.OrdinalIgnoreCase;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3571,7 +3571,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3593,7 +3593,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(-1, result);
@@ -3615,7 +3615,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(0, result);
@@ -3637,7 +3637,7 @@ namespace Utf8String.Tests
             var options = CompareOptions.None;
 
             // Act
-            var result = source.IndexOf(in valueSpan, out matchLength, compareInfo, options);
+            var result = source.IndexOf(valueSpan, out matchLength, compareInfo, options);
 
             // Assert
             Assert.Equal(15, result); // "こんにちは" は 15 バイト

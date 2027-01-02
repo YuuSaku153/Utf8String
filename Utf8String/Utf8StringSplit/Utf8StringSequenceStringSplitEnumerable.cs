@@ -110,7 +110,7 @@ namespace YuuSaku.Text
             /// サブ文字列が見つかった場合は <see langword="true"/>、これ以上サブ文字列がない場合は <see langword="false"/>。</returns>
             public bool MoveNext()
             {
-                var index = _sliced.IndexOf(_separator);
+                var index = _sliced.IndexOf(_separator.Span);
 
                 while (index >= 0)
                 {
@@ -124,7 +124,7 @@ namespace YuuSaku.Text
 
                     if (_options.HasFlag(StringSplitOptions.RemoveEmptyEntries) && (Current.Length == 0))
                     {
-                        index = _sliced.IndexOf(_separator);
+                        index = _sliced.IndexOf(_separator.Span);
                         continue;
                     }
 

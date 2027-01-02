@@ -23,7 +23,7 @@ namespace YuuSaku.Text
         /// <returns>The padded UTF-8 bytes. / 埋め替え後の UTF-8 バイト列。</returns>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="totalWidth"/> is less than zero.<br/>
         /// <paramref name="totalWidth"/> が 0 未満の場合。</exception>
-        public static Utf8StringMemory PadLeft(in this Utf8StringMemory source, int totalWidth, byte paddingByte = (byte)' ')
+        public static Utf8StringMemory PadLeft(this Utf8StringMemory source, int totalWidth, byte paddingByte = (byte)' ')
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(totalWidth, 0);
 
@@ -52,7 +52,7 @@ namespace YuuSaku.Text
         /// <returns>The padded UTF-8 bytes. / 埋め替え後の UTF-8 バイト列。</returns>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="totalWidth"/> is less than zero.<br/>
         /// <paramref name="totalWidth"/> が 0 未満の場合。</exception>
-        public static Utf8StringMemory PadRight(in this Utf8StringMemory source, int totalWidth, byte paddingByte = (byte)' ')
+        public static Utf8StringMemory PadRight(this Utf8StringMemory source, int totalWidth, byte paddingByte = (byte)' ')
         {
             ArgumentOutOfRangeException.ThrowIfLessThan(totalWidth, 0);
 

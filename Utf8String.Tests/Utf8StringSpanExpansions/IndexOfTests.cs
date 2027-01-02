@@ -830,7 +830,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -850,7 +850,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -870,7 +870,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -890,7 +890,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.Equal(0, result);
@@ -910,7 +910,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result); // 1 番目の「こんにちは」の位置
@@ -930,7 +930,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -957,7 +957,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.IndexOf(in valueMemory, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.IndexOf(valueMemory, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(3, result); // 最初の 'İ' の位置
@@ -990,7 +990,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.InvariantCultureIgnoreCase);
+                var result = span.IndexOf(valueMemory, out matchLength, StringComparison.InvariantCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(0, result); // 「Hello」の位置
@@ -1016,7 +1016,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1036,7 +1036,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1056,7 +1056,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -1076,7 +1076,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -1096,7 +1096,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueMemory, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueMemory, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(3, result);
@@ -1410,7 +1410,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -1430,7 +1430,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -1450,7 +1450,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1470,7 +1470,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.OrdinalIgnoreCase);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.OrdinalIgnoreCase);
 
             // Assert
             Assert.Equal(0, result);
@@ -1490,7 +1490,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result); // 1 番目の「こんにちは」の位置
@@ -1510,7 +1510,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1537,7 +1537,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = source.IndexOf(in valueSpan, out matchLength, StringComparison.CurrentCultureIgnoreCase);
+                var result = source.IndexOf(valueSpan, out matchLength, StringComparison.CurrentCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(3, result); // 最初の 'İ' の位置
@@ -1570,7 +1570,7 @@ namespace Utf8String.Tests
                 int matchLength;
 
                 // Act
-                var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.InvariantCultureIgnoreCase);
+                var result = span.IndexOf(valueSpan, out matchLength, StringComparison.InvariantCultureIgnoreCase);
 
                 // Assert
                 Assert.Equal(0, result); // 「Hello」の位置
@@ -1596,7 +1596,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1616,7 +1616,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1636,7 +1636,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -1656,7 +1656,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -1676,7 +1676,7 @@ namespace Utf8String.Tests
             int matchLength;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, StringComparison.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, StringComparison.Ordinal);
 
             // Assert
             Assert.Equal(3, result);
@@ -1701,7 +1701,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(0, result);
@@ -1722,7 +1722,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(0, result);
@@ -1743,7 +1743,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1764,7 +1764,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.IgnoreCase);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.IgnoreCase);
 
             // Assert
             Assert.Equal(0, result);
@@ -1785,7 +1785,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.Ordinal);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -1806,7 +1806,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.Ordinal);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1827,7 +1827,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1848,7 +1848,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(-1, result);
@@ -1869,7 +1869,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(0, result);
@@ -1890,7 +1890,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(0, result);
@@ -1911,7 +1911,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in memory, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(memory, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(3, result);
@@ -2171,7 +2171,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(0, result);
@@ -2192,7 +2192,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(0, result);
@@ -2213,7 +2213,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2234,7 +2234,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.IgnoreCase);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.IgnoreCase);
 
             // Assert
             Assert.Equal(0, result);
@@ -2255,7 +2255,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.Ordinal);
 
             // Assert
             Assert.Equal(0, result);
@@ -2276,7 +2276,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.Ordinal);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.Ordinal);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2297,7 +2297,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2318,7 +2318,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(-1, result);
@@ -2339,7 +2339,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(0, result);
@@ -2360,7 +2360,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(0, result);
@@ -2381,7 +2381,7 @@ namespace Utf8String.Tests
             var compareInfo = CultureInfo.CurrentCulture.CompareInfo;
 
             // Act
-            var result = span.IndexOf(in valueSpan, out matchLength, compareInfo, CompareOptions.None);
+            var result = span.IndexOf(valueSpan, out matchLength, compareInfo, CompareOptions.None);
 
             // Assert
             Assert.Equal(3, result);

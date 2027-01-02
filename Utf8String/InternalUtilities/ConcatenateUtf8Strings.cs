@@ -117,7 +117,7 @@ namespace YuuSaku.Text
         /// 必要なバイト数。</returns>
         /// <exception cref="OverflowException">Thrown when the summed length exceeds <see cref="int.MaxValue"/>.<br/>
         /// 合計長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
-        public static int GetBufferLength(scoped in ReadOnlySpan<Utf8StringMemory> strings)
+        public static int GetBufferLength(scoped ReadOnlySpan<Utf8StringMemory> strings)
         {
             long length = sizeof(Range) + 8;
             foreach (var s in strings)
@@ -140,7 +140,7 @@ namespace YuuSaku.Text
         /// 必要なバイト数。各 <see cref="char"/> は UTF-8 エンコードの最大長である 3 バイトとして計算されます。</returns>
         /// <exception cref="OverflowException">Thrown when the summed length exceeds <see cref="int.MaxValue"/>.<br/>
         /// 合計長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
-        public static int GetBufferLength(scoped in ReadOnlySpan<Char> chars)
+        public static int GetBufferLength(scoped ReadOnlySpan<Char> chars)
         {
             long length = sizeof(Range) + 8;
             foreach (var s in chars)
@@ -163,7 +163,7 @@ namespace YuuSaku.Text
         /// 必要なバイト数。各 <see cref="Rune"/> は UTF-8 エンコードの最大長である 4 バイトとして計算されます。</returns>
         /// <exception cref="OverflowException">Thrown when the summed length exceeds <see cref="int.MaxValue"/>.<br/>
         /// 合計長が <see cref="int.MaxValue"/> を超えた場合にスローされます。</exception>
-        public static int GetBufferLength(scoped in ReadOnlySpan<Rune> runes)
+        public static int GetBufferLength(scoped ReadOnlySpan<Rune> runes)
         {
             long length = sizeof(Range) + 8;
             foreach (var s in runes)
@@ -228,9 +228,9 @@ namespace YuuSaku.Text
         /// <param name="strings">The read-only span of the <see cref="Utf8StringMemory"/> values to concatenate.<br/>
         /// 連結する <see cref="Utf8StringMemory"/> の読み取り専用スパン。</param>
         /// <param name="buffer">The destination buffer, which must be at least as long as the value returned by
-        /// <see cref="GetBufferLength(in System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory})"/>.<br/>
+        /// <see cref="GetBufferLength(System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory})"/>.<br/>
         /// 宛先バッファ。
-        /// <see cref="GetBufferLength(in System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory})"/> が返す値以上の長さが必要です。</param>
+        /// <see cref="GetBufferLength(System.ReadOnlySpan{YuuSaku.Text.Utf8StringMemory})"/> が返す値以上の長さが必要です。</param>
         /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Concatenated"/> is trimmed to the number of
         /// bytes written.<br/>
         /// <see cref="Concatenated"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
@@ -238,7 +238,7 @@ namespace YuuSaku.Text
         /// <see cref="Range"/> entries, the first byte entries and the concatenated UTF-8 data.<br/>
         /// <paramref name="buffer"/> が <see cref="Range"/> エントリ、先頭バイトエントリ、連結後の UTF-8 データを
         /// 保持するには短い場合にスローされます。</exception>
-        public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Utf8StringMemory> strings, Span<byte> buffer)
+        public static ConcatenateUtf8Strings Create(scoped ReadOnlySpan<Utf8StringMemory> strings, Span<byte> buffer)
         {
             var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, strings.Length);
@@ -279,8 +279,8 @@ namespace YuuSaku.Text
         /// <param name="chars">The read-only span of the UTF-16 characters to concatenate.<br/>
         /// 連結する UTF-16 文字の読み取り専用スパン。</param>
         /// <param name="buffer">The destination buffer, which must be at least as long as the value returned by
-        /// <see cref="GetBufferLength(in System.ReadOnlySpan{char})"/>.<br/>
-        /// 宛先バッファ。<see cref="GetBufferLength(in System.ReadOnlySpan{char})"/> が返す値以上の長さが必要です。</param>
+        /// <see cref="GetBufferLength(System.ReadOnlySpan{char})"/>.<br/>
+        /// 宛先バッファ。<see cref="GetBufferLength(System.ReadOnlySpan{char})"/> が返す値以上の長さが必要です。</param>
         /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Concatenated"/> is trimmed to the number of
         /// bytes written.<br/>
         /// <see cref="Concatenated"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
@@ -293,7 +293,7 @@ namespace YuuSaku.Text
         /// 文字が宛先の残り領域に収まらない場合にスローされます。</exception>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字が見つかった場合にスローされます。</exception>
-        public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Char> chars, Span<byte> buffer)
+        public static ConcatenateUtf8Strings Create(scoped ReadOnlySpan<Char> chars, Span<byte> buffer)
         {
             var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, chars.Length);
@@ -328,8 +328,8 @@ namespace YuuSaku.Text
         /// <param name="runes">The read-only span of the <see cref="Rune"/> values to concatenate.<br/>
         /// 連結する <see cref="Rune"/> の読み取り専用スパン。</param>
         /// <param name="buffer">The destination buffer, which must be at least as long as the value returned by
-        /// <see cref="GetBufferLength(in System.ReadOnlySpan{System.Text.Rune})"/>.<br/>
-        /// 宛先バッファ。<see cref="GetBufferLength(in System.ReadOnlySpan{System.Text.Rune})"/> が返す値以上の長さが必要です。</param>
+        /// <see cref="GetBufferLength(System.ReadOnlySpan{System.Text.Rune})"/>.<br/>
+        /// 宛先バッファ。<see cref="GetBufferLength(System.ReadOnlySpan{System.Text.Rune})"/> が返す値以上の長さが必要です。</param>
         /// <returns>A <see cref="ConcatenateUtf8Strings"/> whose <see cref="Concatenated"/> is trimmed to the number of
         /// bytes written.<br/>
         /// <see cref="Concatenated"/> を書き込んだバイト数に切り詰めた <see cref="ConcatenateUtf8Strings"/>。</returns>
@@ -338,7 +338,7 @@ namespace YuuSaku.Text
         /// <see cref="Rune"/> is invalid.<br/>
         /// <paramref name="buffer"/> が <see cref="Range"/> エントリ、先頭バイトエントリ、連結後の UTF-8 データを
         /// 保持するには短い場合、または <see cref="Rune"/> が無効な場合にスローされます。</exception>
-        public static ConcatenateUtf8Strings Create(scoped in ReadOnlySpan<Rune> runes, Span<byte> buffer)
+        public static ConcatenateUtf8Strings Create(scoped ReadOnlySpan<Rune> runes, Span<byte> buffer)
         {
             var alignment = buffer.Slice(sizeof(int) - (int)((nint)Unsafe.AsPointer(ref buffer[0]) & (sizeof(int) - 1)));
             var ranges = MemoryMarshal.Cast<byte, Range>(alignment).Slice(0, runes.Length);
@@ -380,7 +380,7 @@ namespace YuuSaku.Text
         /// 宛先バッファが UTF-8 エンコードされたデータを保持するのに小さすぎる場合にスローされます。</exception>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        private static int GetUtf8Bytes(scoped in ReadOnlySpan<char> source, scoped in Span<byte> destination, bool replaceInvalidSequences = false)
+        private static int GetUtf8Bytes(scoped ReadOnlySpan<char> source, scoped Span<byte> destination, bool replaceInvalidSequences = false)
         {
             var result = System.Text.Unicode.Utf8.FromUtf16(source, destination, out int charsRead, out int bytesWritten, replaceInvalidSequences);
             if (result == System.Buffers.OperationStatus.Done)

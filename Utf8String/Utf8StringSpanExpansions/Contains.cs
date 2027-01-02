@@ -75,7 +75,7 @@ namespace YuuSaku.Text
         /// Utf8StringMemoryが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(this Utf8StringSpan source, in Utf8StringMemory value)
+        public static bool Contains(this Utf8StringSpan source, Utf8StringMemory value)
         {
             return source.IndexOf(value, StringComparison.Ordinal) >= 0;
         }
@@ -107,7 +107,7 @@ namespace YuuSaku.Text
         /// Utf8StringSpanが見つかった場合は true、見つからなかった場合は false を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool Contains(this Utf8StringSpan source, scoped in Utf8StringSpan value)
+        public static bool Contains(this Utf8StringSpan source, scoped Utf8StringSpan value)
         {
             return source.IndexOf(value) >= 0;
         }

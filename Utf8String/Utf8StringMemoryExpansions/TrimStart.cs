@@ -22,7 +22,7 @@ namespace YuuSaku.Text
         /// <param name="source">The Utf8StringMemory to trim. / 切り詰める Utf8StringMemory。</param>
         /// <returns>The trimmed Utf8StringMemory. / 切り詰められた Utf8StringMemory。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemory TrimStart(in this Utf8StringMemory source)
+        public static Utf8StringMemory TrimStart(this Utf8StringMemory source)
         {
             return source.TrimStart(Utf8String.WhiteSpacesSearchValues);
         }
@@ -35,7 +35,7 @@ namespace YuuSaku.Text
         /// <param name="trimString">The string to remove from the start. / 先頭から削除する文字列。</param>
         /// <returns>The trimmed Utf8StringMemory. / 切り詰められた Utf8StringMemory。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemory TrimStart(in this Utf8StringMemory source, in Utf8StringMemory trimString)
+        public static Utf8StringMemory TrimStart(this Utf8StringMemory source, Utf8StringMemory trimString)
         {
             return source.TrimStart(trimString.Span);
         }
@@ -48,7 +48,7 @@ namespace YuuSaku.Text
         /// <param name="trimString">The string to remove from the start. / 先頭から削除する文字列。</param>
         /// <returns>The trimmed Utf8StringMemory. / 切り詰められた Utf8StringMemory。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemory TrimStart(in this Utf8StringMemory source, scoped Utf8StringSpan trimString)
+        public static Utf8StringMemory TrimStart(this Utf8StringMemory source, scoped Utf8StringSpan trimString)
         {
             if (source.Length <= 0 || trimString.Length <= 0)
             {
@@ -78,7 +78,7 @@ namespace YuuSaku.Text
         /// <param name="trimBytes">A span containing the byte values to remove from the start. / 先頭から削除するバイト値を含むスパン。</param>
         /// <returns>The trimmed Utf8StringMemory with leading matching bytes removed. / 先頭の一致するバイトが削除された Utf8StringMemory。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemory TrimStart(in this Utf8StringMemory source, scoped ReadOnlySpan<byte> trimBytes)
+        public static Utf8StringMemory TrimStart(this Utf8StringMemory source, scoped ReadOnlySpan<byte> trimBytes)
         {
             return source.AsMemory().TrimStart(trimBytes);
         }
@@ -91,11 +91,11 @@ namespace YuuSaku.Text
         /// <param name="trimChars">The characters to remove from the start. / 先頭から削除する文字。</param>
         /// <returns>The trimmed Utf8StringMemory with leading matching characters removed. / 先頭の一致する文字が削除された Utf8StringMemory。</returns>
         [SkipLocalsInit]
-        public static Utf8StringMemory TrimStart(in this Utf8StringMemory source, params scoped ReadOnlySpan<char> trimChars)
+        public static Utf8StringMemory TrimStart(this Utf8StringMemory source, params scoped ReadOnlySpan<char> trimChars)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in trimChars);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(trimChars);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in trimChars, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(trimChars, buffer.Span);
             return source.TrimStart(in concatenate);
         }
 
@@ -107,11 +107,11 @@ namespace YuuSaku.Text
         /// <param name="trimRunes">The runes to remove from the start. / 先頭から削除する文字（Rune）。</param>
         /// <returns>The trimmed Utf8StringMemory with leading matching runes removed. / 先頭の一致する文字が削除された Utf8StringMemory。</returns>
         [SkipLocalsInit]
-        public static Utf8StringMemory TrimStart(in this Utf8StringMemory source, params scoped ReadOnlySpan<Rune> trimRunes)
+        public static Utf8StringMemory TrimStart(this Utf8StringMemory source, params scoped ReadOnlySpan<Rune> trimRunes)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in trimRunes);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(trimRunes);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in trimRunes, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(trimRunes, buffer.Span);
             return source.TrimStart(in concatenate);
         }
 
@@ -123,11 +123,11 @@ namespace YuuSaku.Text
         /// <param name="trimStrings">The strings to remove from the start. / 先頭から削除する文字列。</param>
         /// <returns>The trimmed Utf8StringMemory with leading matching strings removed. / 先頭の一致する文字列が削除された Utf8StringMemory。</returns>
         [SkipLocalsInit]
-        public static Utf8StringMemory TrimStart(in this Utf8StringMemory source, params scoped ReadOnlySpan<Utf8StringMemory> trimStrings)
+        public static Utf8StringMemory TrimStart(this Utf8StringMemory source, params scoped ReadOnlySpan<Utf8StringMemory> trimStrings)
         {
-            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in trimStrings);
+            var bufferLength = ConcatenateUtf8Strings.GetBufferLength(trimStrings);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
-            var concatenate = ConcatenateUtf8Strings.Create(in trimStrings, buffer.Span);
+            var concatenate = ConcatenateUtf8Strings.Create(trimStrings, buffer.Span);
             return source.TrimStart(in concatenate);
         }
 
@@ -139,7 +139,7 @@ namespace YuuSaku.Text
         /// <param name="trimStrings">The strings to remove from the start. / 先頭から削除する文字列。</param>
         /// <returns>The trimmed Utf8StringMemory with leading matching strings removed. / 先頭の一致する文字列が削除された Utf8StringMemory。</returns>
         [SkipLocalsInit]
-        public static Utf8StringMemory TrimStart(in this Utf8StringMemory source, in Utf8StringMultiSpan trimStrings)
+        public static Utf8StringMemory TrimStart(this Utf8StringMemory source, in Utf8StringMultiSpan trimStrings)
         {
             var bufferLength = ConcatenateUtf8Strings.GetBufferLength(in trimStrings);
             using var buffer = new BytesAllocator(bufferLength, stackalloc byte[BytesAllocator.BytesStackAllocLength]);
@@ -189,7 +189,7 @@ namespace YuuSaku.Text
         /// 先頭から削除するバイトを含む Utf8SearchValues。</param>
         /// <returns>A new Utf8StringMemory instance with leading bytes removed. <br/>
         /// 先頭バイトが削除された新しい Utf8StringMemory インスタンス。</returns>
-        public static Utf8StringMemory TrimStart(this Utf8StringMemory source, Utf8SearchValues trimValues)
+        public static Utf8StringMemory TrimStart(this in  Utf8StringMemory source, Utf8SearchValues trimValues)
         {
             if (source.Length <= 0)
             {

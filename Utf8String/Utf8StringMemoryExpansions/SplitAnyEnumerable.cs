@@ -29,7 +29,7 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemoryBytesSplitAnyEnumerable SplitAnyEnumerable(in this Utf8StringMemory source, scoped ReadOnlySpan<byte> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringMemoryBytesSplitAnyEnumerable SplitAnyEnumerable(this Utf8StringMemory source, scoped ReadOnlySpan<byte> separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Length == 0)
             {
@@ -52,7 +52,7 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemoryCharsSplitAnyEnumerable SplitAnyEnumerable(in this Utf8StringMemory source, scoped ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringMemoryCharsSplitAnyEnumerable SplitAnyEnumerable(this Utf8StringMemory source, scoped ReadOnlySpan<char> separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Length == 0)
             {
@@ -73,7 +73,7 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemoryRunesSplitAnyEnumerable SplitAnyEnumerable(in this Utf8StringMemory source, scoped ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringMemoryRunesSplitAnyEnumerable SplitAnyEnumerable(this Utf8StringMemory source, scoped ReadOnlySpan<Rune> separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Length == 0)
             {
@@ -94,7 +94,7 @@ namespace YuuSaku.Text
         /// 区切り文字が空の場合にスローされます。
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemoryStringsSplitAnyEnumerable SplitAnyEnumerable(in this Utf8StringMemory source, in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringMemoryStringsSplitAnyEnumerable SplitAnyEnumerable(this Utf8StringMemory source, in Utf8StringMultiSpan separators, StringSplitOptions options = StringSplitOptions.None)
         {
             if (separators.Count == 0)
             {
@@ -112,7 +112,7 @@ namespace YuuSaku.Text
         /// <param name="options">Specifies whether to remove empty entries from the result. / 結果から空のエントリを削除するかどうかを指定します。</param>
         /// <returns>An enumerator that iterates through the substrings. / サブ文字列を反復処理する列挙子。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Utf8StringMemorySearchValuesSplitEnumerable SplitAnyEnumerable(in this Utf8StringMemory source, Utf8SearchValues separators, StringSplitOptions options = StringSplitOptions.None)
+        public static Utf8StringMemorySearchValuesSplitEnumerable SplitAnyEnumerable(this Utf8StringMemory source, Utf8SearchValues separators, StringSplitOptions options = StringSplitOptions.None)
         {
             return new Utf8StringMemorySearchValuesSplitEnumerable(source, separators, options);
         }

@@ -90,7 +90,7 @@ namespace YuuSaku.Text
         /// </summary>
         /// <param name="memory">The UTF-8 memory to append.<br/>
         /// 追加する UTF-8 メモリ。</param>
-        public void Append(in Utf8StringMemory memory)
+        public void Append(Utf8StringMemory memory)
         {
             if (memory.Length > 0)
             {

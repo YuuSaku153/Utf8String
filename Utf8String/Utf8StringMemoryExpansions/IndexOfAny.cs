@@ -26,7 +26,7 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOfAny(in this Utf8StringMemory source, SearchValues<byte> anyOf)
+        public static int IndexOfAny(this Utf8StringMemory source, SearchValues<byte> anyOf)
         {
             return source.Span.IndexOfAny(anyOf);
         }
@@ -42,7 +42,7 @@ namespace YuuSaku.Text
         /// 指定されたバイト値のいずれかの最初の出現位置のゼロベースのインデックス。見つからない場合は -1 を返します。
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<byte> anyOf)
+        public static int IndexOfAny(this Utf8StringMemory source, params ReadOnlySpan<byte> anyOf)
         {
             return source.Span.IndexOfAny(anyOf);
         }
@@ -60,9 +60,9 @@ namespace YuuSaku.Text
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
         [SkipLocalsInit]
-        public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<char> anyOf)
+        public static int IndexOfAny(this Utf8StringMemory source, params ReadOnlySpan<char> anyOf)
         {
-            return Utf8String.IndexOfAny(source.Span, in anyOf, out _);
+            return Utf8String.IndexOfAny(source.Span, anyOf, out _);
         }
 
         /// <summary>
@@ -76,9 +76,9 @@ namespace YuuSaku.Text
         /// 指定された Rune のいずれかが見つかった場合は、その最初の出現位置のゼロベースのインデックス。見つからない場合は -1。
         /// </returns>
         [SkipLocalsInit]
-        public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Rune> anyOf)
+        public static int IndexOfAny(this Utf8StringMemory source, params ReadOnlySpan<Rune> anyOf)
         {
-            return Utf8String.IndexOfAny(source.Span, in anyOf, out _);
+            return Utf8String.IndexOfAny(source.Span, anyOf, out _);
         }
 
         /// <summary>
@@ -92,9 +92,9 @@ namespace YuuSaku.Text
         /// 指定された Rune のいずれかが見つかった場合は、その最初の出現位置のゼロベースのインデックス。見つからない場合は -1。
         /// </returns>
         [SkipLocalsInit]
-        public static int IndexOfAny(in this Utf8StringMemory source, params ReadOnlySpan<Utf8StringMemory> anyOf)
+        public static int IndexOfAny(this Utf8StringMemory source, params ReadOnlySpan<Utf8StringMemory> anyOf)
         {
-            return Utf8String.IndexOfAny(source.Span, in anyOf, out _);
+            return Utf8String.IndexOfAny(source.Span, anyOf, out _);
         }
 
         /// <summary>
@@ -108,7 +108,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
         /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOfAny(in this Utf8StringMemory source, Utf8SearchValues searchValues)
+        public static int IndexOfAny(this Utf8StringMemory source, Utf8SearchValues searchValues)
         {
             return Utf8String.IndexOfAny(source.Span, searchValues, out _);
         }
@@ -124,7 +124,7 @@ namespace YuuSaku.Text
         /// <returns>The zero-based index of the first occurrence, or -1 if not found.<br/>
         /// 最初の出現のゼロベースのインデックス、または見つからない場合は -1。</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int IndexOfAny(in this Utf8StringMemory source, scoped in Utf8StringMultiSpan searchValues)
+        public static int IndexOfAny(this Utf8StringMemory source, scoped in Utf8StringMultiSpan searchValues)
         {
             return Utf8String.IndexOfAny(source.Span, searchValues, out _);
         }

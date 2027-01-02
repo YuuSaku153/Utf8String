@@ -50,7 +50,7 @@ namespace YuuSaku.Text
         /// 宛先バッファが UTF-8 エンコードされたデータを保持するのに小さすぎる場合にスローされます。</exception>
         /// <exception cref="EncoderFallbackException">Thrown when an invalid character is encountered.<br/>
         /// 無効な文字に遭遇した場合にスローされます。</exception>
-        internal static int GetUtf8Bytes(scoped in ReadOnlySpan<char> source, scoped in Span<byte> destination, bool replaceInvalidSequences = false)
+        internal static int GetUtf8Bytes(scoped ReadOnlySpan<char> source, scoped Span<byte> destination, bool replaceInvalidSequences = false)
         {
             var result = System.Text.Unicode.Utf8.FromUtf16(source, destination, out int charsRead, out int bytesWritten, replaceInvalidSequences);
             if (result == System.Buffers.OperationStatus.Done)
